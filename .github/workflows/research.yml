@@ -71,7 +71,7 @@ jobs:
             *)      uv run sieve --dataset "$DATASET" crypto-build ;;
           esac
       - name: Known-anomaly data check
-        run: uv run python scripts/known_anomalies.py "runs/$DATASET" >> "$GITHUB_STEP_SUMMARY"
+        run: uv run python scripts/known_anomalies.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Discover
         if: ${{ inputs.iterations > 0 }}
         run: >
@@ -80,7 +80,7 @@ jobs:
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
       - name: Summary
         if: ${{ !cancelled() }}
-        run: uv run python scripts/summarize_trials.py "runs/$DATASET" >> "$GITHUB_STEP_SUMMARY"
+        run: uv run python scripts/summarize_trials.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push the trial log
         if: ${{ !cancelled() }}
         run: |
