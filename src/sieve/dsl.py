@@ -218,7 +218,8 @@ def parse(text: str, fields: frozenset[str] | None = None) -> Node:
 def canonical(node: Node) -> str:
     """One spelling per formula, used for hashing and de-duplication."""
     if isinstance(node, Num):
-        return f"{node.value:g}"
+        v = node.value  # plain notation: 1e+06 would read as an over-precise number in prompts
+        return str(int(v)) if v == int(v) else f"{v:.{MAX_DECIMALS}f}".rstrip("0")
     if isinstance(node, Field):
         return node.name
     if node.op == "NEG":

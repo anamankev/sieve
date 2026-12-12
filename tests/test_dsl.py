@@ -81,3 +81,10 @@ def test_minimum_windows_checked_at_parse() -> None:
         with pytest.raises(dsl.FormulaError):
             dsl.parse(bad)
     dsl.parse("TS_Zscore(close, 2)")
+
+
+def test_canonical_constants_print_plainly() -> None:
+    assert (
+        dsl.canonical(dsl.parse("Clip(adv, 1000000, 100000000)")) == "Clip(adv, 1000000, 100000000)"
+    )
+    assert dsl.canonical(dsl.parse("close + 0.0001")) == "(close + 0.0001)"

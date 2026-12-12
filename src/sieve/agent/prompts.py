@@ -106,7 +106,7 @@ def build_prompt(
 ) -> str:
     """history: `Score.for_prompt()` views, best first. rejected: (formula, reason) pairs."""
     field_list = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS if f in fields)
-    hist = "\n".join(json.dumps(h, sort_keys=True) for h in history) or "(none yet)"
+    hist = "\n".join(mask_precise(json.dumps(h, sort_keys=True)) for h in history) or "(none yet)"
     rej = (
         "\n".join(f"- {mask_precise(f)}  ->  {mask_precise(why)}" for f, why in rejected)
         or "(none)"
