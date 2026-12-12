@@ -194,7 +194,7 @@ def _check(node: Node, depth: int = 1) -> int:
                 a.value == int(a.value) and 1 <= a.value <= MAX_WINDOW
             ):
                 raise FormulaError(f"{op.name}: window must be an integer in [1, {MAX_WINDOW}]")
-            if a.value < MIN_WINDOW.get(node.op, 1):
+            if node.op in MIN_WINDOW and a.value < MIN_WINDOW[node.op]:
                 raise FormulaError(f"{op.name}: window must be at least {MIN_WINDOW[node.op]}")
     return 1 + sum(_check(a, depth + 1) for a in node.args)
 
