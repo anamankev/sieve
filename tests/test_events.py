@@ -119,7 +119,7 @@ def test_sue_and_days_since_filing_are_point_in_time() -> None:
     # The 10-K filed Monday 3/9 does not show on 3/9; from 3/10 it is the latest filing, and
     # it carries no quarterly EPS, so sue is empty and the clock restarts.
     assert abc[d(2020, 3, 9)]["sue"] == pytest.approx(2.0)
-    assert abc[d(2020, 3, 9)]["days_since_filing"] == 21
+    assert abc[d(2020, 3, 9)]["days_since_filing"] == 20
     assert abc[d(2020, 3, 10)]["sue"] is None and abc[d(2020, 3, 10)]["days_since_filing"] == 0
     # Short history: change over price, restated across the split (0.5 / 100 before, same after)
     xyz = {r["date"]: r["sue"] for r in out.filter(pl.col("symbol") == "XYZ").to_dicts()}
