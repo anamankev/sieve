@@ -154,3 +154,11 @@ async def test_report_renders_full_run(tmp_path: Path) -> None:
     assert "3 formulas tried on dev" in md
     assert "## Holdout (opened once)" in md and "FF5 + UMD alpha" in md
     assert "`Rank(turnover)`" in md
+
+
+def test_rejected_model_constants_are_masked_not_fatal() -> None:
+    text = prompts.build_prompt(
+        5, [], [("Log(volume + 1e-6)", "constant 0.000001 has too many decimals")], "any"
+    )
+    prompts.assert_prompt_safe(text)
+    assert "<const>" in text and "1e-6" not in text

@@ -67,12 +67,30 @@ def assert_prompt_safe(text: str) -> None:
     """Reject anything that looks like data: too long, too many numbers, or too precise."""
     if len(text) > MAX_PROMPT_CHARS:
         raise UnsafePromptError(f"prompt longer than {MAX_PROMPT_CHARS} characters")
-    numbers = re.findall(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", text)
+    numbers = _NUMBER.findall(text)
     if len(numbers) > MAX_PROMPT_NUMBERS:
         raise UnsafePromptError(f"prompt carries {len(numbers)} numbers")
     for n in numbers:
         if "e" in n.lower() or ("." in n and len(n.split(".")[1]) > MAX_DECIMALS):
             raise UnsafePromptError(f"number {n} is more precise than a rounded aggregate")
+
+
+_NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+
+
+def mask_precise(text: str) -> str:
+    """Replace over-precise numbers in model-written text (rejected formulas) with <const>.
+
+    The prompt guard rejects such numbers because data could hide in them; echoing the model's
+    own constant back is harmless, but masking keeps the guard strict for everything else.
+    """
+
+    def sub(m: re.Match[str]) -> str:
+        n = m.group(0)
+        precise = "e" in n.lower() or ("." in n and len(n.split(".")[1]) > MAX_DECIMALS)
+        return "<const>" if precise else n
+
+    return _NUMBER.sub(sub, text)
 
 
 def build_prompt(
@@ -87,7 +105,10 @@ def build_prompt(
     """history: `Score.for_prompt()` views, best first. rejected: (formula, reason) pairs."""
     field_list = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS if f in fields)
     hist = "\n".join(json.dumps(h, sort_keys=True) for h in history) or "(none yet)"
-    rej = "\n".join(f"- {f}  ->  {why}" for f, why in rejected) or "(none)"
+    rej = (
+        "\n".join(f"- {mask_precise(f)}  ->  {mask_precise(why)}" for f, why in rejected)
+        or "(none)"
+    )
     return f"""Propose {n_signals} new signals. Theme: {theme}
 
 UNIVERSE: {universe}
