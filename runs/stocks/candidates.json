@@ -1,1 +1,6 @@
-[]
+[
+  {
+    "formula": "Rank(((CS_Zscore(earnings_yield) + CS_Zscore(gross_profitability)) - CS_Zscore(accruals)))",
+    "hypothesis": "Combines the value factor (earnings yield) with quality factors: high gross profitability (operating efficiency) and low accruals (earnings reliability). This three-factor model targets profitable value stocks with high earnings quality, avoiding value traps and aggressive accounting."
+  }
+]
