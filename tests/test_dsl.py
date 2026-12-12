@@ -74,3 +74,10 @@ def test_comparison_and_if_then_else() -> None:
     m = np.ones_like(x, dtype=bool)
     out = dsl.evaluate(dsl.parse("If_Then_Else(close > 0, close, -close)"), {"close": x}, m)
     np.testing.assert_array_equal(out, [[1.0, 1.0]])
+
+
+def test_minimum_windows_checked_at_parse() -> None:
+    for bad in ("TS_Zscore(close, 1)", "TS_Corr(close, returns, 2)", "TS_Beta(close, returns, 2)"):
+        with pytest.raises(dsl.FormulaError):
+            dsl.parse(bad)
+    dsl.parse("TS_Zscore(close, 2)")

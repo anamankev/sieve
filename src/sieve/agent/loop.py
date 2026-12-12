@@ -94,7 +94,11 @@ async def discover(
                 st.rejected.append((dsl.canonical(node), "already scored"))
                 continue
             st.seen.add(fid)
-            score, sig = research.score(node, dev, Period.DEV)
+            try:
+                score, sig = research.score(node, dev, Period.DEV)
+            except (ValueError, FloatingPointError) as e:  # defensive: an op refused its input
+                st.rejected.append((prop.formula[:120], f"evaluation failed: {e}"))
+                continue
             registry.log_trial({**score.record(), "hypothesis": prop.hypothesis, "iteration": it})
             st.scored.append(score)
             if not research.passes_dev(score):

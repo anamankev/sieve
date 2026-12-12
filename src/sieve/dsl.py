@@ -50,6 +50,8 @@ WINDOW_OPS = frozenset(k for k in OPERATORS if k.startswith("TS_")) | {
     "DECAY_LINEAR",
     "EMA",
 }
+# Windows below these make the statistic undefined (ops raise or return all-NaN).
+MIN_WINDOW = {"TS_ZSCORE": 2, "TS_STD": 2, "TS_COV": 2, "TS_SKEW": 3, "TS_CORR": 3, "TS_BETA": 3}
 
 _TOKEN = re.compile(r"\s*(?:(\d+\.\d*|\.\d+|\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
 
@@ -192,6 +194,8 @@ def _check(node: Node, depth: int = 1) -> int:
                 a.value == int(a.value) and 1 <= a.value <= MAX_WINDOW
             ):
                 raise FormulaError(f"{op.name}: window must be an integer in [1, {MAX_WINDOW}]")
+            if a.value < MIN_WINDOW.get(node.op, 1):
+                raise FormulaError(f"{op.name}: window must be at least {MIN_WINDOW[node.op]}")
     return 1 + sum(_check(a, depth + 1) for a in node.args)
 
 
