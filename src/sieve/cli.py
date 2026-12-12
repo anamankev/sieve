@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -125,7 +126,21 @@ def cmd_holdout(a: argparse.Namespace) -> None:
     print(f"holdout net Sharpe {b.sharpe_net:.2f}, deflated Sharpe {report.deflated_sharpe:.3f}")
 
 
+def load_env(path: Path = Path(".env")) -> None:
+    """Read KEY=VALUE lines from a local, gitignored .env without overriding the environment.
+
+    Values are never printed or logged.
+    """
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and key and not key.startswith("#"):
+            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+
+
 def main(argv: list[str] | None = None) -> None:
+    load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="sieve")
     p.add_argument("--runs", default="runs")

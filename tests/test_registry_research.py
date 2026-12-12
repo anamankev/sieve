@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from sieve import dsl, panel, research
+from sieve.cli import load_env
 from sieve.registry import HoldoutAlreadyUsedError, Period, Registry, Splits
 
 SPLITS = Splits(
@@ -75,3 +77,13 @@ def test_trial_log_counts(tmp_path: Path) -> None:
     reg.log_trial({"period": "validation", "formula_id": "0"})
     assert reg.n_trials(Period.DEV) == 3
     assert reg.n_trials(Period.VALIDATION) == 1
+
+
+def test_load_env_sets_missing_keys_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    env = tmp_path / ".env"
+    env.write_text("# comment\nSIEVE_TEST_A='one'\nSIEVE_TEST_B=two\n")
+    monkeypatch.delenv("SIEVE_TEST_A", raising=False)
+    monkeypatch.setenv("SIEVE_TEST_B", "kept")
+    load_env(env)
+    assert os.environ["SIEVE_TEST_A"] == "one"
+    assert os.environ["SIEVE_TEST_B"] == "kept"
