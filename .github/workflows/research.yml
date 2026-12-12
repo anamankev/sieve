@@ -1,0 +1,94 @@
+name: research
+# Data download, panel build and agent discovery on GitHub's runners, so no laptop does heavy
+# work. The trial log (every formula ever scored: the multiple-testing family) and the holdout
+# seal live on the research-runs branch and are restored before, and pushed after, every run.
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        type: choice
+        options: [stocks, crypto, perp]
+        default: stocks
+      iterations:
+        type: number
+        default: 20
+      model:
+        type: string
+        default: nvidia/nemotron-3-ultra-550b-a55b
+      theme:
+        type: string
+        default: any economically motivated price, volume, liquidity or risk effect that survives trading costs
+concurrency:
+  group: research-${{ inputs.dataset }}  # one writer per trial log
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      DATASET: ${{ inputs.dataset }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - name: Restore downloaded data (downloads resume from here)
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: data-${{ inputs.dataset }}-${{ github.run_id }}
+          restore-keys: data-${{ inputs.dataset }}-
+      - name: Restore the trial log
+        run: |
+          if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
+            git worktree add ../log origin/research-runs
+            mkdir -p runs && cp -r "../log/runs/$DATASET" runs/ 2>/dev/null || true
+          fi
+      - name: Download
+        run: |
+          case "$DATASET" in
+            stocks) uv run sieve --dataset stocks stocks-download ;;
+            crypto) uv run sieve --dataset crypto crypto-download ;;
+            perp)   uv run sieve --dataset crypto crypto-download && uv run sieve --dataset perp crypto-download ;;
+          esac
+      - name: Save downloaded data
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: data-${{ inputs.dataset }}-${{ github.run_id }}
+      - name: Build panel
+        run: |
+          case "$DATASET" in
+            stocks) uv run sieve --dataset stocks stocks-build ;;
+            *)      uv run sieve --dataset "$DATASET" crypto-build ;;
+          esac
+      - name: Discover
+        run: >
+          uv run sieve --dataset "$DATASET" discover
+          --iterations "${{ inputs.iterations }}" --per-iteration 5
+          --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: uv run python scripts/summarize_trials.py "runs/$DATASET" >> "$GITHUB_STEP_SUMMARY"
+      - name: Push the trial log
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d ../log ]; then
+            git worktree add --orphan -b research-runs ../log
+          fi
+          mkdir -p "../log/runs/$DATASET"
+          cp -r "runs/$DATASET/registry" "runs/$DATASET/candidates.json" "../log/runs/$DATASET/" 2>/dev/null || true
+          cd ../log
+          git add -A
+          git diff --cached --quiet || git commit -m "Trial log: $DATASET run ${{ github.run_id }}"
+          git push origin HEAD:research-runs
