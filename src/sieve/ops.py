@@ -406,7 +406,7 @@ OPERATORS: dict[str, Operator] = {
     ]
 }
 
-BINARY = {
+BINARY: dict[str, Callable[..., Array]] = {
     "+": np.add,
     "-": np.subtract,
     "*": np.multiply,
