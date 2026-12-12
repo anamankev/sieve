@@ -44,6 +44,14 @@ FIELDS = (
     "taker_buy_ratio",
     "funding",
     "basis",
+    "book_to_market",
+    "earnings_yield",
+    "sales_to_price",
+    "gross_profitability",
+    "roe",
+    "accruals",
+    "leverage",
+    "asset_growth",
 )
 
 CONSTANT_OK = frozenset({"MAX", "MIN", "IF_THEN_ELSE"})  # elementwise ops that accept scalars

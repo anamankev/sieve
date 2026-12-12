@@ -32,6 +32,7 @@ jobs:
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
       ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+      SEC_CONTACT: ${{ vars.SEC_CONTACT }}
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
@@ -54,7 +55,7 @@ jobs:
       - name: Download
         run: |
           case "$DATASET" in
-            stocks) uv run sieve --dataset stocks stocks-download ;;
+            stocks) uv run sieve --dataset stocks stocks-download && uv run sieve --dataset stocks sec-download ;;
             crypto) uv run sieve --dataset crypto crypto-download ;;
             perp)   uv run sieve --dataset crypto crypto-download && uv run sieve --dataset perp crypto-download ;;
           esac

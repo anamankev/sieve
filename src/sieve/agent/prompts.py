@@ -49,6 +49,14 @@ FIELD_NOTES = {
     "funding": "sum of the day's perpetual funding rates (longs pay shorts when positive); "
     "returns already net it out",
     "basis": "perpetual price / spot price - 1 at the close",
+    "book_to_market": "book equity / market cap (latest filing, usable the day after filing)",
+    "earnings_yield": "annual net income / market cap",
+    "sales_to_price": "annual revenue / market cap",
+    "gross_profitability": "annual gross profit / total assets",
+    "roe": "annual net income / book equity",
+    "accruals": "(annual net income - operating cash flow) / total assets",
+    "leverage": "total liabilities / total assets",
+    "asset_growth": "total assets / prior fiscal year's total assets - 1",
 }
 
 

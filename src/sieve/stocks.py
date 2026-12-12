@@ -33,6 +33,7 @@ import httpx
 import numpy as np
 import polars as pl
 
+from sieve import sec
 from sieve.crypto import rank_universe, symbol_features
 from sieve.factors import FACTOR_COLUMNS
 from sieve.panel import WARMUP_DAYS
@@ -66,6 +67,7 @@ UNIVERSE_NOTE = (
     "the 1,000 most traded US common stocks by prior 30-day dollar volume, price at least $5, "
     "including stocks that were later delisted"
 )
+FILER_NOTE = "; members file 10-K/10-Q reports with the SEC (no ETFs, funds or SPACs)"
 STOCK_FIELDS = ("open", "high", "low", "close", "returns", "dollar_volume", "spread",
                 "volatility", "adv", "trades")  # fmt: skip
 
@@ -331,13 +333,86 @@ def _securities(df: pl.DataFrame, sessions: pl.Series) -> pl.DataFrame:
     ).drop("_s")
 
 
-def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
+FUNDAMENTAL_FIELDS = (
+    "mktcap", "turnover", "book_to_market", "earnings_yield", "sales_to_price",
+    "gross_profitability", "roe", "accruals", "leverage", "asset_growth",
+)  # fmt: skip
+STALE_DAYS = 460  # a filing older than this (about 15 months) no longer counts
+
+
+def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame:
+    """As-of join of each security-day to its ticker's latest usable filing, plus ratios.
+
+    A filing is usable from the day after it was filed. Shares outstanding are carried through
+    later splits with the ratio of adjusted to raw price moves since the filing became usable.
+    """
+    f = (
+        filings.with_columns(
+            (pl.col("filed") + pl.duration(days=1)).alias("avail"),
+            pl.col("sic").cast(pl.Int64),
+            *[
+                pl.col(c).cast(pl.Float64)
+                for c in (*sec.BALANCE, *sec.FLOWS, "shares", "asset_growth")
+            ],
+        )
+        .sort("ticker", "avail")
+        .with_columns(
+            [
+                pl.col(c).forward_fill().over("ticker")
+                for c in (*sec.BALANCE, *sec.FLOWS, "shares", "asset_growth")
+            ]
+        )
+        .select("ticker", "avail", "sic", *sec.BALANCE, *sec.FLOWS, "shares", "asset_growth")
+    )
+    df = df.with_columns(
+        pl.col("symbol").str.replace(r"#\d+$", "").alias("_ticker"),
+        # adjusted / raw: its ratio between two dates is the split (and dividend) factor
+        # between them, independent of later events.
+        (pl.col("_adj") / pl.col("close_raw_for_split")).alias("_cum"),
+    ).sort("date")
+    df = df.join_asof(
+        f.sort("avail"),
+        left_on="date",
+        right_on="avail",
+        by_left="_ticker",
+        by_right="ticker",
+        strategy="backward",
+        tolerance=dt.timedelta(days=STALE_DAYS),
+    )
+    at = df.select("symbol", pl.col("date").alias("_d"), pl.col("_cum").alias("_cum_at")).sort("_d")
+    df = df.with_columns(pl.col("avail").fill_null(dt.date(1900, 1, 1)).alias("_av"))
+    df = df.sort("_av").join_asof(
+        at, left_on="_av", right_on="_d", by="symbol", strategy="backward"
+    )
+    shares = pl.col("shares") * pl.col("_cum") / pl.col("_cum_at")  # 2:1 split doubles it
+    mcap = pl.col("raw_close") * shares
+    pos = lambda c: pl.when(pl.col(c) > 0).then(pl.col(c))
+    return df.with_columns(
+        mcap.alias("mktcap"),
+        (pl.col("volume") / shares).alias("turnover"),
+        (pl.col("equity") / mcap).alias("book_to_market"),
+        (pl.col("net_income") / mcap).alias("earnings_yield"),
+        (pl.col("revenue") / mcap).alias("sales_to_price"),
+        (pl.col("gross_profit") / pos("assets")).alias("gross_profitability"),
+        (pl.col("net_income") / pos("equity")).alias("roe"),
+        ((pl.col("net_income") - pl.col("cfo")) / pos("assets")).alias("accruals"),
+        (pl.col("liabilities") / pos("assets")).alias("leverage"),
+        (
+            pl.col("shares").is_not_null() & (pl.col("sic").fill_null(0) != sec.BLANK_CHECK_SIC)
+        ).alias("_filer"),
+    ).sort("symbol", "date")
+
+
+def build_panel(raw_dir: Path, cache_dir: Path, sec_dir: Path | None = None) -> Path:
     """Wide equity panel in the shared cache format.
 
     Prices: a causal total-return series anchored at each security's first raw close, so price
     levels carry no future split or dividend information. Returns: from Alpaca's fully adjusted
     closes. Dollar volume and the $5 filter: unadjusted close times unadjusted volume.
+    With SEC filings (sec_dir), fundamental fields are added and universe members must be
+    operating companies with a usable 10-K/10-Q, which also removes ETFs and SPACs.
     """
+    use_sec = sec_dir is not None and any(sec_dir.glob("*.parquet"))
     adj = _read(raw_dir / "all")
     raw = _read(raw_dir / "raw", set(adj["symbol"].unique().to_list()))
     raw = raw.filter((pl.col("close") > 0) & (pl.col("volume") > 0))
@@ -355,6 +430,7 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
     causal = pl.col("close").first().over("symbol", order_by="date") * growth
     scale = causal / pl.col("close")
     df = df.with_columns(
+        pl.col("close").alias("close_raw_for_split"),
         pl.col("close").alias("raw_close"),
         (pl.col("close") * pl.col("volume")).alias("quote_volume"),
         (pl.col("open") * scale).alias("open"),
@@ -362,8 +438,12 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         (pl.col("low") * scale).alias("low"),
         causal.alias("close"),
     )
+    fields: tuple[str, ...] = STOCK_FIELDS
+    if use_sec and sec_dir is not None:
+        df = attach_fundamentals(df, sec.filings(sec_dir))
+        fields = (*STOCK_FIELDS, *FUNDAMENTAL_FIELDS)
     syms = sorted(df["symbol"].unique().to_list())
-    keep = ["symbol", "date", *STOCK_FIELDS, "_h", "_dv1", "_px_ok"]
+    keep = ["symbol", "date", *fields, "_h", "_dv1", "_px_ok"]
     parts = []
     for k in range(0, len(syms), BUILD_CHUNK):  # per-symbol features in chunks: bounded memory
         chunk = syms[k : k + BUILD_CHUNK]
@@ -371,11 +451,15 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         part = df.filter(pl.col("symbol").is_in(chunk))
         full = grid.join(part, on=["symbol", "date"], how="left").sort("symbol", "date")
         sf = symbol_features(full, min_price=MIN_PRICE).with_columns(
-            pl.col("_ret").alias("returns")
+            pl.col("_ret").alias("returns"),
+            (
+                pl.col("_px_ok")
+                & pl.col("_filer").shift(1).over("symbol", order_by="date").fill_null(False)
+                if use_sec
+                else pl.col("_px_ok")
+            ).alias("_px_ok"),
         )
-        parts.append(
-            sf.select(keep).with_columns([pl.col(c).cast(pl.Float32) for c in STOCK_FIELDS])
-        )
+        parts.append(sf.select(keep).with_columns([pl.col(c).cast(pl.Float32) for c in fields]))
     del df
     feat = rank_universe(pl.concat(parts), universe_size=UNIVERSE_SIZE, min_history=MIN_HISTORY)
     del parts
@@ -391,7 +475,7 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
     uni = np.zeros((t_len, n), dtype=bool)
     uni[di, pj] = feat["member"].to_numpy()
     np.save(out / "universe.npy", uni)
-    for f in STOCK_FIELDS:
+    for f in fields:
         arr = np.full((t_len, n), np.nan, dtype=np.float32)
         arr[di, pj] = feat[f].cast(pl.Float32).fill_null(np.nan).to_numpy()
         np.save(out / f"{f}.npy", arr)
@@ -400,7 +484,7 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         ff = pl.DataFrame({"date": sessions}).join(pl.read_parquet(french), on="date", how="left")
         np.save(out / "factors.npy", ff.select(FACTOR_COLUMNS).to_numpy().astype(np.float64))
     meta = {
-        "fields": list(STOCK_FIELDS),
+        "fields": list(fields),
         "symbols": syms,
         "factor_names": list(FACTOR_COLUMNS),
         "periods_per_year": 252,
@@ -411,7 +495,7 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         "aum": AUM,
         "quantile": 0.1,
         "capacity_aum": [1e7, 5e7, 2.5e8, 1e9],
-        "universe_note": UNIVERSE_NOTE,
+        "universe_note": UNIVERSE_NOTE + (FILER_NOTE if use_sec else ""),
         "warmup_days": WARMUP_DAYS,
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1))

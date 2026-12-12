@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import crypto, panel, pipeline, report, stocks
+from sieve import crypto, panel, pipeline, report, sec, stocks
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -62,8 +62,14 @@ def cmd_stocks_download(a: argparse.Namespace) -> None:
     print(f"downloaded {rows:,} new daily bars into {a.raw}")
 
 
+def cmd_sec_download(a: argparse.Namespace) -> None:
+    year, q = (int(x) for x in a.last.split("q"))
+    n = sec.download(Path(a.out), (year, q))
+    print(f"compacted {n:,} new SEC filings into {a.out}")
+
+
 def cmd_stocks_build(a: argparse.Namespace) -> None:
-    cache = stocks.build_panel(Path(a.raw), Path(a.cache))
+    cache = stocks.build_panel(Path(a.raw), Path(a.cache), Path(a.sec))
     _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
     print(f"stocks panel cached at {cache}")
 
@@ -204,6 +210,11 @@ def main(argv: list[str] | None = None) -> None:
     sb = sub.add_parser("stocks-build", help="build the US equity panel from Alpaca bars")
     sb.add_argument("--raw", default="data/stocks/raw")
     sb.add_argument("--cache", default="cache")
+    sb.add_argument("--sec", default="data/stocks/sec", help="compacted SEC filings, if any")
+    se = sub.add_parser("sec-download", help="download SEC financial statement data sets")
+    se.add_argument("--out", default="data/stocks/sec")
+    se.add_argument("--last", default="2026q3", help="last quarter to fetch, e.g. 2026q3")
+    se.set_defaults(fn=cmd_sec_download)
     sb.set_defaults(fn=cmd_stocks_build)
 
     cd = sub.add_parser("crypto-download", help="download Binance daily klines (free, public)")
