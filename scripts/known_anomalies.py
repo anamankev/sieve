@@ -21,6 +21,11 @@ KNOWN = {
     "low volatility (Ang et al. 2006)": "-TS_Std(returns, 60)",
     "illiquidity (Amihud 2002)": "TS_Mean(Abs(returns) / dollar_volume, 60)",
     "max daily return (Bali et al. 2011)": "-TS_Max(returns, 21)",
+    "value (Fama-French 1992)": "book_to_market",
+    "gross profitability (Novy-Marx 2013)": "gross_profitability",
+    "investment (Cooper et al. 2008)": "-asset_growth",
+    "accruals (Sloan 1996)": "-accruals",
+    "size (Banz 1981)": "-Log(mktcap)",
 }
 SPLITS = {"stocks": Splits.stocks, "crypto": Splits.crypto, "perp": Splits.perp}
 
@@ -34,7 +39,10 @@ def main(run_dir: Path) -> None:
     print("| anomaly | formula | mean IC 5d | HAC t | gross SR | net SR |")
     print("|---|---|---:|---:|---:|---:|")
     for name, f in KNOWN.items():
-        node = dsl.parse(f, dev.available_fields)
+        try:
+            node = dsl.parse(f, dev.available_fields)
+        except dsl.FormulaError:
+            continue  # field not in this dataset
         s, _ = research.score(node, dev, Period.DEV)
         ic, b = s.ic[research.PRIMARY_HORIZON], s.backtest
         print(
