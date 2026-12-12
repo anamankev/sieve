@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: Copyright (c) 2023-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Modified for sieve, 2026: the generate -> code -> evaluate -> feedback loop becomes
+# propose formula -> parse -> score on dev -> log every trial -> novelty gate -> feedback.
+"""The discovery loop, independent of any LLM framework.
+
+`llm` is any async callable (system, user) -> reply text, so the loop runs under NVIDIA NeMo
+Agent Toolkit (sieve.agent.nat_workflow), a plain HTTP client, or a scripted fake in tests.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from sieve import dsl, research
+from sieve.agent import prompts
+from sieve.ops import Array
+from sieve.panel import Panel
+from sieve.registry import Period, Registry
+
+log = logging.getLogger("sieve.agent")
+
+LLM = Callable[[str, str], Awaitable[str]]
+HISTORY_IN_PROMPT = 12  # best scored formulas shown back to the model
+REJECTED_IN_PROMPT = 8  # most recent parse failures shown back
+
+
+@dataclass
+class Accepted:
+    score: research.Score
+    hypothesis: str
+    ranks: Array = field(repr=False)  # float16 daily ranks: 1/4 the memory, ample for correlation
+
+
+@dataclass
+class DiscoveryState:
+    scored: list[research.Score] = field(default_factory=list)
+    rejected: list[tuple[str, str]] = field(default_factory=list)
+    accepted: list[Accepted] = field(default_factory=list)
+    seen: set[str] = field(default_factory=set)
+
+
+def _history(state: DiscoveryState) -> list[dict[str, float | str]]:
+    ranked = sorted(
+        state.scored,
+        key=lambda s: s.backtest.sharpe_net if np.isfinite(s.backtest.sharpe_net) else -1e9,
+        reverse=True,
+    )
+    return [s.for_prompt() for s in ranked[:HISTORY_IN_PROMPT]]
+
+
+async def discover(
+    llm: LLM,
+    dev: Panel,
+    registry: Registry,
+    *,
+    iterations: int,
+    per_iteration: int = 5,
+    theme: str = "any economically motivated price, volume or liquidity effect",
+    state: DiscoveryState | None = None,
+) -> DiscoveryState:
+    """Run the loop on the dev panel. Every scored formula is logged as a dev trial."""
+    st = state or DiscoveryState()
+    mask = dev.scored_mask()
+    for it in range(1, iterations + 1):
+        prompt = prompts.build_prompt(
+            per_iteration, _history(st), st.rejected[-REJECTED_IN_PROMPT:], theme
+        )
+        prompts.assert_prompt_safe(prompt)
+        reply = await llm(prompts.SYSTEM, prompt)
+        proposals = prompts.parse_proposals(reply)
+        if not proposals:
+            st.rejected.append(("(reply)", "no JSON array of {name, formula, hypothesis} found"))
+            continue
+        for prop in proposals:
+            try:
+                node = dsl.parse(prop.formula)
+            except dsl.FormulaError as e:
+                st.rejected.append((prop.formula[:120], str(e)))
+                continue
+            fid = dsl.formula_id(node)
+            if fid in st.seen:
+                st.rejected.append((dsl.canonical(node), "already scored"))
+                continue
+            st.seen.add(fid)
+            score, sig = research.score(node, dev, Period.DEV)
+            registry.log_trial({**score.record(), "hypothesis": prop.hypothesis, "iteration": it})
+            st.scored.append(score)
+            if not research.passes_dev(score):
+                continue
+            ranks = research.daily_ranks(sig, mask)
+            corr = max(
+                (abs(research.rank_correlation(ranks, a.ranks)) for a in st.accepted),
+                default=0.0,
+            )
+            if corr > research.NOVELTY_MAX_CORR:
+                st.rejected.append(
+                    (score.formula, f"duplicates an accepted signal (corr {corr:.2f})")
+                )
+                continue
+            st.accepted.append(Accepted(score, prop.hypothesis, ranks))
+            log.info("accepted %s", score.formula)
+        log.info(
+            "iteration %d: %d scored, %d accepted in total", it, len(st.scored), len(st.accepted)
+        )
+    return st

@@ -32,13 +32,13 @@ Goal: find signals that are profitable net of costs on data the search never saw
 
 WRDS forbids loading its data into AI tools. The LLM receives only the operator list, field names, its own past formulas and rounded aggregate **dev-period** metrics. Validation and holdout metrics never reach the model, which keeps those periods clean. A test asserts that every prompt is free of numeric arrays and of anything beyond those aggregates.
 
-## Splits (default)
+## Splits (default, aligned with drift so one sealed holdout covers both projects)
 
 | Period | Dates | Use |
 | --- | --- | --- |
-| Dev | 2000-01-01 → 2014-12-31 | Agent search and feedback |
-| Validation | 2015-02-01 → 2019-12-31 | Confirmation, FDR, combination weights |
-| Holdout | 2020-02-01 → 2025-12-31 | One-shot final test |
+| Dev | 1990-01-01 → 2014-12-31 | Agent search and feedback |
+| Validation | 2015-02-01 → 2020-12-31 | Confirmation, FDR, combination weights |
+| Holdout | 2021-02-01 → 2025-12-31 | One-shot final test |
 
 A one-month embargo between periods stops overlapping forward returns from bleeding across a boundary.
 

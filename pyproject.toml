@@ -11,13 +11,20 @@ dependencies = [
     "scipy>=1.14",
     "polars>=1.21",
     "pyarrow>=18",
+    "httpx>=0.28",
 ]
+
+[project.scripts]
+sieve = "sieve.cli:main"
+
+[project.entry-points.'nat.components']
+sieve = "sieve.agent.nat_workflow"
 
 [project.optional-dependencies]
 agent = ["nvidia-nat[langchain]==1.6.*"]
 
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff>=0.9", "mypy>=1.14"]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.25", "ruff>=0.9", "mypy>=1.14"]
 
 [build-system]
 requires = ["hatchling"]
@@ -40,6 +47,7 @@ strict = true
 disallow_untyped_decorators = false
 warn_return_any = false
 files = ["src/sieve"]
+exclude = ["src/sieve/agent/nat_workflow\\.py"]
 
 [[tool.mypy.overrides]]
 module = ["numba.*", "scipy.*"]
@@ -48,3 +56,4 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+asyncio_mode = "auto"

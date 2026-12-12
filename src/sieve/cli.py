@@ -1,0 +1,164 @@
+"""Command line: build-panel -> discover -> validate -> holdout -> report.
+
+State lives under --runs (default ./runs, gitignored): the trial registry, candidates, the
+validation result, the frozen combination and the holdout report. All of it is aggregate
+statistics; no data rows are written there.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+from sieve import panel, pipeline
+from sieve.agent import loop
+from sieve.agent.nim import DEFAULT_MODEL, NimClient
+from sieve.registry import Period, Registry, Splits
+
+HOLDOUT_CONFIRMATION = "the combination is frozen"
+
+
+def _write(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, default=str))
+    tmp.replace(path)
+
+
+def _read(path: Path) -> Any:
+    if not path.exists():
+        raise SystemExit(f"{path} not found; run the previous step first")
+    return json.loads(path.read_text())
+
+
+def _panel(runs: Path) -> panel.Panel:
+    return panel.load(Path(_read(runs / "config.json")["panel_cache"]))
+
+
+def cmd_build_panel(a: argparse.Namespace) -> None:
+    cache = panel.build_from_drift(
+        Path(a.drift), a.first_year, a.last_year, Path(a.cache), a.universe
+    )
+    _write(Path(a.runs) / "config.json", {"panel_cache": str(cache.resolve())})
+    print(f"panel cached at {cache}")
+
+
+def cmd_discover(a: argparse.Namespace) -> None:
+    runs = Path(a.runs)
+    dev = _panel(runs).window(Period.DEV, Splits())
+    reg = Registry(runs / "registry")
+    st = asyncio.run(
+        loop.discover(
+            NimClient(a.model),
+            dev,
+            reg,
+            iterations=a.iterations,
+            per_iteration=a.per_iteration,
+            theme=a.theme,
+        )
+    )
+    path = runs / "candidates.json"
+    prior = _read(path) if path.exists() else []
+    known = {c["formula"] for c in prior}
+    new = [
+        {"formula": x.score.formula, "hypothesis": x.hypothesis}
+        for x in st.accepted
+        if x.score.formula not in known
+    ]
+    _write(path, prior + new)
+    print(
+        f"{len(st.scored)} formulas scored, {len(new)} new candidates, {reg.n_trials()} dev trials"
+    )
+
+
+def cmd_validate(a: argparse.Namespace) -> None:
+    runs = Path(a.runs)
+    if (runs / "registry" / "holdout_seal.json").exists():
+        raise SystemExit("holdout already opened; validation is closed")
+    cands = [pipeline.Candidate(**c) for c in _read(runs / "candidates.json")]
+    full = _panel(runs)
+    reg = Registry(runs / "registry")
+    results = pipeline.validate(cands, full.window(Period.VALIDATION, Splits()), reg)
+    combo = pipeline.combine(results)
+    _write(
+        runs / "validation.json",
+        [
+            {**r.score.record(), "bh_discovery": r.bh_discovery, "survives": r.survives}
+            for r in results
+        ],
+    )
+    if combo is None:
+        print(f"0 of {len(results)} candidates survived validation")
+        return
+    val_report = pipeline.evaluate_combination(
+        combo, full.window(Period.VALIDATION, Splits()), Period.VALIDATION, reg
+    )
+    _write(
+        runs / "combination.json",
+        {
+            "id": combo.id,
+            "formulas": combo.formulas,
+            "weights": combo.weights,
+            "validation_in_sample": val_report.as_dict(),
+        },
+    )
+    print(f"{len(combo.formulas)} of {len(results)} survived; combination {combo.id} frozen")
+
+
+def cmd_holdout(a: argparse.Namespace) -> None:
+    if a.confirm != HOLDOUT_CONFIRMATION:
+        raise SystemExit(f'the holdout opens once; pass --confirm "{HOLDOUT_CONFIRMATION}"')
+    runs = Path(a.runs)
+    c = _read(runs / "combination.json")
+    combo = pipeline.Combination(tuple(c["formulas"]), tuple(c["weights"]))
+    if combo.id != c["id"]:
+        raise SystemExit("combination.json was edited after validation")
+    report = pipeline.run_holdout(
+        combo, _panel(runs), Splits(), Registry(runs / "registry"), a.note
+    )
+    _write(runs / "holdout.json", report.as_dict())
+    b = report.backtest
+    print(f"holdout net Sharpe {b.sharpe_net:.2f}, deflated Sharpe {report.deflated_sharpe:.3f}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    p = argparse.ArgumentParser(prog="sieve")
+    p.add_argument("--runs", default="runs")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    b = sub.add_parser("build-panel", help="build the wide panel from drift's WRDS extracts")
+    b.add_argument("--drift", required=True, help="path to the drift checkout")
+    b.add_argument("--first-year", type=int, default=1986)
+    b.add_argument("--last-year", type=int, default=2025)
+    b.add_argument("--cache", default="cache")
+    b.add_argument("--universe", type=int, default=panel.UNIVERSE_SIZE)
+    b.set_defaults(fn=cmd_build_panel)
+
+    d = sub.add_parser("discover", help="run the agent on the dev period")
+    d.add_argument("--iterations", type=int, default=10)
+    d.add_argument("--per-iteration", type=int, default=5)
+    d.add_argument(
+        "--theme", default="any economically motivated price, volume or liquidity effect"
+    )
+    d.add_argument("--model", default=DEFAULT_MODEL)
+    d.set_defaults(fn=cmd_discover)
+
+    v = sub.add_parser("validate", help="score candidates once on validation; freeze a combination")
+    v.set_defaults(fn=cmd_validate)
+
+    h = sub.add_parser("holdout", help="test the frozen combination on the holdout, once")
+    h.add_argument("--confirm", default="")
+    h.add_argument("--note", default="")
+    h.set_defaults(fn=cmd_holdout)
+
+    args = p.parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

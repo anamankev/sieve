@@ -100,12 +100,17 @@ def score(node: dsl.Node, panel: Panel, period: Period) -> tuple[Score, Array]:
     return s, sig
 
 
-def signal_correlation(a: Array, b: Array, mask: np.ndarray) -> float:
-    """Mean daily rank correlation between two signals."""
-    m = mask & np.isfinite(a) & np.isfinite(b)
-    ra = _cs_rank(np.ascontiguousarray(a), m)
-    rb = _cs_rank(np.ascontiguousarray(b), m)
-    c = metrics._row_pearson(ra, rb, metrics.MIN_IC_NAMES)
+def daily_ranks(signal: Array, mask: np.ndarray) -> Array:
+    """Cross-sectional ranks stored as float16 (rank precision 1e-3 is plenty for correlation)."""
+    r = _cs_rank(np.ascontiguousarray(signal, dtype=np.float64), mask & np.isfinite(signal))
+    return r.astype(np.float16)
+
+
+def rank_correlation(ra: Array, rb: Array) -> float:
+    """Mean daily correlation between two rank arrays."""
+    c = metrics._row_pearson(
+        np.asarray(ra, dtype=np.float64), np.asarray(rb, dtype=np.float64), metrics.MIN_IC_NAMES
+    )
     return float(np.nanmean(c)) if np.isfinite(c).any() else float("nan")
 
 

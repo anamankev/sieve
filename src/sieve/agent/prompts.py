@@ -45,6 +45,10 @@ FIELD_NOTES = {
 }
 
 
+_SMART: dict[str, str | int | None] = {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'}
+_QUOTES = str.maketrans(_SMART)
+
+
 @dataclass(frozen=True)
 class Proposal:
     name: str

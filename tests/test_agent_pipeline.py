@@ -1,0 +1,103 @@
+"""Agent loop with a scripted model, prompt boundary, and the validate -> holdout pipeline."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from sieve import panel, pipeline
+from sieve.agent import loop, prompts
+from sieve.registry import HoldoutAlreadyUsedError, Period, Registry, Splits
+
+SPLITS = Splits(
+    dev=(dt.date(2010, 1, 1), dt.date(2011, 12, 31)),
+    validation=(dt.date(2012, 2, 1), dt.date(2013, 6, 30)),
+    holdout=(dt.date(2013, 8, 1), dt.date(2014, 6, 30)),
+)
+
+REPLY = """Here are ideas:
+```json
+[{"name": "liquidity", "formula": "Rank(turnover)", "hypothesis": "planted"},
+ {"name": "dup", "formula": "rank( TURNOVER )", "hypothesis": "same formula"},
+ {"name": "near_dup", "formula": "Rank(Log(turnover))", "hypothesis": "same ranks"},
+ {"name": "bad", "formula": "Delay(close, -1)", "hypothesis": "peek"},
+ {"name": "noise", "formula": "-TS_Return(close, 5)", "hypothesis": "reversal"}]
+```"""
+
+
+def _panel() -> panel.Panel:
+    return panel.synthetic(n_days=1200, n_names=250, seed=9, planted_ic=0.05, persistence=0.95)
+
+
+class Scripted:
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    async def __call__(self, system: str, user: str) -> str:
+        self.prompts.append(user)
+        return REPLY
+
+
+async def test_loop_scores_logs_and_gates(tmp_path: Path) -> None:
+    p = _panel()
+    reg = Registry(tmp_path)
+    llm = Scripted()
+    st = await loop.discover(llm, p.window(Period.DEV, SPLITS), reg, iterations=2)
+    assert [a.score.formula for a in st.accepted] == ["Rank(turnover)"]
+    assert any(f == "Delay(close, -1)" and "window" in r for f, r in st.rejected)
+    assert any(
+        f == "Rank(Log(turnover))" and r.startswith("duplicates an accepted signal")
+        for f, r in st.rejected
+    )
+    assert reg.n_trials(Period.DEV) == 3  # three distinct valid formulas, each logged once
+    # Second prompt carries feedback, and every prompt passes the data boundary check.
+    assert "Rank(turnover)" in llm.prompts[1]
+    for text in llm.prompts:
+        prompts.assert_prompt_safe(text)
+
+
+def test_prompt_guard_rejects_data() -> None:
+    with pytest.raises(prompts.UnsafePromptError):
+        prompts.assert_prompt_safe("returns: " + ", ".join(f"{x:.6f}" for x in np.ones(5)))
+    with pytest.raises(prompts.UnsafePromptError):
+        prompts.assert_prompt_safe(" ".join(str(i) for i in range(1000)))
+    prompts.assert_prompt_safe(prompts.build_prompt(5, [], [], "momentum"))
+
+
+def test_parse_proposals_tolerates_prose_and_bad_items() -> None:
+    got = prompts.parse_proposals('blah [{"formula": "Rank(close)"}, {"nope": 1}, 3] tail')
+    assert [g.formula for g in got] == ["Rank(close)"]
+    assert prompts.parse_proposals("no json here") == []
+
+
+async def test_validate_combine_and_one_shot_holdout(tmp_path: Path) -> None:
+    p = _panel()
+    reg = Registry(tmp_path)
+    cands = [
+        pipeline.Candidate("Rank(turnover)", "planted"),
+        pipeline.Candidate("Rank(TS_Mean(high, 20))", "noise"),
+    ]
+    res = pipeline.validate(cands, p.window(Period.VALIDATION, SPLITS), reg)
+    assert [r.survives for r in res] == [True, False]
+    combo = pipeline.combine(res)
+    assert combo is not None and combo.formulas == ("Rank(turnover)",)
+    rep = pipeline.run_holdout(combo, p, SPLITS, reg, "test")
+    assert rep.period == "holdout" and rep.backtest.sharpe_net > 0
+    assert json.loads((tmp_path / "holdout_seal.json").read_text())["signal_id"] == combo.id
+    with pytest.raises(HoldoutAlreadyUsedError):
+        pipeline.run_holdout(combo, p, SPLITS, reg, "again")
+
+
+def test_validation_family_includes_past_tests(tmp_path: Path) -> None:
+    reg = Registry(tmp_path)
+    for i in range(50):  # fifty earlier validation tests that found nothing
+        reg.log_trial({"period": "validation", "formula_id": f"old{i}", "p_value": 0.5})
+    p = _panel()
+    res = pipeline.validate(
+        [pipeline.Candidate("Rank(turnover)", "planted")], p.window(Period.VALIDATION, SPLITS), reg
+    )
+    assert res[0].bh_discovery  # a strong signal still survives a larger family

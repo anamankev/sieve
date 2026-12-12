@@ -1,0 +1,18 @@
+# NeMo Agent Toolkit config: uv sync --extra agent; nat run --config_file configs/sieve.yml --input "liquidity"
+llms:
+  proposer:
+    _type: nim
+    model_name: nvidia/nemotron-3.5-lightning-30b-a3b
+    base_url: "https://integrate.api.nvidia.com/v1/"
+    temperature: 0.8
+    max_tokens: 4000
+    chat_template_kwargs:
+      enable_thinking: false
+
+workflow:
+  _type: sieve_discovery
+  llm_name: proposer
+  panel_cache: cache/panel
+  runs_dir: runs
+  iterations: 10
+  per_iteration: 5
