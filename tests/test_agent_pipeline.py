@@ -73,6 +73,10 @@ def test_parse_proposals_tolerates_prose_and_bad_items() -> None:
     got = prompts.parse_proposals('blah [{"formula": "Rank(close)"}, {"nope": 1}, 3] tail')
     assert [g.formula for g in got] == ["Rank(close)"]
     assert prompts.parse_proposals("no json here") == []
+    reasoning = 'Format: [{"name": "x", "formula": "...", "hypothesis": "..."}] then [1, 2]'
+    assert prompts.parse_proposals(reasoning) == []
+    two = '[{"formula": "Rank(close)"}] draft ... final: [{"formula": "Rank(turnover)"}]'
+    assert [g.formula for g in prompts.parse_proposals(two)] == ["Rank(turnover)"]
 
 
 async def test_validate_combine_and_one_shot_holdout(tmp_path: Path) -> None:

@@ -42,6 +42,7 @@ FIELDS = (
     "adv",
 )
 
+CONSTANT_OK = frozenset({"MAX", "MIN", "IF_THEN_ELSE"})  # elementwise ops that accept scalars
 WINDOW_OPS = frozenset(k for k in OPERATORS if k.startswith("TS_")) | {
     "DELAY",
     "DECAY_LINEAR",
@@ -175,9 +176,13 @@ def _check(node: Node, depth: int = 1) -> int:
             raise FormulaError(
                 f"{op.name} takes {op.n_arrays} series and {op.n_scalars} numeric arguments"
             )
-        for a in node.args[: op.n_arrays]:
-            if isinstance(a, Num):
-                raise FormulaError(f"{op.name}: series arguments cannot be constants")
+        arrays = node.args[: op.n_arrays]
+        if node.op in CONSTANT_OK:
+            # Floors, caps and indicator values are fine; the first argument must be a series.
+            if isinstance(arrays[0], Num):
+                raise FormulaError(f"{op.name}: the first argument must be a series")
+        elif any(isinstance(a, Num) for a in arrays):
+            raise FormulaError(f"{op.name}: series arguments cannot be constants")
         for a in node.args[op.n_arrays :]:
             if not isinstance(a, Num):
                 raise FormulaError(f"{op.name}: numeric arguments must be literal numbers")
@@ -241,7 +246,7 @@ def evaluate(node: Node, data: Mapping[str, Array], mask: Mask) -> Array:
             out = np.asarray(BINARY[node.op](a, b), dtype=np.float64)
     else:
         op = OPERATORS[node.op]
-        series = [evaluate(a, data, mask) for a in node.args[: op.n_arrays]]
+        series = [_operand(a, data, mask) for a in node.args[: op.n_arrays]]
         scalars = [a.value for a in node.args[op.n_arrays :] if isinstance(a, Num)]
         with np.errstate(all="ignore"):
             out = op.fn(*series, mask, *scalars) if op.needs_mask else op.fn(*series, *scalars)

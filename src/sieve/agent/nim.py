@@ -16,6 +16,7 @@ DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"  # the blueprint's defau
 TIMEOUT_S = 120.0
 MAX_RETRIES = 5  # free-tier rate limits return 429; back off and retry
 BACKOFF_S = 4.0
+MAX_TOKENS = 4000  # five formulas with hypotheses need well under 2,000
 
 
 class NimClient:
@@ -31,12 +32,14 @@ class NimClient:
         body = {
             "model": self.model,
             "messages": [
-                {"role": "system", "content": "detailed thinking off"},
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
             "temperature": self.temperature,
-            "max_tokens": 4000,
+            "max_tokens": MAX_TOKENS,
+            # Nemotron 3.x reasoning switch (the blueprint's configs pass the same flag);
+            # with thinking on, the reply can spend its whole budget before the JSON.
+            "chat_template_kwargs": {"enable_thinking": False},
         }
         async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT_S) as client:
             for attempt in range(MAX_RETRIES):

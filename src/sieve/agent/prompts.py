@@ -108,26 +108,40 @@ Reply with a JSON array only, one object per signal:
 [{{"name": "short_snake_case", "formula": "...", "hypothesis": "why it should work"}}]"""
 
 
-def parse_proposals(text: str) -> list[Proposal]:
-    """Extract the JSON array from a reply; tolerant of fences and prose around it."""
-    text = text.translate(_QUOTES)
-    fenced = re.findall(r"```(?:json)?\s*(\[.*?\])\s*```", text, re.DOTALL)
-    candidates = fenced or re.findall(r"\[.*\]", text, re.DOTALL)
-    for block in reversed(candidates):
+def _json_arrays(text: str) -> list[object]:
+    """Every JSON array that decodes cleanly, scanning from each '['."""
+    dec = json.JSONDecoder()
+    found: list[object] = []
+    for m in re.finditer(r"\[", text):
         try:
-            items = json.loads(block)
+            obj, _ = dec.raw_decode(text, m.start())
         except json.JSONDecodeError:
             continue
+        if isinstance(obj, list):
+            found.append(obj)
+    return found
+
+
+def parse_proposals(text: str) -> list[Proposal]:
+    """The last JSON array of proposals in a reply; tolerant of fences, prose and reasoning.
+
+    Placeholder formulas copied from the instructions ("...") are skipped.
+    """
+    for items in reversed(_json_arrays(text.translate(_QUOTES))):
         out = []
         for it in items if isinstance(items, list) else []:
-            if isinstance(it, dict) and isinstance(it.get("formula"), str):
-                out.append(
-                    Proposal(
-                        name=str(it.get("name", ""))[:60],
-                        formula=it["formula"].strip(),
-                        hypothesis=str(it.get("hypothesis", ""))[:300],
-                    )
+            if not (isinstance(it, dict) and isinstance(it.get("formula"), str)):
+                continue
+            formula = it["formula"].strip()
+            if not formula or set(formula) <= {".", " "}:
+                continue
+            out.append(
+                Proposal(
+                    name=str(it.get("name", ""))[:60],
+                    formula=formula,
+                    hypothesis=str(it.get("hypothesis", ""))[:300],
                 )
+            )
         if out:
             return out
     return []

@@ -58,6 +58,17 @@ def test_evaluate_turns_infinities_into_nan() -> None:
     assert np.isnan(out[0, 0])
 
 
+def test_constants_allowed_in_floors_and_indicators() -> None:
+    x = np.array([[0.0005, 0.01]])
+    m = np.ones_like(x, dtype=bool)
+    out = dsl.evaluate(dsl.parse("Max(close, 0.001)"), {"close": x}, m)
+    np.testing.assert_array_equal(out, [[0.001, 0.01]])
+    ind = dsl.evaluate(dsl.parse("If_Then_Else(close > 0.005, 1, 0)"), {"close": x}, m)
+    np.testing.assert_array_equal(ind, [[0.0, 1.0]])
+    with pytest.raises(dsl.FormulaError):
+        dsl.parse("Max(0.001, close)")
+
+
 def test_comparison_and_if_then_else() -> None:
     x = np.array([[1.0, -1.0]])
     m = np.ones_like(x, dtype=bool)
