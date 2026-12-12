@@ -131,6 +131,25 @@ def eligible(symbol: str) -> bool:
     return bool(base) and base not in EXCLUDED_BASES and not LEVERAGED.search(base)
 
 
+RETRIES = 5
+
+
+async def _get(client: httpx.AsyncClient, url: str, **kw: object) -> httpx.Response:
+    """GET with exponential backoff on timeouts, connection errors, 429 and 5xx."""
+    for attempt in range(RETRIES):
+        try:
+            r = await client.get(url, **kw)  # type: ignore[arg-type]
+            if r.status_code != 429 and r.status_code < 500:
+                r.raise_for_status()
+                return r
+        except (httpx.TimeoutException, httpx.TransportError):
+            if attempt == RETRIES - 1:
+                raise
+        await asyncio.sleep(2.0**attempt)
+    r.raise_for_status()
+    return r
+
+
 async def _list(client: httpx.AsyncClient, prefix: str, delimiter: str | None) -> list[str]:
     """All CommonPrefixes (with a delimiter) or Keys under prefix, following pagination."""
     out: list[str] = []
@@ -142,8 +161,7 @@ async def _list(client: httpx.AsyncClient, prefix: str, delimiter: str | None) -
             params["delimiter"] = delimiter
         if token:
             params["continuation-token"] = token
-        r = await client.get(BUCKET, params=params)
-        r.raise_for_status()
+        r = await _get(client, BUCKET, params=params)
         root = ET.fromstring(r.text)
         tag = "s3:CommonPrefixes/s3:Prefix" if delimiter else "s3:Contents/s3:Key"
         out += [e.text or "" for e in root.findall(tag, ns)]
@@ -202,8 +220,7 @@ async def _symbol(
         ]
         parts = []
         for key in keys:
-            r = await client.get(f"{FILES}/{key}")
-            r.raise_for_status()
+            r = await _get(client, f"{FILES}/{key}")
             with zipfile.ZipFile(io.BytesIO(r.content)) as z:
                 parts.append(parse(z.read(z.namelist()[0])))
     if not parts:
@@ -237,8 +254,11 @@ async def download(out_dir: Path, market: Market = SPOT, funding_dir: Path | Non
                 )
                 for s in syms
             ]  # fmt: skip
-        rows = await asyncio.gather(*jobs)
-    return sum(rows)
+        rows = await asyncio.gather(*jobs, return_exceptions=True)
+    failed = [r for r in rows if isinstance(r, BaseException)]
+    if failed:
+        raise RuntimeError(f"{len(failed)} symbols failed (rerun to resume): {failed[0]!r}")
+    return sum(r for r in rows if isinstance(r, int))
 
 
 # ---------------------------------------------------------------------------------------------
