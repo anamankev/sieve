@@ -110,9 +110,9 @@ Reply with a JSON array only, one object per signal:
 
 def parse_proposals(text: str) -> list[Proposal]:
     """Extract the JSON array from a reply; tolerant of fences and prose around it."""
-    text = text.translate(str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'}))
+    text = text.translate(_QUOTES)
     fenced = re.findall(r"```(?:json)?\s*(\[.*?\])\s*```", text, re.DOTALL)
-    candidates = fenced or re.findall(r"\[\s*\{.*\}\s*\]", text, re.DOTALL)
+    candidates = fenced or re.findall(r"\[.*\]", text, re.DOTALL)
     for block in reversed(candidates):
         try:
             items = json.loads(block)

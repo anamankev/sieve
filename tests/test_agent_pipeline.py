@@ -11,6 +11,7 @@ import pytest
 
 from sieve import panel, pipeline
 from sieve.agent import loop, prompts
+from sieve.factors import factor_alpha
 from sieve.registry import HoldoutAlreadyUsedError, Period, Registry, Splits
 
 SPLITS = Splits(
@@ -101,3 +102,13 @@ def test_validation_family_includes_past_tests(tmp_path: Path) -> None:
         [pipeline.Candidate("Rank(turnover)", "planted")], p.window(Period.VALIDATION, SPLITS), reg
     )
     assert res[0].bh_discovery  # a strong signal still survives a larger family
+
+
+def test_factor_alpha_separates_beta_from_alpha() -> None:
+    rng = np.random.default_rng(0)
+    f = rng.normal(0.0, 0.01, (2000, 6))
+    pure_beta = 1.5 * f[:, 0] + rng.normal(0.0, 0.002, 2000)
+    with_alpha = pure_beta + 0.0004
+    a0, a1 = factor_alpha(pure_beta, f), factor_alpha(with_alpha, f)
+    assert abs(a0.alpha_t) < 3 and abs(a0.betas["mktrf"] - 1.5) < 0.05
+    assert a1.alpha_t > 5 and abs(a1.annual_alpha - 0.0004 * 252) < 0.02

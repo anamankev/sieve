@@ -28,6 +28,7 @@ import numpy as np
 import polars as pl
 
 from sieve.dsl import FIELDS
+from sieve.factors import FACTOR_COLUMNS, factor_matrix, load_factors
 from sieve.ops import Array, Mask
 from sieve.registry import HoldoutToken, Period, Splits
 
@@ -57,6 +58,7 @@ class Panel:
     fields: Mapping[str, Array]  # each (T, N); may be memory-mapped float32
     universe: Mask  # (T, N): member on day t, decided at the close of t-1
     first_scored: int = 0  # rows before this are warm-up and never scored
+    factors: Array | None = None  # (T, 6) FF5 + UMD daily returns aligned to dates, if available
 
     def __post_init__(self) -> None:
         shape = (self.dates.size, self.permnos.size)
@@ -65,6 +67,8 @@ class Panel:
         for name, arr in self.fields.items():
             if arr.shape != shape:
                 raise PanelError(f"field {name} has shape {arr.shape}, expected {shape}")
+        if self.factors is not None and self.factors.shape != (shape[0], len(FACTOR_COLUMNS)):
+            raise PanelError("factors must be (days, 6)")
         if self.dates.size > 1 and not (np.diff(self.dates.astype("int64")) > 0).all():
             raise PanelError("dates must be strictly increasing")
 
@@ -96,6 +100,7 @@ class Panel:
             fields={k: np.asarray(v[rows][:, cols]) for k, v in self.fields.items()},
             universe=np.asarray(self.universe[rows][:, cols], dtype=bool),
             first_scored=i0 - lo,
+            factors=None if self.factors is None else np.asarray(self.factors[rows]),
         )
 
 
@@ -272,6 +277,9 @@ def build_from_drift(
     for arr in arrays.values():
         arr.flush()
     del arrays, uni
+    raw = drift_data / "raw"
+    if (raw / "ff5.parquet").exists() and (raw / "ff3.parquet").exists():
+        np.save(out / "factors.npy", factor_matrix(load_factors(raw), dates))
     (out / "done.json").write_text(
         json.dumps({"first_year": first_year, "last_year": last_year, "n": n, "t": t_len})
     )
@@ -279,7 +287,9 @@ def build_from_drift(
 
 
 def load(cache: Path) -> Panel:
+    fpath = cache / "factors.npy"
     return Panel(
+        factors=np.load(fpath) if fpath.exists() else None,
         dates=np.load(cache / "dates.npy"),
         permnos=np.load(cache / "permnos.npy"),
         fields={f: np.load(cache / f"{f}.npy", mmap_mode="r") for f in FIELDS},
@@ -344,4 +354,5 @@ def synthetic(
         permnos=np.arange(10001, 10001 + n, dtype=np.int64),
         fields=fields,
         universe=np.ones((t_len, n), dtype=bool),
+        factors=rng.normal(0.0, 0.01, (t_len, len(FACTOR_COLUMNS))),
     )

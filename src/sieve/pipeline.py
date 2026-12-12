@@ -17,6 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from sieve import backtest, dsl, metrics, research, stats
+from sieve.factors import FactorAlpha, factor_alpha
 from sieve.ops import Array, cs_zscore
 from sieve.panel import Panel
 from sieve.registry import Period, Registry, Splits
@@ -119,6 +120,7 @@ class StrategyReport:
     backtest: backtest.BacktestSummary
     deflated_sharpe: float  # against the expected best of all dev trials
     capacity: dict[str, float]  # net Sharpe at each AUM
+    alpha: FactorAlpha | None  # net returns on FF5 + UMD
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -127,6 +129,7 @@ class StrategyReport:
             "backtest": self.backtest.as_dict(),
             "deflated_sharpe": self.deflated_sharpe,
             "capacity_net_sharpe": self.capacity,
+            "factor_alpha": None if self.alpha is None else self.alpha.as_dict(),
         }
 
 
@@ -153,7 +156,12 @@ def evaluate_combination(
     trials = dev_trial_sharpes(registry)
     dsr = stats.deflated_sharpe(net, max(len(trials), 1), trials)
     ic = metrics.ic_summary(sig, ret, mask, research.PRIMARY_HORIZON)
-    return StrategyReport(period.value, ic, main.summary(), dsr, cap)
+    alpha = (
+        None
+        if p.factors is None
+        else factor_alpha(net, np.asarray(p.factors)[p.first_scored + 1 :])
+    )
+    return StrategyReport(period.value, ic, main.summary(), dsr, cap, alpha)
 
 
 def run_holdout(
