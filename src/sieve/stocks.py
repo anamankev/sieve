@@ -33,7 +33,7 @@ import httpx
 import numpy as np
 import polars as pl
 
-from sieve import sec
+from sieve import finra, sec
 from sieve.crypto import rank_universe, symbol_features
 from sieve.factors import FACTOR_COLUMNS
 from sieve.panel import WARMUP_DAYS
@@ -336,8 +336,13 @@ def _securities(df: pl.DataFrame, sessions: pl.Series) -> pl.DataFrame:
 FUNDAMENTAL_FIELDS = (
     "mktcap", "turnover", "book_to_market", "earnings_yield", "sales_to_price",
     "gross_profitability", "roe", "accruals", "leverage", "asset_growth",
+    "sue", "days_since_filing",
 )  # fmt: skip
+SHORT_FIELDS = ("short_volume_ratio",)
 STALE_DAYS = 460  # a filing older than this (about 15 months) no longer counts
+
+
+EVENT_COLUMNS = ("eps_chg", "eps_chg_std")
 
 
 def _positive(c: str) -> pl.Expr:
@@ -350,6 +355,18 @@ def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame
     A filing is usable from the day after it was filed. Shares outstanding are carried through
     later splits with the ratio of adjusted to raw price moves since the filing became usable.
     """
+    # Earnings-event inputs belong to one filing only (never carried to a later 10-K, which
+    # has no quarterly EPS), so they are joined as-is and not forward-filled below.
+    ev = filings.with_columns(
+        *[
+            pl.lit(None, dtype=pl.Float64).alias(c)
+            for c in EVENT_COLUMNS
+            if c not in filings.columns
+        ]
+    ).with_columns(
+        (pl.col("filed") + pl.duration(days=1)).alias("avail"),
+        *[pl.col(c).cast(pl.Float64) for c in EVENT_COLUMNS],
+    )
     f = (
         filings.with_columns(
             (pl.col("filed") + pl.duration(days=1)).alias("avail"),
@@ -367,6 +384,11 @@ def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame
             ]
         )
         .select("ticker", "avail", "sic", *sec.BALANCE, *sec.FLOWS, "shares", "asset_growth")
+    )
+    f = f.join(
+        ev.select("ticker", "avail", *EVENT_COLUMNS).unique(["ticker", "avail"], keep="last"),
+        on=["ticker", "avail"],
+        how="left",
     )
     df = df.with_columns(
         pl.col("symbol").str.replace(r"#\d+$", "").alias("_ticker"),
@@ -390,7 +412,22 @@ def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame
     )
     shares = pl.col("shares") * pl.col("_cum") / pl.col("_cum_at")  # 2:1 split doubles it
     mcap = pl.col("raw_close") * shares
+    # SUE: EPS change over its trailing std; with too little history, over price. Per-share
+    # amounts are restated to today's share basis (a 2:1 split halves them) before dividing.
+    chg_per_price = pl.col("eps_chg") * pl.col("_cum_at") / pl.col("_cum") / pl.col("raw_close")
+    sue = (
+        pl.when(pl.col("eps_chg_std") > 0)
+        .then(pl.col("eps_chg") / pl.col("eps_chg_std"))
+        .otherwise(chg_per_price)
+    )
+    sessions = df["date"].unique().sort().to_numpy()
+    first_use = np.searchsorted(sessions, df["avail"].fill_null(dt.date(1900, 1, 1)).to_numpy())
+    since = (np.searchsorted(sessions, df["date"].to_numpy()) - first_use).astype(np.float64)
+    # trading days since the latest filing's first usable session (0 on that session)
+    days_since = pl.when(pl.col("avail").is_not_null()).then(pl.Series(since))
     return df.with_columns(
+        sue.alias("sue"),
+        days_since.alias("days_since_filing"),
         mcap.alias("mktcap"),
         (pl.col("volume") / shares).alias("turnover"),
         (pl.col("equity") / mcap).alias("book_to_market"),
@@ -406,7 +443,12 @@ def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame
     ).sort("symbol", "date")
 
 
-def build_panel(raw_dir: Path, cache_dir: Path, sec_dir: Path | None = None) -> Path:
+def build_panel(
+    raw_dir: Path,
+    cache_dir: Path,
+    sec_dir: Path | None = None,
+    finra_dir: Path | None = None,
+) -> Path:
     """Wide equity panel in the shared cache format.
 
     Prices: a causal total-return series anchored at each security's first raw close, so price
@@ -414,6 +456,9 @@ def build_panel(raw_dir: Path, cache_dir: Path, sec_dir: Path | None = None) -> 
     closes. Dollar volume and the $5 filter: unadjusted close times unadjusted volume.
     With SEC filings (sec_dir), fundamental fields are added and universe members must be
     operating companies with a usable 10-K/10-Q, which also removes ETFs and SPACs.
+    With FINRA short-sale files (finra_dir), short_volume_ratio is added: the ratio of day d
+    is visible from the next session on, and carried over missing files for at most
+    finra.FILL_LIMIT sessions.
     """
     use_sec = sec_dir is not None and any(sec_dir.glob("*.parquet"))
     adj = _read(raw_dir / "all")
@@ -445,6 +490,13 @@ def build_panel(raw_dir: Path, cache_dir: Path, sec_dir: Path | None = None) -> 
     if use_sec and sec_dir is not None:
         df = attach_fundamentals(df, sec.filings(sec_dir))
         fields = (*STOCK_FIELDS, *FUNDAMENTAL_FIELDS)
+    use_finra = finra_dir is not None and any(finra_dir.glob("*.parquet"))
+    if use_finra and finra_dir is not None:
+        ratio = finra.lagged_ratio(finra.read(finra_dir), sessions)
+        df = df.with_columns(pl.col("symbol").str.replace(r"#\d+$", "").alias("_ticker")).join(
+            ratio.rename({"symbol": "_ticker"}), on=["_ticker", "date"], how="left"
+        )
+        fields = (*fields, *SHORT_FIELDS)
     syms = sorted(df["symbol"].unique().to_list())
     keep = ["symbol", "date", *fields, "_h", "_dv1", "_px_ok"]
     parts = []
@@ -453,6 +505,12 @@ def build_panel(raw_dir: Path, cache_dir: Path, sec_dir: Path | None = None) -> 
         grid = pl.DataFrame({"symbol": chunk}).join(pl.DataFrame({"date": sessions}), how="cross")
         part = df.filter(pl.col("symbol").is_in(chunk))
         full = grid.join(part, on=["symbol", "date"], how="left").sort("symbol", "date")
+        if use_finra:  # the grid has every session, so the limit counts sessions
+            full = full.with_columns(
+                pl.col("short_volume_ratio")
+                .fill_null(strategy="forward", limit=finra.FILL_LIMIT)
+                .over("symbol")
+            )
         sf = symbol_features(full, min_price=MIN_PRICE).with_columns(
             pl.col("_ret").alias("returns"),
             (

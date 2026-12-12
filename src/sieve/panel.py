@@ -410,6 +410,9 @@ def synthetic(
         "accruals": 0.1 * rng.standard_normal((t_len, n)),
         "leverage": 0.1 * rng.standard_normal((t_len, n)),
         "asset_growth": 0.1 * rng.standard_normal((t_len, n)),
+        "sue": rng.standard_normal((t_len, n)),
+        "days_since_filing": rng.integers(0, 63, (t_len, n)).astype(float),
+        "short_volume_ratio": np.clip(0.4 + 0.1 * rng.standard_normal((t_len, n)), 0.0, 1.0),
     }
     dates = np.busday_offset(np.datetime64(start, "D"), np.arange(t_len), roll="forward")
     return Panel(
