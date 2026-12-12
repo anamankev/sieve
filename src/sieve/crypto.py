@@ -19,6 +19,8 @@ import json
 import re
 import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
@@ -93,6 +95,29 @@ EXCLUDED_BASES = frozenset(
     ]
 )
 LEVERAGED = re.compile(r"(UP|DOWN|BULL|BEAR)$")
+PERP_PREFIX = "data/futures/um/monthly/klines/"
+FUNDING_PREFIX = "data/futures/um/monthly/fundingRate/"
+PERP_COMMISSION = 0.0005  # Binance USDT-M futures taker fee, regular tier (0.05%)
+PERP_UNIVERSE_NOTE = (
+    "the 100 most traded Binance USDT-margined perpetual futures by prior 30-day dollar "
+    "volume, including contracts that were later delisted"
+)
+
+
+@dataclass(frozen=True)
+class Market:
+    name: str  # cache and run directory name
+    prefix: str  # klines prefix in the archive
+    commission: float
+    short_fee_annual: float
+    universe_note: str
+
+
+SPOT = Market("crypto", PREFIX, COMMISSION, SHORT_FEE_ANNUAL, UNIVERSE_NOTE)
+# Perps: shorting needs no borrow, and funding is charged through the returns field instead.
+PERP = Market("perp", PERP_PREFIX, PERP_COMMISSION, 0.0, PERP_UNIVERSE_NOTE)
+MARKETS = {m.name: m for m in (SPOT, PERP)}
+
 COLUMNS = [
     "open_time", "open", "high", "low", "close", "volume", "close_time", "quote_volume",
     "trades", "taker_buy_base", "taker_buy_quote", "ignore",
@@ -141,39 +166,78 @@ def parse_kline_csv(raw: bytes) -> pl.DataFrame:
     )
 
 
+def parse_funding_csv(raw: bytes) -> pl.DataFrame:
+    """Daily sum of funding rates; an event at time t is paid by positions held at t."""
+    df = pl.read_csv(io.BytesIO(raw), has_header=False, infer_schema=False)
+    first, last = df.columns[0], df.columns[-1]
+    df = df.filter(pl.col(first).str.contains(r"^\d+$"))  # drop the header row
+    t = pl.col(first).cast(pl.Int64)
+    ms = pl.when(t > 10**14).then(t // 1000).otherwise(t)
+    return (
+        df.select(
+            pl.from_epoch(ms, time_unit="ms").dt.date().alias("date"),
+            pl.col(last).cast(pl.Float64).alias("funding"),
+        )
+        .group_by("date")
+        .agg(pl.col("funding").sum())
+    )
+
+
 async def _symbol(
-    client: httpx.AsyncClient, sym: str, out_dir: Path, sem: asyncio.Semaphore
+    client: httpx.AsyncClient,
+    sym: str,
+    out_dir: Path,
+    sem: asyncio.Semaphore,
+    *,
+    prefix: str = PREFIX,
+    suffix: str = "1d/",
+    parse: Callable[[bytes], pl.DataFrame] = parse_kline_csv,
 ) -> int:
     target = out_dir / f"{sym}.parquet"
     if target.exists():
         return 0
     async with sem:
-        keys = [k for k in await _list(client, f"{PREFIX}{sym}/1d/", None) if k.endswith(".zip")]
+        keys = [
+            k for k in await _list(client, f"{prefix}{sym}/{suffix}", None) if k.endswith(".zip")
+        ]
         parts = []
         for key in keys:
             r = await client.get(f"{FILES}/{key}")
             r.raise_for_status()
             with zipfile.ZipFile(io.BytesIO(r.content)) as z:
-                parts.append(parse_kline_csv(z.read(z.namelist()[0])))
+                parts.append(parse(z.read(z.namelist()[0])))
     if not parts:
         return 0
-    df = pl.concat(parts).unique("date").sort("date").with_columns(pl.lit(sym).alias("symbol"))
+    df = pl.concat(parts)
+    if "funding" in df.columns:
+        df = df.group_by("date").agg(pl.col("funding").sum())  # months can share a boundary day
+    df = df.unique("date").sort("date").with_columns(pl.lit(sym).alias("symbol"))
     tmp = target.with_suffix(".tmp")
     df.write_parquet(tmp)
     tmp.replace(target)
     return df.height
 
 
-async def download(out_dir: Path) -> int:
-    """Download every eligible USDT pair's daily klines; resumable (skips finished symbols)."""
+async def download(out_dir: Path, market: Market = SPOT, funding_dir: Path | None = None) -> int:
+    """Download every eligible USDT pair's daily klines (and perp funding); resumable."""
     out_dir.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(CONCURRENCY)
     limits = httpx.Limits(max_connections=CONCURRENCY)
     async with httpx.AsyncClient(timeout=60.0, limits=limits) as client:
-        prefixes = await _list(client, PREFIX, "/")
-        syms = sorted({p[len(PREFIX) :].strip("/") for p in prefixes} - {""})
+        prefixes = await _list(client, market.prefix, "/")
+        syms = sorted({p[len(market.prefix) :].strip("/") for p in prefixes} - {""})
         syms = [s for s in syms if eligible(s)]
-        rows = await asyncio.gather(*[_symbol(client, s, out_dir, sem) for s in syms])
+        jobs = [_symbol(client, s, out_dir, sem, prefix=market.prefix) for s in syms]
+        if market is PERP and funding_dir is not None:
+            funding_dir.mkdir(parents=True, exist_ok=True)
+            jobs += [
+                _symbol(
+                    client, s, funding_dir, sem,
+                    prefix=FUNDING_PREFIX, suffix="", parse=parse_funding_csv,
+                )
+                for s in syms
+            ]  # fmt: skip
+        rows = await asyncio.gather(*jobs)
     return sum(rows)
 
 
@@ -257,7 +321,40 @@ CRYPTO_FIELDS = ("open", "high", "low", "close", "returns", "dollar_volume", "sp
                  "volatility", "adv", "trades", "taker_buy_ratio")  # fmt: skip
 
 
-def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
+def _perp_columns(df: pl.DataFrame, funding_dir: Path, spot_dir: Path | None) -> pl.DataFrame:
+    """Join daily funding and spot closes; returns become what a long position earns."""
+    fund = [pl.read_parquet(f) for f in sorted(funding_dir.glob("*.parquet"))]
+    if fund:
+        df = df.join(pl.concat(fund), on=["symbol", "date"], how="left")
+    else:
+        df = df.with_columns(pl.lit(None, dtype=pl.Float64).alias("funding"))
+    spot = (
+        [
+            pl.read_parquet(f, columns=["date", "close", "symbol"])
+            for f in sorted(spot_dir.glob("*.parquet"))
+        ]
+        if spot_dir
+        else []
+    )
+    if spot:
+        s = pl.concat(spot).rename({"close": "_spot"})
+        df = df.join(s, on=["symbol", "date"], how="left")
+    else:
+        df = df.with_columns(pl.lit(None, dtype=pl.Float64).alias("_spot"))
+    return df.with_columns(
+        # Funding events on day d are paid by positions held over day d (close d-1 to close d).
+        (pl.col("returns") - pl.col("funding").fill_null(0.0)).alias("returns"),
+        (pl.col("close") / pl.col("_spot") - 1.0).alias("basis"),
+    )
+
+
+def build_panel(
+    raw_dir: Path,
+    cache_dir: Path,
+    market: Market = SPOT,
+    funding_dir: Path | None = None,
+    spot_dir: Path | None = None,
+) -> Path:
     """Wide panel in the same cache format as the equity panel, plus meta.json."""
     files = sorted(raw_dir.glob("*.parquet"))
     if not files:
@@ -270,8 +367,14 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
     syms = sorted(raw["symbol"].unique().to_list())
     grid = pl.DataFrame({"symbol": syms}).join(pl.DataFrame({"date": calendar}), how="cross")
     df = _features(grid.join(raw, on=["symbol", "date"], how="left").sort("symbol", "date"))
+    fields = CRYPTO_FIELDS
+    if market is PERP:
+        if funding_dir is None:
+            raise ValueError("perp panels need the funding directory")
+        df = _perp_columns(df, funding_dir, spot_dir)
+        fields = (*CRYPTO_FIELDS, "funding", "basis")
 
-    out = cache_dir / "crypto"
+    out = cache_dir / market.name
     out.mkdir(parents=True, exist_ok=True)
     dates = calendar.to_numpy().astype("datetime64[D]")
     t_len, n = dates.size, len(syms)
@@ -282,7 +385,7 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
     uni = np.zeros((t_len, n), dtype=bool)
     uni[di, pj] = df["member"].to_numpy()
     np.save(out / "universe.npy", uni)
-    for f in CRYPTO_FIELDS:
+    for f in fields:
         arr = np.full((t_len, n), np.nan, dtype=np.float32)
         arr[di, pj] = df[f].cast(pl.Float32).fill_null(np.nan).to_numpy()
         np.save(out / f"{f}.npy", arr)
@@ -292,18 +395,18 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
     btc = ret[:, syms.index("BTCUSDT")] if "BTCUSDT" in syms else np.full(t_len, np.nan)
     np.save(out / "factors.npy", np.column_stack([mkt, btc]))
     meta = {
-        "fields": list(CRYPTO_FIELDS),
+        "fields": list(fields),
         "symbols": syms,
         "factor_names": ["mkt_ew", "btc"],
         "periods_per_year": 365,
-        "commission": COMMISSION,
-        "short_fee_annual": SHORT_FEE_ANNUAL,
+        "commission": market.commission,
+        "short_fee_annual": market.short_fee_annual,
         "sell_fee": 0.0,
         "fixed_half_spread": FIXED_HALF_SPREAD,
         "aum": AUM,
         "quantile": QUANTILE,
         "capacity_aum": list(CAPACITY_AUM),
-        "universe_note": UNIVERSE_NOTE,
+        "universe_note": market.universe_note,
         "warmup_days": WARMUP_DAYS,
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1))

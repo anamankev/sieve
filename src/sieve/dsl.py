@@ -42,6 +42,8 @@ FIELDS = (
     "adv",
     "trades",
     "taker_buy_ratio",
+    "funding",
+    "basis",
 )
 
 CONSTANT_OK = frozenset({"MAX", "MIN", "IF_THEN_ELSE"})  # elementwise ops that accept scalars

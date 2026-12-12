@@ -103,3 +103,40 @@ def test_crypto_formula_scoring_and_field_check(crypto_panel: panel.Panel) -> No
     assert s.backtest.n_days > 300 and np.isfinite(s.backtest.sharpe_net)
     with pytest.raises(dsl.FormulaError):
         dsl.parse("Rank(mktcap)", dev.available_fields)
+
+
+def test_parse_funding_sums_events_per_day() -> None:
+    raw = (
+        b"calc_time,funding_interval_hours,last_funding_rate\n"
+        b"1704067200000,8,0.0001\n1704096000000,8,0.0002\n1704124800000,8,-0.00005\n"
+        b"1704153600000,8,0.0003\n"
+    )
+    df = crypto.parse_funding_csv(raw).sort("date")
+    assert df["date"].to_list() == [dt.date(2024, 1, 1), dt.date(2024, 1, 2)]
+    assert df["funding"].to_list() == pytest.approx([0.00025, 0.0003])
+
+
+def test_perp_returns_net_out_funding(tmp_path: Path) -> None:
+    _write_raw(tmp_path / "raw", n_sym=60, days=500)
+    _write_raw(tmp_path / "spot", n_sym=60, days=500)
+    fund = tmp_path / "funding"
+    fund.mkdir()
+    dates = pl.date_range(dt.date(2017, 9, 1), dt.date(2017, 9, 1) + dt.timedelta(499), eager=True)
+    for f in sorted((tmp_path / "raw").glob("*.parquet")):
+        sym = f.stem
+        pl.DataFrame({"date": dates, "funding": [0.001] * 500, "symbol": sym}).write_parquet(
+            fund / f"{sym}.parquet"
+        )
+    spot_cache = crypto.build_panel(tmp_path / "raw", tmp_path / "c1")
+    perp_cache = crypto.build_panel(
+        tmp_path / "raw", tmp_path / "c2", crypto.PERP, fund, tmp_path / "spot"
+    )
+    spot, perp = panel.load(spot_cache), panel.load(perp_cache)
+    r_spot = np.asarray(spot.fields["returns"], dtype=float)
+    r_perp = np.asarray(perp.fields["returns"], dtype=float)
+    ok = np.isfinite(r_spot)
+    np.testing.assert_allclose(r_perp[ok], r_spot[ok] - 0.001, atol=1e-6)
+    assert perp.short_fee_annual == 0.0 and perp.commission == crypto.PERP_COMMISSION
+    assert {"funding", "basis"} <= perp.available_fields
+    basis = np.asarray(perp.fields["basis"], dtype=float)
+    assert np.nanmax(np.abs(basis)) < 1e-6  # fixture perp and spot closes are identical

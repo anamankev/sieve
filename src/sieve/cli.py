@@ -45,16 +45,26 @@ def _runs(a: argparse.Namespace) -> Path:
 
 
 def _splits(a: argparse.Namespace) -> Splits:
-    return Splits.crypto() if a.dataset == "crypto" else Splits()
+    return {"crypto": Splits.crypto, "perp": Splits.perp}.get(a.dataset, Splits)()
+
+
+def _market(a: argparse.Namespace) -> crypto.Market:
+    if a.dataset not in crypto.MARKETS:
+        raise SystemExit("crypto commands need --dataset crypto or --dataset perp")
+    return crypto.MARKETS[a.dataset]
 
 
 def cmd_crypto_download(a: argparse.Namespace) -> None:
-    rows = asyncio.run(crypto.download(Path(a.raw)))
-    print(f"downloaded {rows:,} new daily rows into {a.raw}")
+    market = _market(a)
+    raw = Path(a.raw or f"data/{market.name}/raw")
+    rows = asyncio.run(crypto.download(raw, market, Path(a.funding)))
+    print(f"downloaded {rows:,} new daily rows into {raw}")
 
 
 def cmd_crypto_build(a: argparse.Namespace) -> None:
-    cache = crypto.build_panel(Path(a.raw), Path(a.cache))
+    market = _market(a)
+    raw = Path(a.raw or f"data/{market.name}/raw")
+    cache = crypto.build_panel(raw, Path(a.cache), market, Path(a.funding), Path(a.spot))
     _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
     print(f"crypto panel cached at {cache}")
 
@@ -168,15 +178,18 @@ def main(argv: list[str] | None = None) -> None:
     load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="sieve")
-    p.add_argument("--dataset", choices=("equity", "crypto"), default="equity")
+    p.add_argument("--dataset", choices=("equity", "crypto", "perp"), default="equity")
     p.add_argument("--runs", default="", help="run directory (default runs/<dataset>)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     cd = sub.add_parser("crypto-download", help="download Binance daily klines (free, public)")
-    cd.add_argument("--raw", default="data/crypto/raw")
+    cd.add_argument("--raw", default="", help="default data/<dataset>/raw")
+    cd.add_argument("--funding", default="data/perp/funding")
     cd.set_defaults(fn=cmd_crypto_download)
     cb = sub.add_parser("crypto-build", help="build the crypto panel from downloaded klines")
-    cb.add_argument("--raw", default="data/crypto/raw")
+    cb.add_argument("--raw", default="", help="default data/<dataset>/raw")
+    cb.add_argument("--funding", default="data/perp/funding")
+    cb.add_argument("--spot", default="data/crypto/raw", help="spot klines, for the perp basis")
     cb.add_argument("--cache", default="cache")
     cb.set_defaults(fn=cmd_crypto_build)
 

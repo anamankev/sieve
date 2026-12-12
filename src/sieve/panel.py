@@ -396,6 +396,8 @@ def synthetic(
         "adv": adv,
         "trades": volume / 100.0,
         "taker_buy_ratio": np.clip(0.5 + 0.02 * rng.standard_normal((t_len, n)), 0.0, 1.0),
+        "funding": 0.0003 * rng.standard_normal((t_len, n)),
+        "basis": 0.001 * rng.standard_normal((t_len, n)),
     }
     dates = np.busday_offset(np.datetime64(start, "D"), np.arange(t_len), roll="forward")
     return Panel(

@@ -51,6 +51,15 @@ class Splits:
             holdout=(dt.date(2024, 8, 1), dt.date(2026, 11, 30)),
         )
 
+    @classmethod
+    def perp(cls) -> Splits:
+        """USDT-M perpetual archives start in 2020-01; 252 days of warm-up precede dev."""
+        return cls(
+            dev=(dt.date(2020, 10, 1), dt.date(2023, 6, 30)),
+            validation=(dt.date(2023, 8, 1), dt.date(2024, 12, 31)),
+            holdout=(dt.date(2025, 2, 1), dt.date(2026, 11, 30)),
+        )
+
     def bounds(self, period: Period) -> tuple[dt.date, dt.date]:
         return {
             Period.DEV: self.dev,

@@ -46,6 +46,9 @@ FIELD_NOTES = {
     "adv": "trailing average daily dollar volume",
     "trades": "number of trades in the day",
     "taker_buy_ratio": "share of traded volume initiated by buyers (order-flow imbalance)",
+    "funding": "sum of the day's perpetual funding rates (longs pay shorts when positive); "
+    "returns already net it out",
+    "basis": "perpetual price / spot price - 1 at the close",
 }
 
 
