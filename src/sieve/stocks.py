@@ -20,9 +20,11 @@ import asyncio
 import datetime as dt
 import hashlib
 import io
+import itertools
 import json
 import os
 import re
+import string
 import time
 import zipfile
 from pathlib import Path
@@ -47,6 +49,11 @@ FUND_NAME = re.compile(
     r"Shares|Portfolio|Notes?|Warrants?|Units?|Rights?|Preferred|Depositary)\b",
     re.IGNORECASE,
 )
+DV_WINDOW = 30  # matches the universe ranking window in crypto._features
+# Delisted exchange-traded products that unlisted-ticker enumeration would otherwise admit:
+# they have no name in the asset list to filter on. Volatility and leveraged notes dominate
+# dollar-volume ranks, so they are excluded by ticker (public symbols, no returns used).
+KNOWN_ETPS = frozenset({"XIV", "TVIX", "VXX", "UVXY", "SVXY", "TVIZ", "VIIX", "ZIV", "VMAX"})
 SYMBOLS_PER_REQUEST = 100
 REQUESTS_PER_MINUTE = 180  # under the free plan's 200
 GAP_SESSIONS = 20  # a longer gap in a ticker's bars is treated as a different security
@@ -178,35 +185,97 @@ async def _batch(
     return df.height
 
 
+def candidate_symbols(assets: list[dict[str, object]]) -> list[str]:
+    """Every 1-4 letter ticker plus listed common stocks, minus anything listed as a fund.
+
+    Alpaca's asset list drops many delisted names (SIVB, TWTR) while their bars stay served,
+    so enumerating tickers is what keeps dead stocks in the sample. Names the list marks as
+    funds, ETFs or non-common shares are excluded; unlisted tickers have no name to check.
+    """
+    listed = {str(a.get("symbol")): a for a in assets}
+    every = (
+        "".join(p) for n in range(1, 5) for p in itertools.product(string.ascii_uppercase, repeat=n)
+    )
+    out = {s for s in every if s not in listed or common_stock(listed[s])}
+    out |= {s for s, a in listed.items() if common_stock(a)}
+    return sorted(out - KNOWN_ETPS)
+
+
+def liquid_symbols(raw: pl.DataFrame, size: int = UNIVERSE_SIZE + UNIVERSE_SIZE // 4) -> set[str]:
+    """Symbols whose trailing dollar volume ever reaches the lowest daily `size`-th rank at >= $5.
+
+    The universe ranks the same trailing mean among names with enough history, so a margin of
+    25% over the universe size keeps every possible member; this only shrinks the panel.
+    """
+    dv = (
+        raw.sort("symbol", "date")
+        .with_columns(
+            (pl.col("close") * pl.col("volume"))
+            .rolling_mean(DV_WINDOW, min_samples=DV_WINDOW // 2)
+            .over("symbol")
+            .alias("_dv")
+        )
+        .filter((pl.col("close") >= MIN_PRICE) & pl.col("_dv").is_not_null())
+    )
+    cut = dv.group_by("date").agg(
+        pl.col("_dv").sort(descending=True).get(size - 1, null_on_oob=True).alias("_cut")
+    )
+    floor = cut["_cut"].drop_nulls().min()
+    if floor is None:
+        return set(dv["symbol"].unique().to_list())
+    return set(dv.filter(pl.col("_dv") >= floor)["symbol"].unique().to_list())
+
+
+async def _pass(
+    client: httpx.AsyncClient,
+    pacer: _Pacer,
+    syms: list[str],
+    *,
+    adjustment: str,
+    end: dt.date,
+    out: Path,
+    feed: str,
+) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    batches = [syms[i : i + SYMBOLS_PER_REQUEST] for i in range(0, len(syms), SYMBOLS_PER_REQUEST)]
+    rows = await asyncio.gather(
+        *[
+            _batch(client, pacer, b, adjustment=adjustment, end=end, out=out, feed=feed)
+            for b in batches
+        ],
+        return_exceptions=True,
+    )
+    failed = [x for x in rows if isinstance(x, BaseException)]
+    if failed:
+        raise RuntimeError(f"{len(failed)} batches failed (rerun to resume): {failed[0]!r}")
+    return sum(x for x in rows if isinstance(x, int))
+
+
 async def download(raw_dir: Path, end: dt.date, feed: str = "sip") -> int:
-    """Assets (active and inactive), raw and total-return-adjusted daily bars; resumable."""
+    """Raw bars for every candidate ticker, then adjusted bars for the liquid ones; resumable."""
     raw_dir.mkdir(parents=True, exist_ok=True)
     pacer = _Pacer(REQUESTS_PER_MINUTE)
     async with httpx.AsyncClient(timeout=120.0, headers=headers()) as client:
         r = await _get(client, pacer, ASSETS_URL, {"status": "all", "asset_class": "us_equity"})
-        assets = [a for a in r.json() if common_stock(a)]
-        (raw_dir / "assets.json").write_text(json.dumps(assets))
-        syms = sorted({str(a["symbol"]) for a in assets})
-        batches = [
-            syms[i : i + SYMBOLS_PER_REQUEST] for i in range(0, len(syms), SYMBOLS_PER_REQUEST)
-        ]
-        total = 0
-        for adj in ("raw", "all"):
-            out = raw_dir / adj
-            out.mkdir(exist_ok=True)
-            rows = await asyncio.gather(
-                *[
-                    _batch(client, pacer, b, adjustment=adj, end=end, out=out, feed=feed)
-                    for b in batches
-                ],
-                return_exceptions=True,
-            )
-            failed = [x for x in rows if isinstance(x, BaseException)]
-            if failed:
-                raise RuntimeError(f"{len(failed)} batches failed (rerun to resume): {failed[0]!r}")
-            total += sum(x for x in rows if isinstance(x, int))
+        assets = r.json()
+        syms = candidate_symbols(assets)
+        total = await _pass(
+            client, pacer, syms, adjustment="raw", end=end, out=raw_dir / "raw", feed=feed
+        )
+        raw = _read(raw_dir / "raw")
+        liquid = sorted(liquid_symbols(raw))
+        (raw_dir / "liquid.json").write_text(json.dumps(liquid))
+        total += await _pass(
+            client, pacer, liquid, adjustment="all", end=end, out=raw_dir / "all", feed=feed
+        )
     _download_french(raw_dir)
     return total
+
+
+def _read(d: Path, symbols: set[str] | None = None) -> pl.DataFrame:
+    frames = [pl.read_parquet(f) for f in sorted(d.glob("*.parquet"))]
+    df = pl.concat([f for f in frames if not f.is_empty()])
+    return df.filter(pl.col("symbol").is_in(symbols)) if symbols is not None else df
 
 
 def _french_csv(raw: bytes) -> pl.DataFrame:
@@ -268,8 +337,8 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
     levels carry no future split or dividend information. Returns: from Alpaca's fully adjusted
     closes. Dollar volume and the $5 filter: unadjusted close times unadjusted volume.
     """
-    raw = pl.concat([pl.read_parquet(f) for f in sorted((raw_dir / "raw").glob("*.parquet"))])
-    adj = pl.concat([pl.read_parquet(f) for f in sorted((raw_dir / "all").glob("*.parquet"))])
+    adj = _read(raw_dir / "all")
+    raw = _read(raw_dir / "raw", set(adj["symbol"].unique().to_list()))
     raw = raw.filter((pl.col("close") > 0) & (pl.col("volume") > 0))
     sessions = pl.Series("date", sorted(raw["date"].unique().to_list()))
     df = raw.join(

@@ -132,3 +132,25 @@ def test_missing_keys_fail_clearly(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ALPACA_API_KEY_ID", raising=False)
     with pytest.raises(stocks.AlpacaKeyError):
         stocks.headers()
+
+
+def test_candidates_enumerate_tickers_but_drop_listed_funds() -> None:
+    assets = [
+        {"class": "us_equity", "exchange": "ARCA", "symbol": "SPY", "name": "SPDR S&P 500 ETF"},
+        {"class": "us_equity", "exchange": "NASDAQ", "symbol": "GOOGL", "name": "Alphabet Inc."},
+    ]
+    c = set(stocks.candidate_symbols(assets))
+    assert {"SIVB", "A", "ZZZZ", "GOOGL"} <= c  # unlisted tickers kept, 5-letter listed kept
+    assert "SPY" not in c and "XIV" not in c
+    assert len(c) == 26 + 26**2 + 26**3 + 26**4 - 1 - 1 + 1  # minus SPY and XIV, plus GOOGL
+
+
+def test_liquid_symbols_keep_every_possible_member() -> None:
+    dates = _session_dates(80)
+    rows = []
+    for j in range(30):
+        px = 3.0 if j == 0 else 20.0  # j=0 is too cheap to ever count
+        rows += [(f"S{j:02d}", d, px, 1000.0 * (j + 1)) for d in dates]
+    raw = pl.DataFrame(rows, schema=["symbol", "date", "close", "volume"], orient="row")
+    keep = stocks.liquid_symbols(raw, size=10)
+    assert keep == {f"S{j:02d}" for j in range(20, 30)}
