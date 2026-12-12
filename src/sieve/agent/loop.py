@@ -75,6 +75,7 @@ async def discover(
             theme,
             fields=dev.available_fields,
             universe=dev.universe_note,
+            quantile=dev.quantile,
         )
         prompts.assert_prompt_safe(prompt)
         reply = await llm(prompts.SYSTEM, prompt)

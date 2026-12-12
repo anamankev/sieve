@@ -43,6 +43,9 @@ COMMISSION = 0.001  # Binance spot taker fee, regular tier (0.1%)
 FIXED_HALF_SPREAD = 0.0005  # 5 bp
 AUM = 1e6  # the 100th member trades ~$2.6M a day (2026 median); size the book to that
 CAPACITY_AUM = (2.5e5, 1e6, 5e6, 2e7)
+# Quintiles (20 names a leg) as in Liu, Tsyvinski and Wu (2022, J. Finance) for crypto factor
+# portfolios; deciles of a 100-name universe are 10-coin bets dominated by single moonshots.
+QUANTILE = 0.2
 SHORT_FEE_ANNUAL = 0.10  # conservative financing for shorts (margin borrow or perp funding)
 SPREAD_WINDOW, SPREAD_MIN = 21, 10
 VOL_WINDOW, VOL_MIN = 60, 20
@@ -298,6 +301,7 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         "sell_fee": 0.0,
         "fixed_half_spread": FIXED_HALF_SPREAD,
         "aum": AUM,
+        "quantile": QUANTILE,
         "capacity_aum": list(CAPACITY_AUM),
         "universe_note": UNIVERSE_NOTE,
         "warmup_days": WARMUP_DAYS,

@@ -89,6 +89,7 @@ def score(node: dsl.Node, panel: Panel, period: Period) -> tuple[Score, Array]:
         mask,
         panel.cost_inputs(),
         holding=PRIMARY_HORIZON,
+        quantile=panel.quantile,
         aum=panel.aum,
         periods_per_year=ppy,
     )

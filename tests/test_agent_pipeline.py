@@ -162,3 +162,9 @@ def test_rejected_model_constants_are_masked_not_fatal() -> None:
     )
     prompts.assert_prompt_safe(text)
     assert "<const>" in text and "1e-6" not in text
+
+
+def test_prompt_states_gate_and_leg_size() -> None:
+    text = prompts.build_prompt(5, [], [], "any", quantile=0.2)
+    prompts.assert_prompt_safe(text)
+    assert "hac_t_5d >= 2.0" in text and "top 20%" in text

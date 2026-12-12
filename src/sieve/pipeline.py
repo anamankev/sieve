@@ -149,6 +149,7 @@ def evaluate_combination(
             mask,
             costs,
             holding=research.PRIMARY_HORIZON,
+            quantile=p.quantile,
             aum=aum,
             periods_per_year=p.periods_per_year,
         )

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from sieve import dsl
 from sieve.ops import describe_operators
+from sieve.research import DEV_MIN_NET_SHARPE, DEV_MIN_T
 
 NO_THINK_INSTRUCTION = "detailed thinking off"  # Nemotron switch (upstream llm_utils)
 MAX_PROMPT_CHARS = 12_000  # operator reference + history; well inside the model context
@@ -101,6 +102,7 @@ def build_prompt(
     *,
     fields: frozenset[str] = frozenset(dsl.FIELDS),
     universe: str = "the 1,000 largest US common stocks by prior-day market cap",
+    quantile: float = 0.1,
 ) -> str:
     """history: `Score.for_prompt()` views, best first. rejected: (formula, reason) pairs."""
     field_list = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS if f in fields)
@@ -109,6 +111,8 @@ def build_prompt(
         "\n".join(f"- {mask_precise(f)}  ->  {mask_precise(why)}" for f, why in rejected)
         or "(none)"
     )
+    gate_t, gate_sr = DEV_MIN_T, DEV_MIN_NET_SHARPE
+    pct = round(100 * quantile)
     return f"""Propose {n_signals} new signals. Theme: {theme}
 
 UNIVERSE: {universe}
@@ -126,6 +130,10 @@ RULES
 - At most 40 nodes and depth 8. Simple, economically motivated formulas generalize best.
 - Scores below are from the development period. Net Sharpe is after spread and impact costs,
   so high-turnover ideas need a large edge. Do not resubmit a formula already scored.
+- A formula is kept only if hac_t_5d >= {gate_t} AND net_sharpe > {gate_sr}. Mean IC alone is not
+  enough: the backtest buys the top {pct}% and shorts the bottom {pct}% equally weighted, so a
+  few extreme movers can make gross Sharpe disagree with IC. If they disagree, the tails go the
+  other way; change the idea rather than only flipping its sign.
 
 YOUR SCORED FORMULAS (best first; mean IC is the daily rank correlation with returns):
 {hist}

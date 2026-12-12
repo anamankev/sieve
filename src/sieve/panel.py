@@ -67,6 +67,7 @@ class Panel:
     sell_fee: float = 0.0000278  # SEC Section 31 fee for US equities
     universe_note: str = "the 1,000 largest US common stocks by prior-day market cap"
     fixed_half_spread: float | None = None
+    quantile: float = 0.1  # long/short leg size as a fraction of the scored names
     aum: float = 50e6  # reference book size for impact costs
     capacity_aum: tuple[float, ...] = (1e7, 5e7, 2.5e8, 1e9)
 
@@ -331,6 +332,7 @@ def load(cache: Path) -> Panel:
             universe_note=str(meta["universe_note"]),
             fixed_half_spread=meta.get("fixed_half_spread"),
             aum=float(meta.get("aum", 50e6)),
+            quantile=float(meta.get("quantile", 0.1)),
             capacity_aum=tuple(float(x) for x in meta.get("capacity_aum", (1e7, 5e7, 2.5e8, 1e9))),
         )
     return Panel(
