@@ -67,6 +67,8 @@ class Panel:
     sell_fee: float = 0.0000278  # SEC Section 31 fee for US equities
     universe_note: str = "the 1,000 largest US common stocks by prior-day market cap"
     fixed_half_spread: float | None = None
+    # US equities: 5 bp half-spread at $100M ADV, scaled by 1/sqrt(ADV) (see backtest).
+    half_spread_at_ref: float | None = 0.0005
     quantile: float = 0.1  # long/short leg size as a fraction of the scored names
     aum: float = 50e6  # reference book size for impact costs
     capacity_aum: tuple[float, ...] = (1e7, 5e7, 2.5e8, 1e9)
@@ -99,6 +101,7 @@ class Panel:
             short_fee_annual=self.short_fee_annual,
             sell_fee=self.sell_fee,
             fixed_half_spread=self.fixed_half_spread,
+            half_spread_at_ref=self.half_spread_at_ref,
         )
 
     def scored_mask(self) -> Mask:
@@ -331,6 +334,7 @@ def load(cache: Path) -> Panel:
             sell_fee=float(meta["sell_fee"]),
             universe_note=str(meta["universe_note"]),
             fixed_half_spread=meta.get("fixed_half_spread"),
+            half_spread_at_ref=meta.get("half_spread_at_ref"),
             aum=float(meta.get("aum", 50e6)),
             quantile=float(meta.get("quantile", 0.1)),
             capacity_aum=tuple(float(x) for x in meta.get("capacity_aum", (1e7, 5e7, 2.5e8, 1e9))),

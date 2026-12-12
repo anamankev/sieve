@@ -56,6 +56,13 @@ def test_execution_lag_accounting() -> None:
     np.testing.assert_allclose(res.gross[2:], 0.01 / 10)
 
 
+def test_liquidity_half_spread_scales_and_clips() -> None:
+    adv = np.array([1e8, 4e8, 2.5e7, 1e12, 1e3, np.nan])
+    h = backtest.liquidity_half_spread(adv, 0.0005)
+    np.testing.assert_allclose(h[:3], [0.0005, 0.00025, 0.001])
+    assert h[3] == 0.0001 and h[4] == 0.0025 and h[5] == backtest.MISSING_HALF_SPREAD
+
+
 def test_fixed_half_spread_overrides_estimate() -> None:
     dw = np.array([[0.5, -0.5]])
     est = backtest.CostInputs(

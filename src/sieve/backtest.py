@@ -39,6 +39,7 @@ class CostInputs:
     short_fee_annual: float = 0.0  # financing on short notional (perp funding / borrow)
     sell_fee: float = SEC_FEE_RATE  # regulatory fee on sales (SEC for US equities)
     fixed_half_spread: float | None = None  # overrides the estimate where it is unreliable
+    half_spread_at_ref: float | None = None  # liquidity model: half-spread at REF_ADV dollars
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,21 @@ def smooth(book: Array, holding: int) -> Array:
     return out
 
 
+REF_ADV = 1e8  # $100M a day
+HALF_SPREAD_BOUNDS = (0.0001, 0.0025)  # 1 bp to 25 bp
+
+
+def liquidity_half_spread(adv: Array, at_ref: float) -> Array:
+    """Half-spread falling with the square root of dollar volume, clipped to sane bounds.
+
+    Used instead of range-based estimators where those mostly measure volatility (they read
+    AAPL's 2019 spread as ~40 bp against a quoted spread near 1 bp).
+    """
+    with np.errstate(invalid="ignore", divide="ignore"):
+        h = at_ref * np.sqrt(REF_ADV / np.where(adv > 0, adv, np.nan))
+    return np.where(np.isfinite(h), np.clip(h, *HALF_SPREAD_BOUNDS), MISSING_HALF_SPREAD)
+
+
 def _estimated_half_spread(costs: CostInputs) -> Array:
     return np.where(
         np.isfinite(costs.spread),
@@ -110,6 +126,8 @@ def trade_costs(dw: Array, aum: float, costs: CostInputs) -> Array:
     half = (
         np.full(dw.shape, costs.fixed_half_spread)
         if costs.fixed_half_spread is not None
+        else liquidity_half_spread(costs.adv, costs.half_spread_at_ref)
+        if costs.half_spread_at_ref is not None
         else _estimated_half_spread(costs)
     )
     has_liq = np.isfinite(costs.volatility) & np.isfinite(costs.adv) & (costs.adv > 0)

@@ -495,6 +495,7 @@ def build_panel(raw_dir: Path, cache_dir: Path, sec_dir: Path | None = None) -> 
         "short_fee_annual": 0.0,
         "sell_fee": 0.0000278,
         "fixed_half_spread": None,
+        "half_spread_at_ref": 0.0005,
         "aum": AUM,
         "quantile": 0.1,
         "capacity_aum": [1e7, 5e7, 2.5e8, 1e9],
