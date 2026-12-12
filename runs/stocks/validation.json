@@ -1,95 +1,142 @@
 [
   {
-    "formula": "Rank(((CS_Zscore(earnings_yield) + CS_Zscore(gross_profitability)) - CS_Zscore(accruals)))",
-    "formula_id": "92b4fd64d84d56bb",
+    "formula": "Rank((CS_Zscore(gross_profitability) + CS_Zscore(TS_Return(gross_profitability, 252))))",
+    "formula_id": "aa400a2de7f0a10c",
     "period": "validation",
     "ic": {
       "1": {
         "horizon": 1,
-        "mean_ic": 0.0013988402854035373,
-        "nw_t": 0.3033588189614951,
-        "ic_ir_annual": 0.2222690013739038,
-        "hit_rate": 0.5052192066805845,
+        "mean_ic": 0.0009209394028513693,
+        "nw_t": 0.21450092604882448,
+        "ic_ir_annual": 0.16114532557680122,
+        "hit_rate": 0.4906054279749478,
         "n_days": 479
       },
       "5": {
         "horizon": 5,
-        "mean_ic": 0.005509417002400992,
-        "nw_t": 0.6162297320955192,
-        "ic_ir_annual": 0.38287033272040916,
-        "hit_rate": 0.5094736842105263,
+        "mean_ic": 0.0007777470671622344,
+        "nw_t": 0.0923249506026005,
+        "ic_ir_annual": 0.05594885867388378,
+        "hit_rate": 0.5431578947368421,
         "n_days": 475
       },
       "21": {
         "horizon": 21,
-        "mean_ic": 0.010759916911413066,
-        "nw_t": 0.6151788701916693,
-        "ic_ir_annual": 0.4129307853758489,
-        "hit_rate": 0.5533769063180828,
+        "mean_ic": 0.006184788447561836,
+        "nw_t": 0.4113960066022984,
+        "ic_ir_annual": 0.289765704341591,
+        "hit_rate": 0.5337690631808278,
         "n_days": 459
       }
     },
     "backtest": {
-      "ann_return_gross": 0.026154451081327367,
-      "ann_return_net": -0.02043036743054068,
-      "ann_vol": 0.15784633626828906,
-      "sharpe_gross": 0.1656617589054811,
-      "sharpe_net": -0.12943200275371292,
-      "max_drawdown_net": -0.2535487082179194,
-      "turnover_daily": 0.030852937990201546,
-      "cost_drag_annual": 0.04658481851186806,
+      "ann_return_gross": 0.011858143396112021,
+      "ann_return_net": -0.0415362977864295,
+      "ann_vol": 0.1403493303851263,
+      "sharpe_gross": 0.0844676118531595,
+      "sharpe_net": -0.2959493833882329,
+      "max_drawdown_net": -0.15544933576289233,
+      "turnover_daily": 0.03625800411587436,
+      "cost_drag_annual": 0.05339444118254154,
       "n_days": 479
     },
-    "rank_autocorr": 0.9955003297467092,
-    "p_value": 0.2688714539666981,
-    "sharpe_daily_net": -0.008327038471219336,
+    "rank_autocorr": 0.9919519701222204,
+    "p_value": 0.46321993265643785,
+    "sharpe_daily_net": -0.01887625486133066,
     "bh_discovery": false,
     "survives": false
   },
   {
-    "formula": "Scale(((CS_Zscore(gross_profitability) + CS_Zscore(earnings_yield)) - CS_Zscore(accruals)))",
-    "formula_id": "63b1ab708c16e600",
+    "formula": "Rank((CS_Zscore(gross_profitability) * ((1 - TS_Return(mktcap, 252)) + TS_Return(close, 252))))",
+    "formula_id": "b46d74974292ef59",
     "period": "validation",
     "ic": {
       "1": {
         "horizon": 1,
-        "mean_ic": 0.0013988402854035373,
-        "nw_t": 0.3033588189614951,
-        "ic_ir_annual": 0.2222690013739038,
-        "hit_rate": 0.5052192066805845,
+        "mean_ic": 0.0013661151766052207,
+        "nw_t": 0.3086493225477262,
+        "ic_ir_annual": 0.22640672416374263,
+        "hit_rate": 0.4989561586638831,
         "n_days": 479
       },
       "5": {
         "horizon": 5,
-        "mean_ic": 0.005509417002400992,
-        "nw_t": 0.6162297320955192,
-        "ic_ir_annual": 0.38287033272040916,
-        "hit_rate": 0.5094736842105263,
+        "mean_ic": 0.0007308472380611115,
+        "nw_t": 0.08538888338201191,
+        "ic_ir_annual": 0.05128071291065945,
+        "hit_rate": 0.5326315789473685,
         "n_days": 475
       },
       "21": {
         "horizon": 21,
-        "mean_ic": 0.010759916911413066,
-        "nw_t": 0.6151788701916693,
-        "ic_ir_annual": 0.4129307853758489,
-        "hit_rate": 0.5533769063180828,
+        "mean_ic": 0.0020906585523376817,
+        "nw_t": 0.12587930090114335,
+        "ic_ir_annual": 0.08801964904783344,
+        "hit_rate": 0.49673202614379086,
         "n_days": 459
       }
     },
     "backtest": {
-      "ann_return_gross": 0.026154451081327367,
-      "ann_return_net": -0.02043036743054068,
-      "ann_vol": 0.15784633626828906,
-      "sharpe_gross": 0.1656617589054811,
-      "sharpe_net": -0.12943200275371292,
-      "max_drawdown_net": -0.2535487082179194,
-      "turnover_daily": 0.030852937990201546,
-      "cost_drag_annual": 0.04658481851186806,
+      "ann_return_gross": 0.024699773456552176,
+      "ann_return_net": -0.012444714925793679,
+      "ann_vol": 0.15881816853823907,
+      "sharpe_gross": 0.15562631519994188,
+      "sharpe_net": -0.07835825737278498,
+      "max_drawdown_net": -0.19192555159312852,
+      "turnover_daily": 0.023383442149297537,
+      "cost_drag_annual": 0.03714448838234586,
       "n_days": 479
     },
-    "rank_autocorr": 0.9955003297467092,
-    "p_value": 0.2688714539666981,
-    "sharpe_daily_net": -0.008327038471219336,
+    "rank_autocorr": 0.9982416003153598,
+    "p_value": 0.46597611533034217,
+    "sharpe_daily_net": -0.005122678754270102,
+    "bh_discovery": false,
+    "survives": false
+  },
+  {
+    "formula": "Rank(((CS_Zscore(gross_profitability) * (1 - CS_Zscore(asset_growth))) * (1 - CS_Zscore(leverage))))",
+    "formula_id": "ceeb5117261ee41f",
+    "period": "validation",
+    "ic": {
+      "1": {
+        "horizon": 1,
+        "mean_ic": -0.0011613975658508041,
+        "nw_t": -0.3358095958400903,
+        "ic_ir_annual": -0.24520990944163212,
+        "hit_rate": 0.5177453027139874,
+        "n_days": 479
+      },
+      "5": {
+        "horizon": 5,
+        "mean_ic": -0.0027961100544544454,
+        "nw_t": -0.4639445073225121,
+        "ic_ir_annual": -0.25048388531706006,
+        "hit_rate": 0.5052631578947369,
+        "n_days": 475
+      },
+      "21": {
+        "horizon": 21,
+        "mean_ic": -0.001203675564366082,
+        "nw_t": -0.10701222131974265,
+        "ic_ir_annual": -0.06568148720678892,
+        "hit_rate": 0.4357298474945534,
+        "n_days": 459
+      }
+    },
+    "backtest": {
+      "ann_return_gross": -0.033708359635316536,
+      "ann_return_net": -0.08625244019088125,
+      "ann_vol": 0.12779823173513044,
+      "sharpe_gross": -0.2638479918590019,
+      "sharpe_net": -0.6749110611298963,
+      "max_drawdown_net": -0.2039812013570641,
+      "turnover_daily": 0.031128619118959276,
+      "cost_drag_annual": 0.052544080555564664,
+      "n_days": 479
+    },
+    "rank_autocorr": 0.9946967253482203,
+    "p_value": 0.6786562479155941,
+    "sharpe_daily_net": -0.04274331402791058,
     "bh_discovery": false,
     "survives": false
   }
