@@ -142,7 +142,8 @@ def test_candidates_enumerate_tickers_but_drop_listed_funds() -> None:
     c = set(stocks.candidate_symbols(assets))
     assert {"SIVB", "A", "ZZZZ", "GOOGL"} <= c  # unlisted tickers kept, 5-letter listed kept
     assert "SPY" not in c and "XIV" not in c
-    assert len(c) == 26 + 26**2 + 26**3 + 26**4 - 1 - 1 + 1  # minus SPY and XIV, plus GOOGL
+    every = 26 + 26**2 + 26**3 + 26**4
+    assert len(c) == every - len(stocks.KNOWN_ETPS) - 1 + 1  # minus ETPs and SPY, plus GOOGL
 
 
 def test_liquid_symbols_keep_every_possible_member() -> None:
