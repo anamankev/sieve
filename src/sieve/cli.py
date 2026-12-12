@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import datetime as dt
 import json
 import logging
 import os
 from pathlib import Path
 from typing import Any
 
-from sieve import crypto, panel, pipeline, report
+from sieve import crypto, panel, pipeline, report, stocks
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -45,13 +46,26 @@ def _runs(a: argparse.Namespace) -> Path:
 
 
 def _splits(a: argparse.Namespace) -> Splits:
-    return {"crypto": Splits.crypto, "perp": Splits.perp}.get(a.dataset, Splits)()
+    named = {"crypto": Splits.crypto, "perp": Splits.perp, "stocks": Splits.stocks}
+    return named.get(a.dataset, Splits)()
 
 
 def _market(a: argparse.Namespace) -> crypto.Market:
     if a.dataset not in crypto.MARKETS:
         raise SystemExit("crypto commands need --dataset crypto or --dataset perp")
     return crypto.MARKETS[a.dataset]
+
+
+def cmd_stocks_download(a: argparse.Namespace) -> None:
+    end = dt.date.fromisoformat(a.end)
+    rows = asyncio.run(stocks.download(Path(a.raw), end, a.feed))
+    print(f"downloaded {rows:,} new daily bars into {a.raw}")
+
+
+def cmd_stocks_build(a: argparse.Namespace) -> None:
+    cache = stocks.build_panel(Path(a.raw), Path(a.cache))
+    _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
+    print(f"stocks panel cached at {cache}")
 
 
 def cmd_crypto_download(a: argparse.Namespace) -> None:
@@ -178,9 +192,19 @@ def main(argv: list[str] | None = None) -> None:
     load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="sieve")
-    p.add_argument("--dataset", choices=("equity", "crypto", "perp"), default="equity")
+    p.add_argument("--dataset", choices=("equity", "crypto", "perp", "stocks"), default="equity")
     p.add_argument("--runs", default="", help="run directory (default runs/<dataset>)")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    sd = sub.add_parser("stocks-download", help="download US daily bars from Alpaca (free plan)")
+    sd.add_argument("--raw", default="data/stocks/raw")
+    sd.add_argument("--end", default="2026-11-30")
+    sd.add_argument("--feed", default="sip", choices=("sip", "iex"))
+    sd.set_defaults(fn=cmd_stocks_download)
+    sb = sub.add_parser("stocks-build", help="build the US equity panel from Alpaca bars")
+    sb.add_argument("--raw", default="data/stocks/raw")
+    sb.add_argument("--cache", default="cache")
+    sb.set_defaults(fn=cmd_stocks_build)
 
     cd = sub.add_parser("crypto-download", help="download Binance daily klines (free, public)")
     cd.add_argument("--raw", default="", help="default data/<dataset>/raw")

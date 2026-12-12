@@ -266,8 +266,17 @@ async def download(out_dir: Path, market: Market = SPOT, funding_dir: Path | Non
 # ---------------------------------------------------------------------------------------------
 
 
-def _features(df: pl.DataFrame) -> pl.DataFrame:
-    """Per-symbol point-in-time features on a complete daily calendar."""
+def _features(
+    df: pl.DataFrame,
+    *,
+    universe_size: int = UNIVERSE_SIZE,
+    min_history: int = MIN_HISTORY,
+    min_price: float | None = None,
+) -> pl.DataFrame:
+    """Per-symbol point-in-time features on a complete calendar (calendar days or sessions).
+
+    With min_price, members also need the prior day's unadjusted close (`raw_close`) at or above it.
+    """
     ln = pl.Expr.log
     hi, lo, cl = pl.col("high"), pl.col("low"), pl.col("close")
     hi1, lo1 = (
@@ -306,7 +315,11 @@ def _features(df: pl.DataFrame) -> pl.DataFrame:
             .rolling_mean(ADV_WINDOW, min_samples=ADV_MIN)
             .over("symbol", order_by="date")
             .alias("adv"),
-            (pl.col("taker_buy_quote") / pl.col("quote_volume")).alias("taker_buy_ratio"),
+            (
+                pl.col("taker_buy_quote") / pl.col("quote_volume")
+                if "taker_buy_quote" in df.columns
+                else pl.lit(None, dtype=pl.Float64)
+            ).alias("taker_buy_ratio"),
             pl.col("quote_volume").alias("dollar_volume"),
             pl.col("close")
             .is_not_null()
@@ -323,14 +336,19 @@ def _features(df: pl.DataFrame) -> pl.DataFrame:
             # Universe on day t uses history and dollar volume through t-1 only.
             pl.col("_hist").shift(1).over("symbol", order_by="date").alias("_h"),
             pl.col("_dv").shift(1).over("symbol", order_by="date").alias("_dv1"),
+            (
+                pl.col("raw_close").shift(1).over("symbol", order_by="date") >= min_price
+                if min_price is not None
+                else pl.lit(True)
+            ).alias("_px_ok"),
         )
         .with_columns(
-            pl.when((pl.col("_h") >= MIN_HISTORY) & (pl.col("_dv1") > 0))
+            pl.when((pl.col("_h") >= min_history) & (pl.col("_dv1") > 0) & pl.col("_px_ok"))
             .then(pl.col("_dv1"))
             .otherwise(None)
             .rank("ordinal", descending=True)
             .over("date")
-            .le(UNIVERSE_SIZE)
+            .le(universe_size)
             .fill_null(False)
             .alias("member")
         )

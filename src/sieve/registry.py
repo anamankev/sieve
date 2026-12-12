@@ -52,6 +52,15 @@ class Splits:
         )
 
     @classmethod
+    def stocks(cls) -> Splits:
+        """Alpaca's free history starts in 2016; 252 sessions of warm-up precede dev."""
+        return cls(
+            dev=(dt.date(2017, 1, 3), dt.date(2021, 12, 31)),
+            validation=(dt.date(2022, 2, 1), dt.date(2023, 12, 29)),
+            holdout=(dt.date(2024, 2, 1), dt.date(2026, 11, 30)),
+        )
+
+    @classmethod
     def perp(cls) -> Splits:
         """USDT-M perpetual archives start in 2020-01; 252 days of warm-up precede dev."""
         return cls(
