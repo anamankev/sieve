@@ -18,5 +18,9 @@
   {
     "formula": "Rank(((CS_Zscore(gross_profitability) * (1 - CS_Zscore(asset_growth))) * (1 - CS_Zscore(leverage))))",
     "hypothesis": "Implements a conservative investment screen within high-quality firms. Low asset growth and low leverage indicate disciplined capital allocation and financial flexibility, which amplify the profitability premium. The multiplicative form requires all three conditions simultaneously, selecting 'compou"
+  },
+  {
+    "formula": "Scale(((-(CS_Demean(asset_growth)) * CS_Demean(turnover)) * (1 - CS_Demean(spread))))",
+    "hypothesis": "Asset growth anomaly (high investment predicts low returns) is amplified in liquid stocks where arbitrage is easier but not fully competed away. High turnover indicates active disagreement and price discovery. Spread filter removes microcaps where the effect is strong but untradable. Targets the swe"
   }
 ]
