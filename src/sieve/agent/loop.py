@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from sieve import dsl, research
+from sieve import dsl, novelty, research
 from sieve.agent import prompts
 from sieve.ops import Array
 from sieve.panel import Panel
@@ -43,6 +43,7 @@ class DiscoveryState:
     rejected: list[tuple[str, str]] = field(default_factory=list)
     accepted: list[Accepted] = field(default_factory=list)
     seen: set[str] = field(default_factory=set)
+    fingerprints: novelty.FingerprintCache = field(default_factory=novelty.FingerprintCache)
 
 
 def _history(state: DiscoveryState) -> list[dict[str, float | str]]:
@@ -67,6 +68,7 @@ async def discover(
     """Run the loop on the dev panel. Every scored formula is logged as a dev trial."""
     st = state or DiscoveryState()
     mask = dev.scored_mask()
+    st.fingerprints.warm(novelty.registry_formulas(registry, Period.DEV), dev)
     for it in range(1, iterations + 1):
         prompt = prompts.build_prompt(
             per_iteration,
@@ -76,6 +78,9 @@ async def discover(
             fields=dev.available_fields,
             universe=dev.universe_note,
             quantile=dev.quantile,
+            overexplored=novelty.overexplored_fields(
+                novelty.registry_formulas(registry, Period.DEV), dev.available_fields
+            ),
         )
         prompts.assert_prompt_safe(prompt)
         reply = await llm(prompts.SYSTEM, prompt)
@@ -99,7 +104,16 @@ async def discover(
             except (ValueError, FloatingPointError) as e:  # defensive: an op refused its input
                 st.rejected.append((prop.formula[:120], f"evaluation failed: {e}"))
                 continue
-            registry.log_trial({**score.record(), "hypothesis": prop.hypothesis, "iteration": it})
+            fp = novelty.fingerprint(sig, dev)
+            dup = st.fingerprints.duplicate_of(fp)
+            record = {**score.record(), "hypothesis": prop.hypothesis, "iteration": it}
+            if dup is not None:  # still a trial for the FDR family, but never a candidate
+                registry.log_trial({**record, "duplicate_of": dup})
+                st.scored.append(score)
+                st.rejected.append((score.formula, f"duplicate of {dup}"))
+                continue
+            registry.log_trial(record)
+            st.fingerprints.add(score.formula_id, score.formula, fp)
             st.scored.append(score)
             if not research.passes_dev(score):
                 continue

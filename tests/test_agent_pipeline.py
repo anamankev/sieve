@@ -51,8 +51,7 @@ async def test_loop_scores_logs_and_gates(tmp_path: Path) -> None:
     assert [a.score.formula for a in st.accepted] == ["Rank(turnover)"]
     assert any(f == "Delay(close, -1)" and "window" in r for f, r in st.rejected)
     assert any(
-        f == "Rank(Log(turnover))" and r.startswith("duplicates an accepted signal")
-        for f, r in st.rejected
+        f == "Rank(Log(turnover))" and r == "duplicate of Rank(turnover)" for f, r in st.rejected
     )
     assert reg.n_trials(Period.DEV) == 3  # three distinct valid formulas, each logged once
     # Second prompt carries feedback, and every prompt passes the data boundary check.

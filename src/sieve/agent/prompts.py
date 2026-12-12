@@ -114,6 +114,7 @@ def build_prompt(
     fields: frozenset[str] = frozenset(dsl.FIELDS),
     universe: str = "the 1,000 largest US common stocks by prior-day market cap",
     quantile: float = 0.1,
+    overexplored: tuple[Sequence[tuple[str, int]], Sequence[str]] = ((), ()),
 ) -> str:
     """history: `Score.for_prompt()` views, best first. rejected: (formula, reason) pairs."""
     field_list = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS if f in fields)
@@ -122,6 +123,7 @@ def build_prompt(
         "\n".join(f"- {mask_precise(f)}  ->  {mask_precise(why)}" for f, why in rejected)
         or "(none)"
     )
+    novelty_note = _novelty_note(*overexplored)
     gate_t, gate_sr = DEV_MIN_T, DEV_MIN_NET_SHARPE
     pct = round(100 * quantile)
     return f"""Propose {n_signals} new signals. Theme: {theme}
@@ -149,11 +151,28 @@ RULES
 YOUR SCORED FORMULAS (best first; mean IC is the daily rank correlation with returns):
 {hist}
 
+{novelty_note}
 REJECTED (fix the cause, do not repeat):
 {rej}
 
 Reply with a JSON array only, one object per signal:
 [{{"name": "short_snake_case", "formula": "...", "hypothesis": "why it should work"}}]"""
+
+
+def _novelty_note(over: Sequence[tuple[str, int]], unused: Sequence[str]) -> str:
+    """Dev-only field usage shares (integer percent) over the recent trials, with a nudge away."""
+    if not over:
+        return ""
+    used = ", ".join(f"{f} ({pct}%)" for f, pct in over)
+    note = f"OVER-EXPLORED (share of your recent formulas using each field): {used}.\n"
+    note += (
+        "Move away from these: use different fields and structures. A formula whose ranks "
+        "correlate 0.9 or more with an earlier one is rejected as a duplicate, so swapping "
+        "Rank for Scale or one value proxy for another is wasted.\n"
+    )
+    if unused:
+        note += f"Barely used lately: {', '.join(unused)}.\n"
+    return note
 
 
 def _json_arrays(text: str) -> list[object]:

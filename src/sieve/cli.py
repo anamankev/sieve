@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import crypto, panel, pipeline, report, sec, stocks
+from sieve import crypto, novelty, panel, pipeline, report, sec, stocks
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -132,6 +132,9 @@ def cmd_validate(a: argparse.Namespace) -> None:
     cands = [pipeline.Candidate(**c) for c in _read(runs / "candidates.json")]
     full = _panel(runs)
     reg = Registry(runs / "registry")
+    cands, dropped = novelty.prune_candidates(cands, full.window(Period.DEV, _splits(a)), reg)
+    for formula, why in dropped:
+        print(f"pruned {formula}: {why}")
     results = pipeline.validate(cands, full.window(Period.VALIDATION, _splits(a)), reg)
     combo = pipeline.combine(results)
     _write(
