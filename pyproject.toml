@@ -54,6 +54,7 @@ module = ["numba.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
+pythonpath = ["tests"]
 testpaths = ["tests"]
 addopts = "-q"
 asyncio_mode = "auto"

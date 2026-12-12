@@ -67,7 +67,7 @@ def test_point_in_time_and_split_carry() -> None:
             "close_raw_for_split": raw,
             "_adj": np.full(40, 50.0),
             "volume": np.full(40, 1000.0),
-        }  # fmt: skip
+        }
     )
     f = pl.DataFrame([_filing("ABC", dt.date(2020, 2, 10), shares=100, equity=500, assets=900)])
     out = stocks.attach_fundamentals(df, f.with_columns(pl.lit(None).alias("asset_growth")))
@@ -89,7 +89,7 @@ def test_stale_filings_expire() -> None:
             "close_raw_for_split": [10.0],
             "_adj": [10.0],
             "volume": [1.0],
-        }  # fmt: skip
+        }
     )
     f = pl.DataFrame([_filing("ABC", dt.date(2020, 2, 10), shares=100)])
     out = stocks.attach_fundamentals(df, f.with_columns(pl.lit(None).alias("asset_growth")))
