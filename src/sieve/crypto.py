@@ -173,10 +173,12 @@ async def download(out_dir: Path) -> int:
 
 def _features(df: pl.DataFrame) -> pl.DataFrame:
     """Per-symbol point-in-time features on a complete daily calendar."""
-    by = {"partition_by": "symbol", "order_by": "date"}
     ln = pl.Expr.log
     hi, lo, cl = pl.col("high"), pl.col("low"), pl.col("close")
-    hi1, lo1 = hi.shift(1).over(**by), lo.shift(1).over(**by)
+    hi1, lo1 = (
+        hi.shift(1).over("symbol", order_by="date"),
+        lo.shift(1).over("symbol", order_by="date"),
+    )
     # Corwin-Schultz two-day estimator, stamped on the later day (known at its close).
     k = 3.0 - 2.0 * np.sqrt(2.0)
     beta = ln(hi / lo) ** 2 + ln(hi1 / lo1) ** 2
@@ -185,10 +187,10 @@ def _features(df: pl.DataFrame) -> pl.DataFrame:
     cs = (2.0 * (alpha.exp() - 1.0) / (1.0 + alpha.exp())).clip(lower_bound=0.0)
     # Abdi-Ranaldo two-day estimator, stamped on the later day.
     eta = (ln(hi) + ln(lo)) / 2.0
-    c0 = ln(cl).shift(1).over(**by)
-    s2 = 4.0 * (c0 - eta.shift(1).over(**by)) * (c0 - eta)
+    c0 = ln(cl).shift(1).over("symbol", order_by="date")
+    s2 = 4.0 * (c0 - eta.shift(1).over("symbol", order_by="date")) * (c0 - eta)
     ar = s2.clip(lower_bound=0.0).sqrt()
-    ret = (cl / cl.shift(1).over(**by) - 1.0).alias("returns")
+    ret = (cl / cl.shift(1).over("symbol", order_by="date") - 1.0).alias("returns")
     return (
         df.with_columns(ret, cs.alias("_cs"), ar.alias("_ar"))
         .with_columns(
@@ -199,28 +201,33 @@ def _features(df: pl.DataFrame) -> pl.DataFrame:
                 )
                 / 2.0
             )
-            .over(**by)
+            .over("symbol", order_by="date")
             .alias("spread"),
             pl.col("returns")
             .rolling_std(VOL_WINDOW, min_samples=VOL_MIN)
-            .over(**by)
+            .over("symbol", order_by="date")
             .alias("volatility"),
             pl.col("quote_volume")
             .rolling_mean(ADV_WINDOW, min_samples=ADV_MIN)
-            .over(**by)
+            .over("symbol", order_by="date")
             .alias("adv"),
             (pl.col("taker_buy_quote") / pl.col("quote_volume")).alias("taker_buy_ratio"),
             pl.col("quote_volume").alias("dollar_volume"),
-            pl.col("close").is_not_null().cast(pl.Int32).cum_sum().over(**by).alias("_hist"),
+            pl.col("close")
+            .is_not_null()
+            .cast(pl.Int32)
+            .cum_sum()
+            .over("symbol", order_by="date")
+            .alias("_hist"),
             pl.col("quote_volume")
             .rolling_mean(DV_WINDOW, min_samples=DV_WINDOW // 2)
-            .over(**by)
+            .over("symbol", order_by="date")
             .alias("_dv"),
         )
         .with_columns(
             # Universe on day t uses history and dollar volume through t-1 only.
-            pl.col("_hist").shift(1).over(**by).alias("_h"),
-            pl.col("_dv").shift(1).over(**by).alias("_dv1"),
+            pl.col("_hist").shift(1).over("symbol", order_by="date").alias("_h"),
+            pl.col("_dv").shift(1).over("symbol", order_by="date").alias("_dv1"),
         )
         .with_columns(
             pl.when((pl.col("_h") >= MIN_HISTORY) & (pl.col("_dv1") > 0))
