@@ -9,6 +9,10 @@ on:
         type: choice
         options: [stocks, crypto, perp]
         default: stocks
+      stage:
+        type: choice
+        options: [discover, validate]
+        default: discover
       iterations:
         type: number
         default: 20
@@ -74,11 +78,16 @@ jobs:
       - name: Known-anomaly data check
         run: uv run python scripts/known_anomalies.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Discover
-        if: ${{ inputs.iterations > 0 }}
+        if: ${{ inputs.stage == 'discover' && inputs.iterations > 0 }}
         run: >
           uv run sieve --dataset "$DATASET" discover
           --iterations "${{ inputs.iterations }}" --per-iteration 5
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
+      - name: Validate (each candidate scored once on unseen validation data)
+        if: ${{ inputs.stage == 'validate' }}
+        run: |
+          uv run sieve --dataset "$DATASET" validate
+          uv run python scripts/summarize_validation.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summary
         if: ${{ !cancelled() }}
         run: uv run python scripts/summarize_trials.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -91,7 +100,9 @@ jobs:
             git worktree add --orphan -b research-runs ../log
           fi
           mkdir -p "../log/runs/$DATASET"
-          cp -r "runs/$DATASET/registry" "runs/$DATASET/candidates.json" "../log/runs/$DATASET/" 2>/dev/null || true
+          for f in registry candidates.json validation.json combination.json holdout.json; do
+            [ -e "runs/$DATASET/$f" ] && cp -r "runs/$DATASET/$f" "../log/runs/$DATASET/"
+          done
           cd ../log
           git add -A
           git diff --cached --quiet || git commit -m "Trial log: $DATASET run ${{ github.run_id }}"
