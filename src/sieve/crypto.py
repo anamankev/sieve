@@ -266,12 +266,32 @@ async def download(out_dir: Path, market: Market = SPOT, funding_dir: Path | Non
 # ---------------------------------------------------------------------------------------------
 
 
+def rank_universe(df: pl.DataFrame, *, universe_size: int, min_history: int) -> pl.DataFrame:
+    """Members on day t: the top `universe_size` by trailing dollar volume through t-1."""
+    return df.with_columns(
+        pl.when((pl.col("_h") >= min_history) & (pl.col("_dv1") > 0) & pl.col("_px_ok"))
+        .then(pl.col("_dv1"))
+        .otherwise(None)
+        .rank("ordinal", descending=True)
+        .over("date")
+        .le(universe_size)
+        .fill_null(False)
+        .alias("member")
+    )
+
+
+def symbol_features(df: pl.DataFrame, *, min_price: float | None = None) -> pl.DataFrame:
+    """The per-symbol part of _features (no cross-sectional step), for chunked builds."""
+    return _features(df, min_price=min_price, rank=False)
+
+
 def _features(
     df: pl.DataFrame,
     *,
     universe_size: int = UNIVERSE_SIZE,
     min_history: int = MIN_HISTORY,
     min_price: float | None = None,
+    rank: bool = True,
 ) -> pl.DataFrame:
     """Per-symbol point-in-time features on a complete calendar (calendar days or sessions).
 
@@ -295,7 +315,7 @@ def _features(
     s2 = 4.0 * (c0 - eta.shift(1).over("symbol", order_by="date")) * (c0 - eta)
     ar = s2.clip(lower_bound=0.0).sqrt()
     ret = (cl / cl.shift(1).over("symbol", order_by="date") - 1.0).alias("returns")
-    return (
+    out = (
         df.with_columns(ret, cs.alias("_cs"), ar.alias("_ar"))
         .with_columns(
             (
@@ -342,17 +362,10 @@ def _features(
                 else pl.lit(True)
             ).alias("_px_ok"),
         )
-        .with_columns(
-            pl.when((pl.col("_h") >= min_history) & (pl.col("_dv1") > 0) & pl.col("_px_ok"))
-            .then(pl.col("_dv1"))
-            .otherwise(None)
-            .rank("ordinal", descending=True)
-            .over("date")
-            .le(universe_size)
-            .fill_null(False)
-            .alias("member")
-        )
     )
+    if not rank:
+        return out
+    return rank_universe(out, universe_size=universe_size, min_history=min_history)
 
 
 CRYPTO_FIELDS = ("open", "high", "low", "close", "returns", "dollar_volume", "spread",

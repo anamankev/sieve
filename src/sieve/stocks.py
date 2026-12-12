@@ -33,7 +33,7 @@ import httpx
 import numpy as np
 import polars as pl
 
-from sieve.crypto import _features
+from sieve.crypto import rank_universe, symbol_features
 from sieve.factors import FACTOR_COLUMNS
 from sieve.panel import WARMUP_DAYS
 
@@ -57,6 +57,7 @@ KNOWN_ETPS = frozenset({"XIV", "TVIX", "VXX", "UVXY", "SVXY", "TVIZ", "VIIX", "Z
 SYMBOLS_PER_REQUEST = 100
 REQUESTS_PER_MINUTE = 180  # under the free plan's 200
 GAP_SESSIONS = 20  # a longer gap in a ticker's bars is treated as a different security
+BUILD_CHUNK = 400  # symbols per feature chunk; peak memory scales with this
 UNIVERSE_SIZE = 1000
 MIN_HISTORY = 60
 MIN_PRICE = 5.0
@@ -362,11 +363,20 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         causal.alias("close"),
     )
     syms = sorted(df["symbol"].unique().to_list())
-    grid = pl.DataFrame({"symbol": syms}).join(pl.DataFrame({"date": sessions}), how="cross")
-    full = grid.join(df, on=["symbol", "date"], how="left").sort("symbol", "date")
-    feat = _features(
-        full, universe_size=UNIVERSE_SIZE, min_history=MIN_HISTORY, min_price=MIN_PRICE
-    ).with_columns(pl.col("_ret").alias("returns"))  # the adjusted return, not a ratio of gaps
+    keep = ["symbol", "date", *STOCK_FIELDS, "_h", "_dv1", "_px_ok"]
+    parts = []
+    for k in range(0, len(syms), BUILD_CHUNK):  # per-symbol features in chunks: bounded memory
+        chunk = syms[k : k + BUILD_CHUNK]
+        grid = pl.DataFrame({"symbol": chunk}).join(pl.DataFrame({"date": sessions}), how="cross")
+        part = df.filter(pl.col("symbol").is_in(chunk))
+        full = grid.join(part, on=["symbol", "date"], how="left").sort("symbol", "date")
+        f = symbol_features(full, min_price=MIN_PRICE).with_columns(pl.col("_ret").alias("returns"))
+        parts.append(
+            f.select(keep).with_columns([pl.col(c).cast(pl.Float32) for c in STOCK_FIELDS])
+        )
+    del df
+    feat = rank_universe(pl.concat(parts), universe_size=UNIVERSE_SIZE, min_history=MIN_HISTORY)
+    del parts
 
     out = cache_dir / "stocks"
     out.mkdir(parents=True, exist_ok=True)
