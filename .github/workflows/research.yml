@@ -59,7 +59,7 @@ jobs:
       - name: Download
         run: |
           case "$DATASET" in
-            stocks) uv run sieve --dataset stocks stocks-download && uv run sieve --dataset stocks sec-download && uv run sieve --dataset stocks finra-download ;;
+            stocks) { uv run sieve --dataset stocks stocks-download || { [ -d data/stocks/raw ] && echo "::warning::Alpaca unreachable; using cached bars"; }; } && uv run sieve --dataset stocks sec-download && uv run sieve --dataset stocks finra-download ;;
             crypto) uv run sieve --dataset crypto crypto-download ;;
             perp)   uv run sieve --dataset crypto crypto-download && uv run sieve --dataset perp crypto-download ;;
           esac
