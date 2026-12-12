@@ -370,9 +370,11 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         grid = pl.DataFrame({"symbol": chunk}).join(pl.DataFrame({"date": sessions}), how="cross")
         part = df.filter(pl.col("symbol").is_in(chunk))
         full = grid.join(part, on=["symbol", "date"], how="left").sort("symbol", "date")
-        f = symbol_features(full, min_price=MIN_PRICE).with_columns(pl.col("_ret").alias("returns"))
+        sf = symbol_features(full, min_price=MIN_PRICE).with_columns(
+            pl.col("_ret").alias("returns")
+        )
         parts.append(
-            f.select(keep).with_columns([pl.col(c).cast(pl.Float32) for c in STOCK_FIELDS])
+            sf.select(keep).with_columns([pl.col(c).cast(pl.Float32) for c in STOCK_FIELDS])
         )
     del df
     feat = rank_universe(pl.concat(parts), universe_size=UNIVERSE_SIZE, min_history=MIN_HISTORY)
