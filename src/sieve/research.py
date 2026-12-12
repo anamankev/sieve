@@ -81,11 +81,11 @@ def score(node: dsl.Node, panel: Panel, period: Period) -> tuple[Score, Array]:
     sig = compute_signal(node, panel)
     mask = panel.scored_mask()
     ret = panel.field("returns")
-    ic = {h: metrics.ic_summary(sig, ret, mask, h) for h in HORIZONS}
-    costs = backtest.CostInputs(
-        panel.field("spread"), panel.field("volatility"), panel.field("adv")
+    ppy = panel.periods_per_year
+    ic = {h: metrics.ic_summary(sig, ret, mask, h, ppy) for h in HORIZONS}
+    res = backtest.run(
+        sig, ret, mask, panel.cost_inputs(), holding=PRIMARY_HORIZON, periods_per_year=ppy
     )
-    res = backtest.run(sig, ret, mask, costs, holding=PRIMARY_HORIZON)
     net = res.net[panel.first_scored + 1 :]
     s = Score(
         formula=dsl.canonical(node),

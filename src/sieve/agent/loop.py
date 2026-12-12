@@ -69,7 +69,12 @@ async def discover(
     mask = dev.scored_mask()
     for it in range(1, iterations + 1):
         prompt = prompts.build_prompt(
-            per_iteration, _history(st), st.rejected[-REJECTED_IN_PROMPT:], theme
+            per_iteration,
+            _history(st),
+            st.rejected[-REJECTED_IN_PROMPT:],
+            theme,
+            fields=dev.available_fields,
+            universe=dev.universe_note,
         )
         prompts.assert_prompt_safe(prompt)
         reply = await llm(prompts.SYSTEM, prompt)
@@ -79,7 +84,7 @@ async def discover(
             continue
         for prop in proposals:
             try:
-                node = dsl.parse(prop.formula)
+                node = dsl.parse(prop.formula, dev.available_fields)
             except dsl.FormulaError as e:
                 st.rejected.append((prop.formula[:120], str(e)))
                 continue

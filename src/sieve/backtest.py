@@ -35,6 +35,9 @@ class CostInputs:
     spread: Array  # proportional spread estimate, known at the close of each day
     volatility: Array  # daily return volatility estimate
     adv: Array  # average daily dollar volume
+    commission: float = 0.0  # per unit traded (Alpaca equities: 0; Binance taker: 0.001)
+    short_fee_annual: float = 0.0  # financing on short notional (perp funding / borrow)
+    sell_fee: float = SEC_FEE_RATE  # regulatory fee on sales (SEC for US equities)
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,7 @@ class BacktestResult:
     net: Array  # daily return after costs
     turnover: Array  # daily one-way traded weight, sum |dw| / 2
     weights: Array  # held weights by day
+    periods_per_year: int = TRADING_DAYS
 
     def summary(self) -> BacktestSummary:
         return summarize(self)
@@ -108,8 +112,8 @@ def trade_costs(dw: Array, aum: float, costs: CostInputs) -> Array:
             * np.sqrt(q * aum / np.where(has_liq, costs.adv, 1.0)),
             MISSING_HALF_SPREAD,
         )
-    fee = np.where(dw < 0, SEC_FEE_RATE, 0.0)
-    return np.nansum(q * (half + impact + fee), axis=1)
+    fee = np.where(dw < 0, costs.sell_fee, 0.0)
+    return np.nansum(q * (half + impact + fee + costs.commission), axis=1)
 
 
 def run(
@@ -121,6 +125,7 @@ def run(
     holding: int = 5,
     quantile: float = 0.1,
     aum: float = 50e6,
+    periods_per_year: int = TRADING_DAYS,
 ) -> BacktestResult:
     """Backtest; `aum` sets the dollar size used by the impact term."""
     target = smooth(quantile_book(signal, mask, quantile), holding)
@@ -129,11 +134,13 @@ def run(
     dw = np.diff(np.vstack([np.zeros((1, held.shape[1])), held]), axis=0)
     # Cost inputs are read on the trade day, which is known at that close.
     cost = trade_costs(dw, aum, costs)
+    if costs.short_fee_annual > 0:
+        cost = cost + np.maximum(-held, 0.0).sum(axis=1) * costs.short_fee_annual / periods_per_year
     r = np.where(np.isfinite(ret), ret, 0.0)
     gross = np.zeros(held.shape[0])
     gross[1:] = (held[:-1] * r[1:]).sum(axis=1)  # weights held from close t earn day t+1
     net = gross - cost
-    return BacktestResult(gross, net, 0.5 * np.abs(dw).sum(axis=1), held)
+    return BacktestResult(gross, net, 0.5 * np.abs(dw).sum(axis=1), held, periods_per_year)
 
 
 def _max_drawdown(r: Array) -> float:
@@ -149,20 +156,20 @@ def summarize(res: BacktestResult) -> BacktestSummary:
         return BacktestSummary(nan, nan, nan, nan, nan, nan, nan, nan, 0)
     sl = slice(active[0] + 1, None)  # first return day after the first held book
     g, n = res.gross[sl], res.net[sl]
-    vol = float(n.std(ddof=1)) * math.sqrt(TRADING_DAYS)
+    vol = float(n.std(ddof=1)) * math.sqrt(res.periods_per_year)
 
     def sharpe(x: Array) -> float:
         sd = float(x.std(ddof=1))
-        return float(x.mean()) / sd * math.sqrt(TRADING_DAYS) if sd > 0 else float("nan")
+        return float(x.mean()) / sd * math.sqrt(res.periods_per_year) if sd > 0 else float("nan")
 
     return BacktestSummary(
-        ann_return_gross=float(g.mean()) * TRADING_DAYS,
-        ann_return_net=float(n.mean()) * TRADING_DAYS,
+        ann_return_gross=float(g.mean()) * res.periods_per_year,
+        ann_return_net=float(n.mean()) * res.periods_per_year,
         ann_vol=vol,
         sharpe_gross=sharpe(g),
         sharpe_net=sharpe(n),
         max_drawdown_net=_max_drawdown(n),
         turnover_daily=float(res.turnover[sl].mean()),
-        cost_drag_annual=float((g - n).mean()) * TRADING_DAYS,
+        cost_drag_annual=float((g - n).mean()) * res.periods_per_year,
         n_days=int(g.size),
     )

@@ -25,9 +25,10 @@ MAX_PROMPT_NUMBERS = 600  # windows, constants and rounded aggregates; a data du
 MAX_DECIMALS = 4  # aggregates are rounded to at most 4 decimals before they reach a prompt
 
 SYSTEM = (
-    "You are a quantitative researcher designing daily cross-sectional US equity signals. "
+    "You are a quantitative researcher designing daily cross-sectional trading signals. "
     "A higher signal value means you expect a higher return over the next week relative to "
-    "other stocks. You never see data, only aggregate scores of your past formulas."
+    "the other assets in the universe. You never see data, only aggregate scores of your "
+    "past formulas."
 )
 
 FIELD_NOTES = {
@@ -42,6 +43,8 @@ FIELD_NOTES = {
     "spread": "estimated proportional bid-ask spread",
     "volatility": "trailing daily return volatility",
     "adv": "trailing average daily dollar volume",
+    "trades": "number of trades in the day",
+    "taker_buy_ratio": "share of traded volume initiated by buyers (order-flow imbalance)",
 }
 
 
@@ -77,15 +80,20 @@ def build_prompt(
     history: Sequence[dict[str, float | str]],
     rejected: Sequence[tuple[str, str]],
     theme: str,
+    *,
+    fields: frozenset[str] = frozenset(dsl.FIELDS),
+    universe: str = "the 1,000 largest US common stocks by prior-day market cap",
 ) -> str:
     """history: `Score.for_prompt()` views, best first. rejected: (formula, reason) pairs."""
-    fields = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS)
+    field_list = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS if f in fields)
     hist = "\n".join(json.dumps(h, sort_keys=True) for h in history) or "(none yet)"
     rej = "\n".join(f"- {f}  ->  {why}" for f, why in rejected) or "(none)"
     return f"""Propose {n_signals} new signals. Theme: {theme}
 
-FIELDS (daily, per stock):
-{fields}
+UNIVERSE: {universe}
+
+FIELDS (daily, per asset):
+{field_list}
 
 OPERATORS (windows are integer days, 1 to 252; cross-sectional operators use the day's universe):
 {describe_operators()}

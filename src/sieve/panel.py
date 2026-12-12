@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from sieve.backtest import CostInputs
 from sieve.dsl import FIELDS
 from sieve.factors import FACTOR_COLUMNS, factor_matrix, load_factors
 from sieve.ops import Array, Mask
@@ -58,7 +59,13 @@ class Panel:
     fields: Mapping[str, Array]  # each (T, N); may be memory-mapped float32
     universe: Mask  # (T, N): member on day t, decided at the close of t-1
     first_scored: int = 0  # rows before this are warm-up and never scored
-    factors: Array | None = None  # (T, 6) FF5 + UMD daily returns aligned to dates, if available
+    factors: Array | None = None  # (T, K) factor returns aligned to dates, if available
+    factor_names: tuple[str, ...] = FACTOR_COLUMNS
+    periods_per_year: int = 252  # trading days: 252 for US equities, 365 for crypto
+    commission: float = 0.0  # per unit traded
+    short_fee_annual: float = 0.0  # financing charged on short notional
+    sell_fee: float = 0.0000278  # SEC Section 31 fee for US equities
+    universe_note: str = "the 1,000 largest US common stocks by prior-day market cap"
 
     def __post_init__(self) -> None:
         shape = (self.dates.size, self.permnos.size)
@@ -67,13 +74,27 @@ class Panel:
         for name, arr in self.fields.items():
             if arr.shape != shape:
                 raise PanelError(f"field {name} has shape {arr.shape}, expected {shape}")
-        if self.factors is not None and self.factors.shape != (shape[0], len(FACTOR_COLUMNS)):
-            raise PanelError("factors must be (days, 6)")
+        if self.factors is not None and self.factors.shape != (shape[0], len(self.factor_names)):
+            raise PanelError("factors must be (days, number of factor names)")
         if self.dates.size > 1 and not (np.diff(self.dates.astype("int64")) > 0).all():
             raise PanelError("dates must be strictly increasing")
 
     def field(self, name: str) -> Array:
         return np.ascontiguousarray(self.fields[name], dtype=np.float64)
+
+    @property
+    def available_fields(self) -> frozenset[str]:
+        return frozenset(self.fields)
+
+    def cost_inputs(self) -> CostInputs:
+        return CostInputs(
+            self.field("spread"),
+            self.field("volatility"),
+            self.field("adv"),
+            commission=self.commission,
+            short_fee_annual=self.short_fee_annual,
+            sell_fee=self.sell_fee,
+        )
 
     def scored_mask(self) -> Mask:
         m = np.array(self.universe, dtype=bool, copy=True)
@@ -209,8 +230,8 @@ FIELD_SOURCE = {
     "volatility": "vol",
     "adv": "adv",
 }
-if set(FIELD_SOURCE) != set(FIELDS):  # pragma: no cover - import-time consistency check
-    raise PanelError("FIELD_SOURCE and dsl.FIELDS disagree")
+if not set(FIELD_SOURCE) <= set(FIELDS):  # pragma: no cover - import-time consistency check
+    raise PanelError("FIELD_SOURCE uses fields unknown to dsl.FIELDS")
 
 
 def build_from_drift(
@@ -287,12 +308,29 @@ def build_from_drift(
 
 
 def load(cache: Path) -> Panel:
+    """Load a cached panel; meta.json (written by non-equity builders) overrides the defaults."""
     fpath = cache / "factors.npy"
+    meta_path = cache / "meta.json"
+    if meta_path.exists():
+        meta = json.loads(meta_path.read_text())
+        return Panel(
+            dates=np.load(cache / "dates.npy"),
+            permnos=np.load(cache / "permnos.npy"),
+            fields={f: np.load(cache / f"{f}.npy", mmap_mode="r") for f in meta["fields"]},
+            universe=np.load(cache / "universe.npy", mmap_mode="r"),
+            factors=np.load(fpath) if fpath.exists() else None,
+            factor_names=tuple(meta["factor_names"]),
+            periods_per_year=int(meta["periods_per_year"]),
+            commission=float(meta["commission"]),
+            short_fee_annual=float(meta["short_fee_annual"]),
+            sell_fee=float(meta["sell_fee"]),
+            universe_note=str(meta["universe_note"]),
+        )
     return Panel(
         factors=np.load(fpath) if fpath.exists() else None,
         dates=np.load(cache / "dates.npy"),
         permnos=np.load(cache / "permnos.npy"),
-        fields={f: np.load(cache / f"{f}.npy", mmap_mode="r") for f in FIELDS},
+        fields={f: np.load(cache / f"{f}.npy", mmap_mode="r") for f in FIELD_SOURCE},
         universe=np.load(cache / "universe.npy", mmap_mode="r"),
     )
 
@@ -347,6 +385,8 @@ def synthetic(
         "spread": np.full((t_len, n), 0.001),
         "volatility": vol,
         "adv": adv,
+        "trades": volume / 100.0,
+        "taker_buy_ratio": np.clip(0.5 + 0.02 * rng.standard_normal((t_len, n)), 0.0, 1.0),
     }
     dates = np.busday_offset(np.datetime64(start, "D"), np.arange(t_len), roll="forward")
     return Panel(

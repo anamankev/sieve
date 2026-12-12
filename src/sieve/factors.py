@@ -83,7 +83,12 @@ def ols_newey_west(y: Array, x: Array, lags: int) -> tuple[Array, Array, float]:
     return beta, t, r2
 
 
-def factor_alpha(returns: Array, factor_returns: Array) -> FactorAlpha:
+def factor_alpha(
+    returns: Array,
+    factor_returns: Array,
+    names: tuple[str, ...] = FACTOR_COLUMNS,
+    periods_per_year: int = TRADING_DAYS,
+) -> FactorAlpha:
     ok = np.isfinite(returns) & np.isfinite(factor_returns).all(axis=1)
     y, x = returns[ok], factor_returns[ok]
     n = int(y.size)
@@ -93,9 +98,9 @@ def factor_alpha(returns: Array, factor_returns: Array) -> FactorAlpha:
     lags = math.floor(4.0 * (n / 100.0) ** (2.0 / 9.0))
     beta, t, r2 = ols_newey_west(y, x, lags)
     return FactorAlpha(
-        annual_alpha=float(beta[0]) * TRADING_DAYS,
+        annual_alpha=float(beta[0]) * periods_per_year,
         alpha_t=float(t[0]),
-        betas={f: float(b) for f, b in zip(FACTOR_COLUMNS, beta[1:], strict=True)},
+        betas={f: float(b) for f, b in zip(names, beta[1:], strict=True)},
         r_squared=r2,
         n_obs=n,
     )

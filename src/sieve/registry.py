@@ -42,6 +42,15 @@ class Splits:
             if (start - end).days < 31:
                 raise ValueError("periods must be separated by at least 31 days of embargo")
 
+    @classmethod
+    def crypto(cls) -> Splits:
+        """Binance daily data starts in late 2017; the holdout is the most recent 28 months."""
+        return cls(
+            dev=(dt.date(2018, 1, 1), dt.date(2022, 6, 30)),
+            validation=(dt.date(2022, 8, 1), dt.date(2024, 6, 30)),
+            holdout=(dt.date(2024, 8, 1), dt.date(2026, 11, 30)),
+        )
+
     def bounds(self, period: Period) -> tuple[dt.date, dt.date]:
         return {
             Period.DEV: self.dev,

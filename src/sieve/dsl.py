@@ -40,6 +40,8 @@ FIELDS = (
     "spread",
     "volatility",
     "adv",
+    "trades",
+    "taker_buy_ratio",
 )
 
 CONSTANT_OK = frozenset({"MAX", "MIN", "IF_THEN_ELSE"})  # elementwise ops that accept scalars
@@ -193,7 +195,7 @@ def _check(node: Node, depth: int = 1) -> int:
     return 1 + sum(_check(a, depth + 1) for a in node.args)
 
 
-def parse(text: str) -> Node:
+def parse(text: str, fields: frozenset[str] | None = None) -> Node:
     if len(text) > MAX_LENGTH:
         raise FormulaError(f"formula longer than {MAX_LENGTH} characters")
     p = _Parser(_tokens(text))
@@ -204,6 +206,8 @@ def parse(text: str) -> Node:
         raise FormulaError("a formula must use at least one data field")
     if _check(node) > MAX_NODES:
         raise FormulaError(f"formula has more than {MAX_NODES} nodes")
+    if fields is not None and (missing := fields_used(node) - fields):
+        raise FormulaError(f"field(s) {', '.join(sorted(missing))} not available in this dataset")
     return node
 
 

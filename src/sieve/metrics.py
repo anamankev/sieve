@@ -125,7 +125,7 @@ class ICSummary:
     horizon: int
     mean_ic: float
     nw_t: float
-    ic_ir_annual: float  # mean / std * sqrt(252 / horizon)
+    ic_ir_annual: float  # mean / std * sqrt(periods per year / horizon)
     hit_rate: float  # share of days with IC > 0
     n_days: int
 
@@ -133,11 +133,13 @@ class ICSummary:
         return asdict(self)
 
 
-def ic_summary(signal: Array, ret: Array, mask: Mask, horizon: int) -> ICSummary:
+def ic_summary(
+    signal: Array, ret: Array, mask: Mask, horizon: int, periods_per_year: int = 252
+) -> ICSummary:
     ic = rank_ic(signal, forward_returns(ret, horizon), mask)
     v = ic[np.isfinite(ic)]
     mean, t, n = newey_west_t(ic, hac_lags(horizon, max(v.size, 1)))
     sd = float(v.std(ddof=1)) if v.size > 1 else float("nan")
-    ir = mean / sd * math.sqrt(252.0 / horizon) if sd and sd > 0 else float("nan")
+    ir = mean / sd * math.sqrt(periods_per_year / horizon) if sd and sd > 0 else float("nan")
     hit = float((v > 0).mean()) if v.size else float("nan")
     return ICSummary(horizon, mean, t, ir, hit, n)

@@ -142,11 +142,19 @@ def evaluate_combination(
     sig = combo.signal(p)
     sig = np.where(p.scored_mask(), sig, np.nan)
     mask, ret = p.scored_mask(), p.field("returns")
-    costs = backtest.CostInputs(p.field("spread"), p.field("volatility"), p.field("adv"))
+    costs = p.cost_inputs()
     cap = {}
     main = None
     for aum in CAPACITY_AUM:
-        res = backtest.run(sig, ret, mask, costs, holding=research.PRIMARY_HORIZON, aum=aum)
+        res = backtest.run(
+            sig,
+            ret,
+            mask,
+            costs,
+            holding=research.PRIMARY_HORIZON,
+            aum=aum,
+            periods_per_year=p.periods_per_year,
+        )
         cap[f"{aum:.0e}"] = res.summary().sharpe_net
         if aum == 5e7:
             main = res
@@ -155,11 +163,16 @@ def evaluate_combination(
     net = main.net[p.first_scored + 1 :]
     trials = dev_trial_sharpes(registry)
     dsr = stats.deflated_sharpe(net, max(len(trials), 1), trials)
-    ic = metrics.ic_summary(sig, ret, mask, research.PRIMARY_HORIZON)
+    ic = metrics.ic_summary(sig, ret, mask, research.PRIMARY_HORIZON, p.periods_per_year)
     alpha = (
         None
         if p.factors is None
-        else factor_alpha(net, np.asarray(p.factors)[p.first_scored + 1 :])
+        else factor_alpha(
+            net,
+            np.asarray(p.factors)[p.first_scored + 1 :],
+            p.factor_names,
+            p.periods_per_year,
+        )
     )
     return StrategyReport(period.value, ic, main.summary(), dsr, cap, alpha)
 

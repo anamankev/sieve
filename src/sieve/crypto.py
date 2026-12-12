@@ -1,0 +1,287 @@
+"""Crypto cross-section from Binance's public data archive (free, includes delisted coins).
+
+Source: https://data.binance.vision (S3 bucket data.binance.vision), spot monthly 1d klines.
+Column layout per https://github.com/binance/binance-public-data (accessed 2026-12-12):
+open_time, open, high, low, close, volume, close_time, quote_volume, trades,
+taker_buy_base_volume, taker_buy_quote_volume, ignore. Spot timestamps switched from
+milliseconds to microseconds on 2025-01-01; both are handled.
+
+Survivorship: the archive keeps every pair that ever traded (LUNA, FTT, ...), so coins that
+died stay in the sample. Unlike WRDS, this data has no AI-tool restriction.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import re
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+import httpx
+import numpy as np
+import polars as pl
+
+from sieve.panel import WARMUP_DAYS
+
+BUCKET = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
+FILES = "https://data.binance.vision"
+PREFIX = "data/spot/monthly/klines/"
+QUOTE = "USDT"
+CONCURRENCY = 16  # polite to a public bucket
+UNIVERSE_SIZE = 100  # most traded pairs: deep enough books that costs are estimable
+MIN_HISTORY = 90  # days of trading before a coin can enter the universe
+DV_WINDOW = 30  # days of dollar volume used to rank the universe
+COMMISSION = 0.001  # Binance spot taker fee, regular tier (0.1%)
+SHORT_FEE_ANNUAL = 0.10  # conservative financing for shorts (margin borrow or perp funding)
+SPREAD_WINDOW, SPREAD_MIN = 21, 10
+VOL_WINDOW, VOL_MIN = 60, 20
+ADV_WINDOW, ADV_MIN = 30, 10
+UNIVERSE_NOTE = (
+    "the 100 most traded Binance USDT spot pairs by prior 30-day dollar volume, "
+    "including coins that were later delisted"
+)
+# Pegged or non-crypto bases: their "returns" are not a risk premium.
+EXCLUDED_BASES = frozenset(
+    [
+        "USDC",
+        "BUSD",
+        "TUSD",
+        "USDP",
+        "PAX",
+        "DAI",
+        "FDUSD",
+        "UST",
+        "USTC",
+        "USDS",
+        "USDSB",
+        "SUSD",
+        "EUR",
+        "GBP",
+        "AUD",
+        "TRY",
+        "BRL",
+        "RUB",
+        "UAH",
+        "NGN",
+        "ZAR",
+        "IDRT",
+        "BIDR",
+        "BKRW",
+        "BVND",
+        "PAXG",
+        "XUSD",
+        "USD1",
+        "AEUR",
+        "EURI",
+        "RLUSD",
+        "USDE",
+        "BFUSD",
+    ]
+)
+LEVERAGED = re.compile(r"(UP|DOWN|BULL|BEAR)$")
+COLUMNS = [
+    "open_time", "open", "high", "low", "close", "volume", "close_time", "quote_volume",
+    "trades", "taker_buy_base", "taker_buy_quote", "ignore",
+]  # fmt: skip
+
+
+def eligible(symbol: str) -> bool:
+    if not symbol.endswith(QUOTE):
+        return False
+    base = symbol[: -len(QUOTE)]
+    return bool(base) and base not in EXCLUDED_BASES and not LEVERAGED.search(base)
+
+
+async def _list(client: httpx.AsyncClient, prefix: str, delimiter: str | None) -> list[str]:
+    """All CommonPrefixes (with a delimiter) or Keys under prefix, following pagination."""
+    out: list[str] = []
+    token: str | None = None
+    ns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+    while True:
+        params = {"list-type": "2", "prefix": prefix}
+        if delimiter:
+            params["delimiter"] = delimiter
+        if token:
+            params["continuation-token"] = token
+        r = await client.get(BUCKET, params=params)
+        r.raise_for_status()
+        root = ET.fromstring(r.text)
+        tag = "s3:CommonPrefixes/s3:Prefix" if delimiter else "s3:Contents/s3:Key"
+        out += [e.text or "" for e in root.findall(tag, ns)]
+        nxt = root.find("s3:NextContinuationToken", ns)
+        if nxt is None or not nxt.text:
+            return out
+        token = nxt.text
+
+
+def parse_kline_csv(raw: bytes) -> pl.DataFrame:
+    df = pl.read_csv(io.BytesIO(raw), has_header=False, new_columns=COLUMNS, infer_schema=False)
+    df = df.filter(pl.col("open_time").str.contains(r"^\d+$"))  # drop a header row if present
+    t = pl.col("open_time").cast(pl.Int64)
+    ms = pl.when(t > 10**14).then(t // 1000).otherwise(t)  # microseconds since 2025
+    return df.select(
+        pl.from_epoch(ms, time_unit="ms").dt.date().alias("date"),
+        *[pl.col(c).cast(pl.Float64) for c in ("open", "high", "low", "close", "quote_volume")],
+        pl.col("trades").cast(pl.Float64),
+        pl.col("taker_buy_quote").cast(pl.Float64),
+    )
+
+
+async def _symbol(
+    client: httpx.AsyncClient, sym: str, out_dir: Path, sem: asyncio.Semaphore
+) -> int:
+    target = out_dir / f"{sym}.parquet"
+    if target.exists():
+        return 0
+    async with sem:
+        keys = [k for k in await _list(client, f"{PREFIX}{sym}/1d/", None) if k.endswith(".zip")]
+        parts = []
+        for key in keys:
+            r = await client.get(f"{FILES}/{key}")
+            r.raise_for_status()
+            with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+                parts.append(parse_kline_csv(z.read(z.namelist()[0])))
+    if not parts:
+        return 0
+    df = pl.concat(parts).unique("date").sort("date").with_columns(pl.lit(sym).alias("symbol"))
+    tmp = target.with_suffix(".tmp")
+    df.write_parquet(tmp)
+    tmp.replace(target)
+    return df.height
+
+
+async def download(out_dir: Path) -> int:
+    """Download every eligible USDT pair's daily klines; resumable (skips finished symbols)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sem = asyncio.Semaphore(CONCURRENCY)
+    limits = httpx.Limits(max_connections=CONCURRENCY)
+    async with httpx.AsyncClient(timeout=60.0, limits=limits) as client:
+        prefixes = await _list(client, PREFIX, "/")
+        syms = sorted({p[len(PREFIX) :].strip("/") for p in prefixes} - {""})
+        syms = [s for s in syms if eligible(s)]
+        rows = await asyncio.gather(*[_symbol(client, s, out_dir, sem) for s in syms])
+    return sum(rows)
+
+
+# ---------------------------------------------------------------------------------------------
+# Panel
+# ---------------------------------------------------------------------------------------------
+
+
+def _features(df: pl.DataFrame) -> pl.DataFrame:
+    """Per-symbol point-in-time features on a complete daily calendar."""
+    by = {"partition_by": "symbol", "order_by": "date"}
+    ln = pl.Expr.log
+    hi, lo, cl = pl.col("high"), pl.col("low"), pl.col("close")
+    hi1, lo1 = hi.shift(1).over(**by), lo.shift(1).over(**by)
+    # Corwin-Schultz two-day estimator, stamped on the later day (known at its close).
+    k = 3.0 - 2.0 * np.sqrt(2.0)
+    beta = ln(hi / lo) ** 2 + ln(hi1 / lo1) ** 2
+    gamma = ln(pl.max_horizontal(hi, hi1) / pl.min_horizontal(lo, lo1)) ** 2
+    alpha = ((2.0 * beta).sqrt() - beta.sqrt()) / k - (gamma / k).sqrt()
+    cs = (2.0 * (alpha.exp() - 1.0) / (1.0 + alpha.exp())).clip(lower_bound=0.0)
+    # Abdi-Ranaldo two-day estimator, stamped on the later day.
+    eta = (ln(hi) + ln(lo)) / 2.0
+    c0 = ln(cl).shift(1).over(**by)
+    s2 = 4.0 * (c0 - eta.shift(1).over(**by)) * (c0 - eta)
+    ar = s2.clip(lower_bound=0.0).sqrt()
+    ret = (cl / cl.shift(1).over(**by) - 1.0).alias("returns")
+    return (
+        df.with_columns(ret, cs.alias("_cs"), ar.alias("_ar"))
+        .with_columns(
+            (
+                (
+                    pl.col("_cs").rolling_mean(SPREAD_WINDOW, min_samples=SPREAD_MIN)
+                    + pl.col("_ar").rolling_mean(SPREAD_WINDOW, min_samples=SPREAD_MIN)
+                )
+                / 2.0
+            )
+            .over(**by)
+            .alias("spread"),
+            pl.col("returns")
+            .rolling_std(VOL_WINDOW, min_samples=VOL_MIN)
+            .over(**by)
+            .alias("volatility"),
+            pl.col("quote_volume")
+            .rolling_mean(ADV_WINDOW, min_samples=ADV_MIN)
+            .over(**by)
+            .alias("adv"),
+            (pl.col("taker_buy_quote") / pl.col("quote_volume")).alias("taker_buy_ratio"),
+            pl.col("quote_volume").alias("dollar_volume"),
+            pl.col("close").is_not_null().cast(pl.Int32).cum_sum().over(**by).alias("_hist"),
+            pl.col("quote_volume")
+            .rolling_mean(DV_WINDOW, min_samples=DV_WINDOW // 2)
+            .over(**by)
+            .alias("_dv"),
+        )
+        .with_columns(
+            # Universe on day t uses history and dollar volume through t-1 only.
+            pl.col("_hist").shift(1).over(**by).alias("_h"),
+            pl.col("_dv").shift(1).over(**by).alias("_dv1"),
+        )
+        .with_columns(
+            pl.when((pl.col("_h") >= MIN_HISTORY) & (pl.col("_dv1") > 0))
+            .then(pl.col("_dv1"))
+            .otherwise(None)
+            .rank("ordinal", descending=True)
+            .over("date")
+            .le(UNIVERSE_SIZE)
+            .fill_null(False)
+            .alias("member")
+        )
+    )
+
+
+CRYPTO_FIELDS = ("open", "high", "low", "close", "returns", "dollar_volume", "spread",
+                 "volatility", "adv", "trades", "taker_buy_ratio")  # fmt: skip
+
+
+def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
+    """Wide panel in the same cache format as the equity panel, plus meta.json."""
+    files = sorted(raw_dir.glob("*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"no klines under {raw_dir}; run `sieve crypto-download` first")
+    raw = pl.concat([pl.read_parquet(f) for f in files]).filter(pl.col("close") > 0)
+    first, last = raw["date"].min(), raw["date"].max()
+    calendar = pl.date_range(first, last, "1d", eager=True).alias("date")
+    syms = sorted(raw["symbol"].unique().to_list())
+    grid = pl.DataFrame({"symbol": syms}).join(pl.DataFrame({"date": calendar}), how="cross")
+    df = _features(grid.join(raw, on=["symbol", "date"], how="left").sort("symbol", "date"))
+
+    out = cache_dir / "crypto"
+    out.mkdir(parents=True, exist_ok=True)
+    dates = calendar.to_numpy().astype("datetime64[D]")
+    t_len, n = dates.size, len(syms)
+    di = np.searchsorted(dates, df["date"].to_numpy().astype("datetime64[D]"))
+    pj = np.searchsorted(np.array(syms), df["symbol"].to_numpy())
+    np.save(out / "dates.npy", dates)
+    np.save(out / "permnos.npy", np.arange(n, dtype=np.int64))
+    uni = np.zeros((t_len, n), dtype=bool)
+    uni[di, pj] = df["member"].to_numpy()
+    np.save(out / "universe.npy", uni)
+    for f in CRYPTO_FIELDS:
+        arr = np.full((t_len, n), np.nan, dtype=np.float32)
+        arr[di, pj] = df[f].cast(pl.Float32).fill_null(np.nan).to_numpy()
+        np.save(out / f"{f}.npy", arr)
+    ret = np.load(out / "returns.npy").astype(np.float64)
+    with np.errstate(invalid="ignore"):
+        mkt = np.nanmean(np.where(uni & np.isfinite(ret), ret, np.nan), axis=1)
+    btc = ret[:, syms.index("BTCUSDT")] if "BTCUSDT" in syms else np.full(t_len, np.nan)
+    np.save(out / "factors.npy", np.column_stack([mkt, btc]))
+    meta = {
+        "fields": list(CRYPTO_FIELDS),
+        "symbols": syms,
+        "factor_names": ["mkt_ew", "btc"],
+        "periods_per_year": 365,
+        "commission": COMMISSION,
+        "short_fee_annual": SHORT_FEE_ANNUAL,
+        "sell_fee": 0.0,
+        "universe_note": UNIVERSE_NOTE,
+        "warmup_days": WARMUP_DAYS,
+    }
+    (out / "meta.json").write_text(json.dumps(meta, indent=1))
+    (out / "done.json").write_text(json.dumps({"t": t_len, "n": n}))
+    return out

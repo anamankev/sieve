@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import panel, pipeline, report
+from sieve import crypto, panel, pipeline, report
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -40,17 +40,36 @@ def _panel(runs: Path) -> panel.Panel:
     return panel.load(Path(_read(runs / "config.json")["panel_cache"]))
 
 
+def _runs(a: argparse.Namespace) -> Path:
+    return Path(a.runs) if a.runs else Path("runs") / a.dataset
+
+
+def _splits(a: argparse.Namespace) -> Splits:
+    return Splits.crypto() if a.dataset == "crypto" else Splits()
+
+
+def cmd_crypto_download(a: argparse.Namespace) -> None:
+    rows = asyncio.run(crypto.download(Path(a.raw)))
+    print(f"downloaded {rows:,} new daily rows into {a.raw}")
+
+
+def cmd_crypto_build(a: argparse.Namespace) -> None:
+    cache = crypto.build_panel(Path(a.raw), Path(a.cache))
+    _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
+    print(f"crypto panel cached at {cache}")
+
+
 def cmd_build_panel(a: argparse.Namespace) -> None:
     cache = panel.build_from_drift(
         Path(a.drift), a.first_year, a.last_year, Path(a.cache), a.universe
     )
-    _write(Path(a.runs) / "config.json", {"panel_cache": str(cache.resolve())})
+    _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
     print(f"panel cached at {cache}")
 
 
 def cmd_discover(a: argparse.Namespace) -> None:
-    runs = Path(a.runs)
-    dev = _panel(runs).window(Period.DEV, Splits())
+    runs = _runs(a)
+    dev = _panel(runs).window(Period.DEV, _splits(a))
     reg = Registry(runs / "registry")
     st = asyncio.run(
         loop.discover(
@@ -77,13 +96,13 @@ def cmd_discover(a: argparse.Namespace) -> None:
 
 
 def cmd_validate(a: argparse.Namespace) -> None:
-    runs = Path(a.runs)
+    runs = _runs(a)
     if (runs / "registry" / "holdout_seal.json").exists():
         raise SystemExit("holdout already opened; validation is closed")
     cands = [pipeline.Candidate(**c) for c in _read(runs / "candidates.json")]
     full = _panel(runs)
     reg = Registry(runs / "registry")
-    results = pipeline.validate(cands, full.window(Period.VALIDATION, Splits()), reg)
+    results = pipeline.validate(cands, full.window(Period.VALIDATION, _splits(a)), reg)
     combo = pipeline.combine(results)
     _write(
         runs / "validation.json",
@@ -96,7 +115,7 @@ def cmd_validate(a: argparse.Namespace) -> None:
         print(f"0 of {len(results)} candidates survived validation")
         return
     val_report = pipeline.evaluate_combination(
-        combo, full.window(Period.VALIDATION, Splits()), Period.VALIDATION, reg
+        combo, full.window(Period.VALIDATION, _splits(a)), Period.VALIDATION, reg
     )
     _write(
         runs / "combination.json",
@@ -113,13 +132,13 @@ def cmd_validate(a: argparse.Namespace) -> None:
 def cmd_holdout(a: argparse.Namespace) -> None:
     if a.confirm != HOLDOUT_CONFIRMATION:
         raise SystemExit(f'the holdout opens once; pass --confirm "{HOLDOUT_CONFIRMATION}"')
-    runs = Path(a.runs)
+    runs = _runs(a)
     c = _read(runs / "combination.json")
     combo = pipeline.Combination(tuple(c["formulas"]), tuple(c["weights"]))
     if combo.id != c["id"]:
         raise SystemExit("combination.json was edited after validation")
     report = pipeline.run_holdout(
-        combo, _panel(runs), Splits(), Registry(runs / "registry"), a.note
+        combo, _panel(runs), _splits(a), Registry(runs / "registry"), a.note
     )
     _write(runs / "holdout.json", report.as_dict())
     b = report.backtest
@@ -140,7 +159,7 @@ def load_env(path: Path = Path(".env")) -> None:
 
 
 def cmd_report(a: argparse.Namespace) -> None:
-    runs = Path(a.runs)
+    runs = _runs(a)
     (runs / "report.md").write_text(report.render(runs))
     print(f"wrote {runs / 'report.md'}")
 
@@ -149,8 +168,17 @@ def main(argv: list[str] | None = None) -> None:
     load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="sieve")
-    p.add_argument("--runs", default="runs")
+    p.add_argument("--dataset", choices=("equity", "crypto"), default="equity")
+    p.add_argument("--runs", default="", help="run directory (default runs/<dataset>)")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    cd = sub.add_parser("crypto-download", help="download Binance daily klines (free, public)")
+    cd.add_argument("--raw", default="data/crypto/raw")
+    cd.set_defaults(fn=cmd_crypto_download)
+    cb = sub.add_parser("crypto-build", help="build the crypto panel from downloaded klines")
+    cb.add_argument("--raw", default="data/crypto/raw")
+    cb.add_argument("--cache", default="cache")
+    cb.set_defaults(fn=cmd_crypto_build)
 
     b = sub.add_parser("build-panel", help="build the wide panel from drift's WRDS extracts")
     b.add_argument("--drift", required=True, help="path to the drift checkout")
