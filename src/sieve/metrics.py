@@ -17,6 +17,7 @@ from sieve.ops import Array, Mask, _cs_rank
 
 MIN_IC_NAMES = 30  # fewer names make a daily rank correlation too noisy to average
 EXECUTION_LAG = 1  # days between the signal stamp and the trade
+HAC_HORIZON_MULTIPLE = 3  # see hac_lags
 
 
 def forward_returns(ret: Array, horizon: int, lag: int = EXECUTION_LAG) -> Array:
@@ -99,9 +100,15 @@ def newey_west_t(x: Array, lags: int) -> tuple[float, float, int]:
 
 
 def hac_lags(horizon: int, n: int) -> int:
-    """Lag length: at least horizon - 1 (overlap), and the Newey-West (1994) rule of thumb."""
+    """Lag length for overlapping-horizon series.
+
+    Overlap makes the first horizon-1 autocovariances large. Bartlett weights shrink them, so a
+    lag of horizon-1 underestimates the variance by about a quarter for a 5-day horizon. Three
+    times the horizon keeps that bias near 5% (tests/test_metrics.py checks the test's size).
+    Never below the Newey-West (1994) rule of thumb.
+    """
     rule = math.floor(4.0 * (n / 100.0) ** (2.0 / 9.0))
-    return max(horizon - 1, rule, 1)
+    return max(HAC_HORIZON_MULTIPLE * horizon, rule, 1)
 
 
 def rank_autocorrelation(signal: Array, mask: Mask, lag: int = 1) -> float:

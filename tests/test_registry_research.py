@@ -49,7 +49,7 @@ def test_windows_and_holdout_token(tmp_path: Path) -> None:
 
 
 def test_score_planted_vs_noise() -> None:
-    p = panel.synthetic(n_days=700, n_names=300, seed=6, planted_ic=0.10)
+    p = panel.synthetic(n_days=700, n_names=300, seed=6, planted_ic=0.05, persistence=0.95)
     good, _ = research.score(dsl.parse("Rank(turnover)"), p, Period.DEV)
     bad, _ = research.score(dsl.parse("Rank(TS_Mean(high, 20))"), p, Period.DEV)
     assert research.passes_dev(good)

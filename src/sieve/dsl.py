@@ -26,6 +26,7 @@ from sieve.ops import BINARY, MAX_WINDOW, OPERATORS, Array, Mask
 MAX_DEPTH = 8  # deeper formulas are rarely interpretable and mostly overfit
 MAX_NODES = 40  # same reason; also bounds evaluation cost
 MAX_LENGTH = 400  # characters
+MAX_DECIMALS = 4  # finely tuned constants are a classic overfitting channel
 
 FIELDS = (
     "open",
@@ -164,6 +165,8 @@ def _check(node: Node, depth: int = 1) -> int:
     """Validate arity and argument kinds; return the node count."""
     if depth > MAX_DEPTH:
         raise FormulaError(f"formula deeper than {MAX_DEPTH}")
+    if isinstance(node, Num) and round(node.value, MAX_DECIMALS) != node.value:
+        raise FormulaError(f"constants may have at most {MAX_DECIMALS} decimals (no tuned values)")
     if not isinstance(node, Call):
         return 1
     if node.op in OPERATORS:

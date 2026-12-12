@@ -137,7 +137,9 @@ def _year_frame(drift_data: Path, year: int) -> pl.LazyFrame:
 
 
 def _with_universe(lf: pl.LazyFrame, size: int) -> pl.LazyFrame:
-    lag = lambda c: pl.col(c).shift(1).over("permno", order_by="date")
+    def lag(c: str) -> pl.Expr:
+        return pl.col(c).shift(1).over("permno", order_by="date")
+
     hist = (
         pl.col("ret").is_not_null().cast(pl.Int32).rolling_sum(WARMUP_DAYS, min_samples=1)
     ).over("permno", order_by="date")
@@ -291,11 +293,13 @@ def load(cache: Path) -> Panel:
 
 
 def synthetic(
+    *,
     n_days: int = 600,
     n_names: int = 200,
     seed: int = 0,
     planted_ic: float = 0.0,
     start: str = "2010-01-04",
+    persistence: float = 0.0,
 ) -> Panel:
     """Random-walk prices; if planted_ic > 0, `turnover` predicts the return two days later.
 
@@ -305,7 +309,10 @@ def synthetic(
     rng = np.random.default_rng(seed)
     t_len, n = n_days, n_names
     sigma = 0.02
-    info = rng.standard_normal((t_len, n))
+    shocks = rng.standard_normal((t_len, n))
+    info = shocks.copy()  # AR(1) with unit variance; persistence 0 is white noise
+    for t in range(1, t_len):
+        info[t] = persistence * info[t - 1] + np.sqrt(1.0 - persistence**2) * shocks[t]
     noise = rng.standard_normal((t_len, n))
     ret = sigma * noise
     if planted_ic > 0:

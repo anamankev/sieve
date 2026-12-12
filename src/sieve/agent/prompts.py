@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: Copyright (c) 2023-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Modified for sieve, 2026: the model now writes formulas in sieve's expression language
+# instead of Python, sees only rounded dev-period aggregates, and gets parse errors back.
+"""Prompts for the signal agent, and parsing of its replies.
+
+Nothing here touches data. Every number a prompt carries comes from `Score.for_prompt()` or
+from the static operator reference, and `assert_prompt_safe` checks that before sending.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from sieve import dsl
+from sieve.ops import describe_operators
+
+NO_THINK_INSTRUCTION = "detailed thinking off"  # Nemotron switch (upstream llm_utils)
+MAX_PROMPT_CHARS = 12_000  # operator reference + history; well inside the model context
+MAX_PROMPT_NUMBERS = 600  # windows, constants and rounded aggregates; a data dump has far more
+MAX_DECIMALS = 4  # aggregates are rounded to at most 4 decimals before they reach a prompt
+
+SYSTEM = (
+    "You are a quantitative researcher designing daily cross-sectional US equity signals. "
+    "A higher signal value means you expect a higher return over the next week relative to "
+    "other stocks. You never see data, only aggregate scores of your past formulas."
+)
+
+FIELD_NOTES = {
+    "open": "split-adjusted open",
+    "high": "split-adjusted high",
+    "low": "split-adjusted low",
+    "close": "split-adjusted close (total-return index)",
+    "returns": "daily total return",
+    "turnover": "shares traded / shares outstanding",
+    "dollar_volume": "close x shares traded",
+    "mktcap": "market capitalization in dollars",
+    "spread": "estimated proportional bid-ask spread",
+    "volatility": "trailing daily return volatility",
+    "adv": "trailing average daily dollar volume",
+}
+
+
+@dataclass(frozen=True)
+class Proposal:
+    name: str
+    formula: str
+    hypothesis: str
+
+
+class UnsafePromptError(RuntimeError):
+    pass
+
+
+def assert_prompt_safe(text: str) -> None:
+    """Reject anything that looks like data: too long, too many numbers, or too precise."""
+    if len(text) > MAX_PROMPT_CHARS:
+        raise UnsafePromptError(f"prompt longer than {MAX_PROMPT_CHARS} characters")
+    numbers = re.findall(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", text)
+    if len(numbers) > MAX_PROMPT_NUMBERS:
+        raise UnsafePromptError(f"prompt carries {len(numbers)} numbers")
+    for n in numbers:
+        if "e" in n.lower() or ("." in n and len(n.split(".")[1]) > MAX_DECIMALS):
+            raise UnsafePromptError(f"number {n} is more precise than a rounded aggregate")
+
+
+def build_prompt(
+    n_signals: int,
+    history: Sequence[dict[str, float | str]],
+    rejected: Sequence[tuple[str, str]],
+    theme: str,
+) -> str:
+    """history: `Score.for_prompt()` views, best first. rejected: (formula, reason) pairs."""
+    fields = "\n".join(f"- {f}: {FIELD_NOTES[f]}" for f in dsl.FIELDS)
+    hist = "\n".join(json.dumps(h, sort_keys=True) for h in history) or "(none yet)"
+    rej = "\n".join(f"- {f}  ->  {why}" for f, why in rejected) or "(none)"
+    return f"""Propose {n_signals} new signals. Theme: {theme}
+
+FIELDS (daily, per stock):
+{fields}
+
+OPERATORS (windows are integer days, 1 to 252; cross-sectional operators use the day's universe):
+{describe_operators()}
+Arithmetic: + - * / and comparisons > < (1.0 when true, 0.0 when false). Unary minus flips a signal.
+
+RULES
+- Use only the fields and operators above; window arguments must be literal integers.
+- Every value on day t may use data up to day t only. There is no way to look ahead.
+- At most 40 nodes and depth 8. Simple, economically motivated formulas generalize best.
+- Scores below are from the development period. Net Sharpe is after spread and impact costs,
+  so high-turnover ideas need a large edge. Do not resubmit a formula already scored.
+
+YOUR SCORED FORMULAS (best first; mean IC is the daily rank correlation with returns):
+{hist}
+
+REJECTED (fix the cause, do not repeat):
+{rej}
+
+Reply with a JSON array only, one object per signal:
+[{{"name": "short_snake_case", "formula": "...", "hypothesis": "why it should work"}}]"""
+
+
+def parse_proposals(text: str) -> list[Proposal]:
+    """Extract the JSON array from a reply; tolerant of fences and prose around it."""
+    text = text.translate(str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'}))
+    fenced = re.findall(r"```(?:json)?\s*(\[.*?\])\s*```", text, re.DOTALL)
+    candidates = fenced or re.findall(r"\[\s*\{.*\}\s*\]", text, re.DOTALL)
+    for block in reversed(candidates):
+        try:
+            items = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        out = []
+        for it in items if isinstance(items, list) else []:
+            if isinstance(it, dict) and isinstance(it.get("formula"), str):
+                out.append(
+                    Proposal(
+                        name=str(it.get("name", ""))[:60],
+                        formula=it["formula"].strip(),
+                        hypothesis=str(it.get("hypothesis", ""))[:300],
+                    )
+                )
+        if out:
+            return out
+    return []

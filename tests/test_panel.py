@@ -21,18 +21,19 @@ def _write_drift(root: Path, years: list[int], seed: int = 0) -> None:
     feat_dir.mkdir(parents=True, exist_ok=True)
     days = np.busday_offset(np.datetime64(f"{years[0]}-01-01"), 0, roll="forward")
     end = np.datetime64(f"{years[-1]}-12-31")
-    all_days = np.arange(days, end + 1, dtype="datetime64[D]")
+    all_days = np.arange(days, end + np.timedelta64(1, "D"), dtype="datetime64[D]")
     all_days = all_days[np.is_busday(all_days)]
     t = all_days.size
     ret = rng.normal(0.0005, 0.02, (t, N))
     price = 20.0 * np.cumprod(1.0 + ret, axis=0)
     shares = np.tile(np.linspace(1e6, 3e7, N), (t, 1))
     split_day = int(np.searchsorted(all_days, np.datetime64(f"{years[-1]}-06-01")))
-    price[split_day:, 0] /= 2.0  # 2-for-1 split on permno 1: raw price halves, return does not
-    shares[split_day:, 0] *= 2.0
+    # Large caps (always in the top 10): permno 29 splits 2-for-1, permno 30 delists.
+    price[split_day:, N - 2] /= 2.0  # raw price halves; the return does not
+    shares[split_day:, N - 2] *= 2.0
     alive = np.ones((t, N), dtype=bool)
-    alive[split_day + 20 :, 1] = False  # permno 2 delists
-    ret[split_day + 19, 1] = -0.4  # delisting return on its last day
+    alive[split_day + 20 :, N - 1] = False
+    ret[split_day + 19, N - 1] = -0.4  # delisting return on its last day
     frames = []
     for j in range(N):
         rows = alive[:, j]
@@ -86,13 +87,15 @@ def test_build_from_drift(tmp_path: Path) -> None:
     )
 
     # The split does not show up as a -50% move in adjusted prices.
-    j = int(np.searchsorted(both.permnos, 1))
+    j = int(np.searchsorted(both.permnos, N - 1))
+    assert both.permnos[j] == N - 1
     c = np.asarray(both.fields["close"])[:, j].astype(float)
     r = np.asarray(both.fields["returns"])[:, j].astype(float)
     np.testing.assert_allclose(c[1:] / c[:-1] - 1.0, r[1:], rtol=1e-4, atol=1e-6)
 
     # Delisted names keep their history and delisting return.
-    k = int(np.searchsorted(both.permnos, 2))
+    k = int(np.searchsorted(both.permnos, N))
+    assert both.permnos[k] == N
     rr = np.asarray(both.fields["returns"])[:, k]
     last = int(np.flatnonzero(np.isfinite(rr)).max())
     np.testing.assert_allclose(rr[last], -0.4, rtol=1e-6)
