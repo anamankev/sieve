@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import panel, pipeline
+from sieve import panel, pipeline, report
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -139,6 +139,12 @@ def load_env(path: Path = Path(".env")) -> None:
             os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
+def cmd_report(a: argparse.Namespace) -> None:
+    runs = Path(a.runs)
+    (runs / "report.md").write_text(report.render(runs))
+    print(f"wrote {runs / 'report.md'}")
+
+
 def main(argv: list[str] | None = None) -> None:
     load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -170,6 +176,9 @@ def main(argv: list[str] | None = None) -> None:
     h.add_argument("--confirm", default="")
     h.add_argument("--note", default="")
     h.set_defaults(fn=cmd_holdout)
+
+    r = sub.add_parser("report", help="write runs/report.md from the run's aggregate results")
+    r.set_defaults(fn=cmd_report)
 
     args = p.parse_args(argv)
     args.fn(args)

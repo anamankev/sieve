@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from sieve import panel, pipeline
+from sieve import panel, pipeline, report
 from sieve.agent import loop, prompts
 from sieve.factors import factor_alpha
 from sieve.registry import HoldoutAlreadyUsedError, Period, Registry, Splits
@@ -112,3 +112,41 @@ def test_factor_alpha_separates_beta_from_alpha() -> None:
     a0, a1 = factor_alpha(pure_beta, f), factor_alpha(with_alpha, f)
     assert abs(a0.alpha_t) < 3 and abs(a0.betas["mktrf"] - 1.5) < 0.05
     assert a1.alpha_t > 5 and abs(a1.annual_alpha - 0.0004 * 252) < 0.02
+
+
+async def test_report_renders_full_run(tmp_path: Path) -> None:
+    p = _panel()
+    reg = Registry(tmp_path / "registry")
+    st = await loop.discover(Scripted(), p.window(Period.DEV, SPLITS), reg, iterations=1)
+    cands = [pipeline.Candidate(a.score.formula, a.hypothesis) for a in st.accepted]
+    (tmp_path / "candidates.json").write_text(json.dumps([c.__dict__ for c in cands]))
+    res = pipeline.validate(cands, p.window(Period.VALIDATION, SPLITS), reg)
+    (tmp_path / "validation.json").write_text(
+        json.dumps(
+            [
+                {**r.score.record(), "bh_discovery": r.bh_discovery, "survives": r.survives}
+                for r in res
+            ]
+        )
+    )
+    combo = pipeline.combine(res)
+    assert combo is not None
+    val_rep = pipeline.evaluate_combination(
+        combo, p.window(Period.VALIDATION, SPLITS), Period.VALIDATION, reg
+    )
+    (tmp_path / "combination.json").write_text(
+        json.dumps(
+            {
+                "id": combo.id,
+                "formulas": combo.formulas,
+                "weights": combo.weights,
+                "validation_in_sample": val_rep.as_dict(),
+            }
+        )
+    )
+    hold = pipeline.run_holdout(combo, p, SPLITS, reg, "test")
+    (tmp_path / "holdout.json").write_text(json.dumps(hold.as_dict()))
+    md = report.render(tmp_path)
+    assert "3 formulas tried on dev" in md
+    assert "## Holdout (opened once)" in md and "FF5 + UMD alpha" in md
+    assert "`Rank(turnover)`" in md
