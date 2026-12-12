@@ -71,7 +71,12 @@ def quarters(last: tuple[int, int]) -> list[tuple[int, int]]:
 
 def _tsv(raw: bytes) -> pl.DataFrame:
     return pl.read_csv(
-        io.BytesIO(raw), separator="\t", quote_char=None, infer_schema=False, encoding="utf8-lossy"
+        io.BytesIO(raw),
+        separator="\t",
+        quote_char=None,
+        infer_schema=False,
+        encoding="utf8-lossy",
+        truncate_ragged_lines=True,
     )
 
 
