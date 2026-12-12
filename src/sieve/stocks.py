@@ -340,6 +340,10 @@ FUNDAMENTAL_FIELDS = (
 STALE_DAYS = 460  # a filing older than this (about 15 months) no longer counts
 
 
+def _positive(c: str) -> pl.Expr:
+    return pl.when(pl.col(c) > 0).then(pl.col(c))
+
+
 def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame:
     """As-of join of each security-day to its ticker's latest usable filing, plus ratios.
 
@@ -386,17 +390,16 @@ def attach_fundamentals(df: pl.DataFrame, filings: pl.DataFrame) -> pl.DataFrame
     )
     shares = pl.col("shares") * pl.col("_cum") / pl.col("_cum_at")  # 2:1 split doubles it
     mcap = pl.col("raw_close") * shares
-    pos = lambda c: pl.when(pl.col(c) > 0).then(pl.col(c))
     return df.with_columns(
         mcap.alias("mktcap"),
         (pl.col("volume") / shares).alias("turnover"),
         (pl.col("equity") / mcap).alias("book_to_market"),
         (pl.col("net_income") / mcap).alias("earnings_yield"),
         (pl.col("revenue") / mcap).alias("sales_to_price"),
-        (pl.col("gross_profit") / pos("assets")).alias("gross_profitability"),
-        (pl.col("net_income") / pos("equity")).alias("roe"),
-        ((pl.col("net_income") - pl.col("cfo")) / pos("assets")).alias("accruals"),
-        (pl.col("liabilities") / pos("assets")).alias("leverage"),
+        (pl.col("gross_profit") / _positive("assets")).alias("gross_profitability"),
+        (pl.col("net_income") / _positive("equity")).alias("roe"),
+        ((pl.col("net_income") - pl.col("cfo")) / _positive("assets")).alias("accruals"),
+        (pl.col("liabilities") / _positive("assets")).alias("leverage"),
         (
             pl.col("shares").is_not_null() & (pl.col("sic").fill_null(0) != sec.BLANK_CHECK_SIC)
         ).alias("_filer"),
