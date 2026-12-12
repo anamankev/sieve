@@ -25,6 +25,8 @@ KNOWN = {
     "gross profitability (Novy-Marx 2013)": "gross_profitability",
     "investment (Cooper et al. 2008)": "-asset_growth",
     "accruals (Sloan 1996)": "-accruals",
+    "post-earnings drift, SUE (Bernard-Thomas 1989)": "sue",
+    "high short volume, lower returns (Diether-Lee-Werner 2009)": "-short_volume_ratio",
     "size (Banz 1981)": "-Log(mktcap)",
 }
 SPLITS = {"stocks": Splits.stocks, "crypto": Splits.crypto, "perp": Splits.perp}

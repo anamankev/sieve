@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import crypto, novelty, panel, pipeline, report, sec, stocks
+from sieve import crypto, finra, novelty, panel, pipeline, report, sec, stocks
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -68,8 +68,14 @@ def cmd_sec_download(a: argparse.Namespace) -> None:
     print(f"compacted {n:,} new SEC filings into {a.out}")
 
 
+def cmd_finra_download(a: argparse.Namespace) -> None:
+    start = dt.date.fromisoformat(a.start)
+    n = finra.download(Path(a.out), dt.date.fromisoformat(a.end), start)
+    print(f"downloaded {n:,} new FINRA short-volume days into {a.out}")
+
+
 def cmd_stocks_build(a: argparse.Namespace) -> None:
-    cache = stocks.build_panel(Path(a.raw), Path(a.cache), Path(a.sec))
+    cache = stocks.build_panel(Path(a.raw), Path(a.cache), Path(a.sec), Path(a.finra))
     _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
     print(f"stocks panel cached at {cache}")
 
@@ -214,6 +220,12 @@ def main(argv: list[str] | None = None) -> None:
     sb.add_argument("--raw", default="data/stocks/raw")
     sb.add_argument("--cache", default="cache")
     sb.add_argument("--sec", default="data/stocks/sec", help="compacted SEC filings, if any")
+    sb.add_argument("--finra", default="data/stocks/finra", help="FINRA short volume, if any")
+    fd = sub.add_parser("finra-download", help="download FINRA Reg SHO daily short-sale volume")
+    fd.add_argument("--out", default="data/stocks/finra")
+    fd.add_argument("--start", default=finra.START.isoformat())
+    fd.add_argument("--end", default="2026-11-30")
+    fd.set_defaults(fn=cmd_finra_download)
     se = sub.add_parser("sec-download", help="download SEC financial statement data sets")
     se.add_argument("--out", default="data/stocks/sec")
     se.add_argument("--last", default="2026q3", help="last quarter to fetch, e.g. 2026q3")

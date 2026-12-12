@@ -57,6 +57,11 @@ FIELD_NOTES = {
     "accruals": "(annual net income - operating cash flow) / total assets",
     "leverage": "total liabilities / total assets",
     "asset_growth": "total assets / prior fiscal year's total assets - 1",
+    "sue": "standardized unexpected earnings of the latest 10-Q: EPS minus EPS a year earlier, "
+    "over the std of the prior 8 such changes (over price if history is short); "
+    "empty once a 10-K is the latest filing",
+    "days_since_filing": "trading days since the latest 10-Q/10-K became usable (0 = first day)",
+    "short_volume_ratio": "short-sale volume / total volume (FINRA) of the previous session",
 }
 
 

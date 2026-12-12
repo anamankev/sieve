@@ -52,6 +52,9 @@ FIELDS = (
     "accruals",
     "leverage",
     "asset_growth",
+    "sue",
+    "days_since_filing",
+    "short_volume_ratio",
 )
 
 CONSTANT_OK = frozenset({"MAX", "MIN", "IF_THEN_ELSE"})  # elementwise ops that accept scalars
