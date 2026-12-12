@@ -1,0 +1,109 @@
+"""Research periods, the append-only trial log, and the one-shot holdout.
+
+Every formula the agent tries is logged with its dev metrics, so the deflated Sharpe ratio and
+FDR use the true number of trials. The holdout can be opened exactly once; the seal records the
+exact signal that was tested, so the result cannot be quietly re-run with a different choice.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import itertools
+import json
+import os
+from collections.abc import Iterator
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+
+class Period(StrEnum):
+    DEV = "dev"
+    VALIDATION = "validation"
+    HOLDOUT = "holdout"
+
+
+@dataclass(frozen=True)
+class Splits:
+    """Same calendar as drift, so one sealed holdout covers both projects."""
+
+    dev: tuple[dt.date, dt.date] = (dt.date(1990, 1, 1), dt.date(2014, 12, 31))
+    validation: tuple[dt.date, dt.date] = (dt.date(2015, 2, 1), dt.date(2020, 12, 31))
+    holdout: tuple[dt.date, dt.date] = (dt.date(2021, 2, 1), dt.date(2025, 12, 31))
+
+    def __post_init__(self) -> None:
+        spans = [self.dev, self.validation, self.holdout]
+        for a, b in spans:
+            if a > b:
+                raise ValueError("period start after end")
+        for (_, end), (start, _) in itertools.pairwise(spans):
+            # One month of embargo: longer than the 21-day maximum scoring horizon.
+            if (start - end).days < 31:
+                raise ValueError("periods must be separated by at least 31 days of embargo")
+
+    def bounds(self, period: Period) -> tuple[dt.date, dt.date]:
+        return {
+            Period.DEV: self.dev,
+            Period.VALIDATION: self.validation,
+            Period.HOLDOUT: self.holdout,
+        }[period]
+
+
+class HoldoutAlreadyUsedError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class HoldoutToken:
+    """Proof that the seal was broken for this signal; required to load holdout data."""
+
+    signal_id: str
+    opened_at: str
+
+
+class Registry:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        root.mkdir(parents=True, exist_ok=True)
+        self.trials_path = root / "trials.jsonl"
+        self.seal_path = root / "holdout_seal.json"
+
+    def log_trial(self, record: dict[str, Any]) -> None:
+        line = json.dumps({"logged_at": _now(), **record}, sort_keys=True, default=str)
+        with self.trials_path.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+    def trials(self) -> Iterator[dict[str, Any]]:
+        if not self.trials_path.exists():
+            return
+        with self.trials_path.open(encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
+
+    def n_trials(self, period: Period = Period.DEV) -> int:
+        return sum(1 for t in self.trials() if t.get("period") == period.value)
+
+    def open_holdout(self, signal_id: str, description: str) -> HoldoutToken:
+        """Break the seal once. Exclusive creation makes a second call fail even across runs."""
+        token = HoldoutToken(signal_id, _now())
+        try:
+            fd = os.open(self.seal_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o444)
+        except FileExistsError:
+            prior = json.loads(self.seal_path.read_text(encoding="utf-8"))
+            raise HoldoutAlreadyUsedError(
+                f"holdout already opened at {prior['opened_at']} for {prior['signal_id']}"
+            ) from None
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(
+                {"signal_id": signal_id, "opened_at": token.opened_at, "description": description},
+                f,
+            )
+        return token
+
+
+def _now() -> str:
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")

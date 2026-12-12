@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+data/
+cache/
+runs/
+.env
+.DS_Store
+CLAUDE.md
+.claude/

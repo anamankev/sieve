@@ -1,0 +1,7 @@
+sieve
+Copyright 2026 Kelvin Anaman
+
+The agent loop in src/sieve/agent/ is derived from NVIDIA's Quantitative Signal Discovery Agent
+(https://github.com/NVIDIA-AI-Blueprints/quantitative-signal-discovery-agent),
+Copyright (c) 2023-2025 NVIDIA CORPORATION & AFFILIATES, licensed under the Apache License 2.0.
+Modified files carry a notice stating that they were changed.
