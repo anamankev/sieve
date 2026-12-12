@@ -13,6 +13,7 @@ died stay in the sample. Unlike WRDS, this data has no AI-tool restriction.
 from __future__ import annotations
 
 import asyncio
+import datetime as dt
 import io
 import json
 import re
@@ -253,7 +254,9 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         raise FileNotFoundError(f"no klines under {raw_dir}; run `sieve crypto-download` first")
     raw = pl.concat([pl.read_parquet(f) for f in files]).filter(pl.col("close") > 0)
     first, last = raw["date"].min(), raw["date"].max()
-    calendar = pl.date_range(first, last, "1d", eager=True).alias("date")
+    if not isinstance(first, dt.date) or not isinstance(last, dt.date):
+        raise ValueError("kline dates did not parse")
+    calendar: pl.Series = pl.Series("date", pl.date_range(first, last, "1d", eager=True))
     syms = sorted(raw["symbol"].unique().to_list())
     grid = pl.DataFrame({"symbol": syms}).join(pl.DataFrame({"date": calendar}), how="cross")
     df = _features(grid.join(raw, on=["symbol", "date"], how="left").sort("symbol", "date"))
