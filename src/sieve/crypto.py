@@ -367,7 +367,7 @@ def build_panel(
     syms = sorted(raw["symbol"].unique().to_list())
     grid = pl.DataFrame({"symbol": syms}).join(pl.DataFrame({"date": calendar}), how="cross")
     df = _features(grid.join(raw, on=["symbol", "date"], how="left").sort("symbol", "date"))
-    fields = CRYPTO_FIELDS
+    fields: tuple[str, ...] = CRYPTO_FIELDS
     if market is PERP:
         if funding_dir is None:
             raise ValueError("perp panels need the funding directory")

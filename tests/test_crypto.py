@@ -117,14 +117,14 @@ def test_parse_funding_sums_events_per_day() -> None:
 
 
 def test_perp_returns_net_out_funding(tmp_path: Path) -> None:
-    _write_raw(tmp_path / "raw", n_sym=60, days=500)
-    _write_raw(tmp_path / "spot", n_sym=60, days=500)
+    _write_raw(tmp_path / "raw", n_sym=60, days=700)
+    _write_raw(tmp_path / "spot", n_sym=60, days=700)
     fund = tmp_path / "funding"
     fund.mkdir()
-    dates = pl.date_range(dt.date(2017, 9, 1), dt.date(2017, 9, 1) + dt.timedelta(499), eager=True)
+    dates = pl.date_range(dt.date(2017, 9, 1), dt.date(2017, 9, 1) + dt.timedelta(699), eager=True)
     for f in sorted((tmp_path / "raw").glob("*.parquet")):
         sym = f.stem
-        pl.DataFrame({"date": dates, "funding": [0.001] * 500, "symbol": sym}).write_parquet(
+        pl.DataFrame({"date": dates, "funding": [0.001] * 700, "symbol": sym}).write_parquet(
             fund / f"{sym}.parquet"
         )
     spot_cache = crypto.build_panel(tmp_path / "raw", tmp_path / "c1")
