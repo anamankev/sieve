@@ -66,6 +66,9 @@ class Panel:
     short_fee_annual: float = 0.0  # financing charged on short notional
     sell_fee: float = 0.0000278  # SEC Section 31 fee for US equities
     universe_note: str = "the 1,000 largest US common stocks by prior-day market cap"
+    fixed_half_spread: float | None = None
+    aum: float = 50e6  # reference book size for impact costs
+    capacity_aum: tuple[float, ...] = (1e7, 5e7, 2.5e8, 1e9)
 
     def __post_init__(self) -> None:
         shape = (self.dates.size, self.permnos.size)
@@ -94,6 +97,7 @@ class Panel:
             commission=self.commission,
             short_fee_annual=self.short_fee_annual,
             sell_fee=self.sell_fee,
+            fixed_half_spread=self.fixed_half_spread,
         )
 
     def scored_mask(self) -> Mask:
@@ -325,6 +329,9 @@ def load(cache: Path) -> Panel:
             short_fee_annual=float(meta["short_fee_annual"]),
             sell_fee=float(meta["sell_fee"]),
             universe_note=str(meta["universe_note"]),
+            fixed_half_spread=meta.get("fixed_half_spread"),
+            aum=float(meta.get("aum", 50e6)),
+            capacity_aum=tuple(float(x) for x in meta.get("capacity_aum", (1e7, 5e7, 2.5e8, 1e9))),
         )
     return Panel(
         factors=np.load(fpath) if fpath.exists() else None,

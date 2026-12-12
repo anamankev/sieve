@@ -38,6 +38,7 @@ class CostInputs:
     commission: float = 0.0  # per unit traded (Alpaca equities: 0; Binance taker: 0.001)
     short_fee_annual: float = 0.0  # financing on short notional (perp funding / borrow)
     sell_fee: float = SEC_FEE_RATE  # regulatory fee on sales (SEC for US equities)
+    fixed_half_spread: float | None = None  # overrides the estimate where it is unreliable
 
 
 @dataclass(frozen=True)
@@ -95,13 +96,21 @@ def smooth(book: Array, holding: int) -> Array:
     return out
 
 
-def trade_costs(dw: Array, aum: float, costs: CostInputs) -> Array:
-    """Daily cost as a fraction of AUM for traded weights dw (days x securities)."""
-    q = np.abs(dw)
-    half = np.where(
+def _estimated_half_spread(costs: CostInputs) -> Array:
+    return np.where(
         np.isfinite(costs.spread),
         np.maximum(0.5 * costs.spread, MIN_HALF_SPREAD),
         MISSING_HALF_SPREAD,
+    )
+
+
+def trade_costs(dw: Array, aum: float, costs: CostInputs) -> Array:
+    """Daily cost as a fraction of AUM for traded weights dw (days x securities)."""
+    q = np.abs(dw)
+    half = (
+        np.full(dw.shape, costs.fixed_half_spread)
+        if costs.fixed_half_spread is not None
+        else _estimated_half_spread(costs)
     )
     has_liq = np.isfinite(costs.volatility) & np.isfinite(costs.adv) & (costs.adv > 0)
     with np.errstate(invalid="ignore", divide="ignore"):

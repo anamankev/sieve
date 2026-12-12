@@ -36,6 +36,13 @@ UNIVERSE_SIZE = 100  # most traded pairs: deep enough books that costs are estim
 MIN_HISTORY = 90  # days of trading before a coin can enter the universe
 DV_WINDOW = 30  # days of dollar volume used to rank the universe
 COMMISSION = 0.001  # Binance spot taker fee, regular tier (0.1%)
+# Range-based spread estimators (Corwin-Schultz, Abdi-Ranaldo) assume a market that closes;
+# on 24/7 crypto they mostly measure volatility (BTC reads ~70 bp against a quoted spread under
+# 1 bp). Costs therefore charge a fixed half-spread that is conservative for top-100 USDT pairs,
+# on top of the taker fee and square-root impact on volume. The estimate stays a signal field.
+FIXED_HALF_SPREAD = 0.0005  # 5 bp
+AUM = 1e6  # the 100th member trades ~$2.6M a day (2026 median); size the book to that
+CAPACITY_AUM = (2.5e5, 1e6, 5e6, 2e7)
 SHORT_FEE_ANNUAL = 0.10  # conservative financing for shorts (margin borrow or perp funding)
 SPREAD_WINDOW, SPREAD_MIN = 21, 10
 VOL_WINDOW, VOL_MIN = 60, 20
@@ -289,6 +296,9 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         "commission": COMMISSION,
         "short_fee_annual": SHORT_FEE_ANNUAL,
         "sell_fee": 0.0,
+        "fixed_half_spread": FIXED_HALF_SPREAD,
+        "aum": AUM,
+        "capacity_aum": list(CAPACITY_AUM),
         "universe_note": UNIVERSE_NOTE,
         "warmup_days": WARMUP_DAYS,
     }

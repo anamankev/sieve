@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from sieve import backtest, panel
 
@@ -53,3 +54,15 @@ def test_execution_lag_accounting() -> None:
     # Book from day 0 is traded at the close of day 1 and first earns on day 2.
     assert res.gross[0] == 0 and res.gross[1] == 0
     np.testing.assert_allclose(res.gross[2:], 0.01 / 10)
+
+
+def test_fixed_half_spread_overrides_estimate() -> None:
+    dw = np.array([[0.5, -0.5]])
+    est = backtest.CostInputs(
+        np.full((1, 2), 0.02), np.full((1, 2), np.nan), np.full((1, 2), np.nan)
+    )
+    fixed = backtest.CostInputs(
+        est.spread, est.volatility, est.adv, sell_fee=0.0, fixed_half_spread=0.0005
+    )
+    no_impact = backtest.MISSING_HALF_SPREAD  # missing liquidity inputs charge this as impact
+    assert backtest.trade_costs(dw, 1e6, fixed)[0] == pytest.approx(0.0005 + no_impact)

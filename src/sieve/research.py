@@ -84,7 +84,13 @@ def score(node: dsl.Node, panel: Panel, period: Period) -> tuple[Score, Array]:
     ppy = panel.periods_per_year
     ic = {h: metrics.ic_summary(sig, ret, mask, h, ppy) for h in HORIZONS}
     res = backtest.run(
-        sig, ret, mask, panel.cost_inputs(), holding=PRIMARY_HORIZON, periods_per_year=ppy
+        sig,
+        ret,
+        mask,
+        panel.cost_inputs(),
+        holding=PRIMARY_HORIZON,
+        aum=panel.aum,
+        periods_per_year=ppy,
     )
     net = res.net[panel.first_scored + 1 :]
     s = Score(

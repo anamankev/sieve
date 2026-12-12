@@ -66,6 +66,7 @@ def test_panel_metadata_and_universe(crypto_panel: panel.Panel) -> None:
     p = crypto_panel
     assert p.periods_per_year == 365 and p.commission == crypto.COMMISSION
     assert p.factor_names == ("mkt_ew", "btc")
+    assert p.aum in p.capacity_aum and p.cost_inputs().fixed_half_spread == crypto.FIXED_HALF_SPREAD
     assert "mktcap" not in p.available_fields and "taker_buy_ratio" in p.available_fields
     uni = np.asarray(p.universe)
     assert uni.sum(axis=1).max() == crypto.UNIVERSE_SIZE

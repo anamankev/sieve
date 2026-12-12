@@ -133,9 +133,6 @@ class StrategyReport:
         }
 
 
-CAPACITY_AUM = (1e7, 5e7, 2.5e8, 1e9)  # dollars
-
-
 def evaluate_combination(
     combo: Combination, p: Panel, period: Period, registry: Registry
 ) -> StrategyReport:
@@ -145,7 +142,7 @@ def evaluate_combination(
     costs = p.cost_inputs()
     cap = {}
     main = None
-    for aum in CAPACITY_AUM:
+    for aum in p.capacity_aum:
         res = backtest.run(
             sig,
             ret,
@@ -156,10 +153,10 @@ def evaluate_combination(
             periods_per_year=p.periods_per_year,
         )
         cap[f"{aum:.0e}"] = res.summary().sharpe_net
-        if aum == 5e7:
+        if aum == p.aum:
             main = res
-    if main is None:  # pragma: no cover - 5e7 is in CAPACITY_AUM
-        raise RuntimeError("reference AUM missing from CAPACITY_AUM")
+    if main is None:
+        raise RuntimeError("the panel's reference AUM must be one of its capacity_aum levels")
     net = main.net[p.first_scored + 1 :]
     trials = dev_trial_sharpes(registry)
     dsr = stats.deflated_sharpe(net, max(len(trials), 1), trials)
