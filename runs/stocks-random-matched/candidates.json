@@ -1,0 +1,38 @@
+[
+  {
+    "formula": "(TS_Min(Power(days_since_filing, 2), 252) + Power(Winsorize(gross_profitability, 2), 0.5))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Power(Abs((close * asset_growth)), 0.5)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Rank(TS_Cov(TS_Zscore(spread, 10), (gross_profitability - short_volume_ratio), 252))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "If_Then_Else((gross_profitability < Max((mktcap + close), Abs(earnings_yield))), (If_Then_Else((close < accruals), spread, gross_profitability) / book_to_market), Power((volatility / gross_profitability), 2))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Std(TS_Mean(Abs(close), 10), 126)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "If_Then_Else((Power(close, 2) > Decay_Linear(TS_Zscore(close, 63), 21)), Max((asset_growth * adv), (accruals / sue)), (TS_Min(asset_growth, 21) + (sales_to_price * book_to_market)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "If_Then_Else((sales_to_price < Rank(CS_Demean(leverage))), gross_profitability, Power(Sqrt(volatility), 2))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Return(Decay_Linear(EMA(asset_growth, 252), 252), 252)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Beta(TS_Cov(TS_Argmax(gross_profitability, 126), Scale(earnings_yield), 126), spread, 126)",
+    "hypothesis": "random baseline (matched)"
+  }
+]
