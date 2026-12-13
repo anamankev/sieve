@@ -61,6 +61,20 @@ class Splits:
         )
 
     @classmethod
+    def sp500yf(cls) -> Splits:
+        """Same dev dates as stocks, so the two universes are compared on the same days.
+
+        Yahoo history here starts in 2012 (NVIDIA's start) and ends 2025-12-31 (NVIDIA's end), so
+        the holdout is cut at the end of the download. This panel is for the NVIDIA comparison,
+        not for discovery; the holdout is never opened on it.
+        """
+        return cls(
+            dev=(dt.date(2017, 1, 3), dt.date(2021, 12, 31)),
+            validation=(dt.date(2022, 2, 1), dt.date(2023, 12, 29)),
+            holdout=(dt.date(2024, 2, 1), dt.date(2025, 12, 31)),
+        )
+
+    @classmethod
     def perp(cls) -> Splits:
         """USDT-M perpetual archives start in 2020-01; 252 days of warm-up precede dev."""
         return cls(

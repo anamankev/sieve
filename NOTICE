@@ -5,3 +5,9 @@ The agent loop in src/sieve/agent/ is derived from NVIDIA's Quantitative Signal 
 (https://github.com/NVIDIA-AI-Blueprints/quantitative-signal-discovery-agent),
 Copyright (c) 2023-2025 NVIDIA CORPORATION & AFFILIATES, licensed under the Apache License 2.0.
 Modified files carry a notice stating that they were changed.
+
+src/sieve/yahoo.py reproduces NVIDIA's evaluation setup for comparison only. It copies NVIDIA's
+SP500_TICKERS list verbatim from src/signal_discovery_workflow/download_data.py of the same
+repository, and scripts/nvidia_eval.py ports the rank-IC metrics and the acceptance rule of
+src/signal_discovery_workflow/signal_evaluator.py and signal_discovery_optimization_workflow.py
+(Copyright (c) 2023-2025 NVIDIA CORPORATION & AFFILIATES, Apache License 2.0).

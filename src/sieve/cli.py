@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import baseline, crypto, dsl, finra, novelty, panel, pipeline, report, sec, stocks
+from sieve import baseline, crypto, dsl, finra, novelty, panel, pipeline, report, sec, stocks, yahoo
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -46,7 +46,12 @@ def _runs(a: argparse.Namespace) -> Path:
 
 
 def _splits(a: argparse.Namespace) -> Splits:
-    named = {"crypto": Splits.crypto, "perp": Splits.perp, "stocks": Splits.stocks}
+    named = {
+        "crypto": Splits.crypto,
+        "perp": Splits.perp,
+        "stocks": Splits.stocks,
+        "sp500yf": Splits.sp500yf,
+    }
     return named.get(a.dataset, Splits)()
 
 
@@ -78,6 +83,19 @@ def cmd_stocks_build(a: argparse.Namespace) -> None:
     cache = stocks.build_panel(Path(a.raw), Path(a.cache), Path(a.sec), Path(a.finra))
     _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
     print(f"stocks panel cached at {cache}")
+
+
+def cmd_yahoo_download(a: argparse.Namespace) -> None:
+    n = yahoo.download(
+        Path(a.raw), start=dt.date.fromisoformat(a.start), end=dt.date.fromisoformat(a.end)
+    )
+    print(f"cached {n} new tickers in {a.raw}")
+
+
+def cmd_yahoo_build(a: argparse.Namespace) -> None:
+    cache = yahoo.build_panel(Path(a.raw), Path(a.cache))
+    _write(_runs(a) / "config.json", {"panel_cache": str(cache.resolve())})
+    print(f"sp500yf panel cached at {cache}")
 
 
 def cmd_crypto_download(a: argparse.Namespace) -> None:
@@ -245,7 +263,9 @@ def main(argv: list[str] | None = None) -> None:
     load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="sieve")
-    p.add_argument("--dataset", choices=("equity", "crypto", "perp", "stocks"), default="equity")
+    p.add_argument(
+        "--dataset", choices=("equity", "crypto", "perp", "stocks", "sp500yf"), default="equity"
+    )
     p.add_argument("--runs", default="", help="run directory (default runs/<dataset>)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -269,6 +289,18 @@ def main(argv: list[str] | None = None) -> None:
     se.add_argument("--last", default="2026q3", help="last quarter to fetch, e.g. 2026q3")
     se.set_defaults(fn=cmd_sec_download)
     sb.set_defaults(fn=cmd_stocks_build)
+
+    yd = sub.add_parser(
+        "yahoo-download", help="download Yahoo bars for NVIDIA's S&P 500 ticker list (comparison)"
+    )
+    yd.add_argument("--raw", default="data/sp500yf/raw")
+    yd.add_argument("--start", default=yahoo.START.isoformat())
+    yd.add_argument("--end", default=yahoo.END.isoformat())
+    yd.set_defaults(fn=cmd_yahoo_download)
+    yb = sub.add_parser("yahoo-build", help="build the sp500yf panel (NVIDIA comparison arm)")
+    yb.add_argument("--raw", default="data/sp500yf/raw")
+    yb.add_argument("--cache", default="cache")
+    yb.set_defaults(fn=cmd_yahoo_build)
 
     cd = sub.add_parser("crypto-download", help="download Binance daily klines (free, public)")
     cd.add_argument("--raw", default="", help="default data/<dataset>/raw")

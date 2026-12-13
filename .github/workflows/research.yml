@@ -2,16 +2,20 @@ name: research
 # Data download, panel build and agent discovery on GitHub's runners, so no laptop does heavy
 # work. The trial log (every formula ever scored: the multiple-testing family) and the holdout
 # seal live on the research-runs branch and are restored before, and pushed after, every run.
+# Two side arms never write to a trial log: dataset sp500yf only downloads and builds NVIDIA's
+# survivorship-biased Yahoo panel, and stage nvidia-eval scores every logged stocks dev formula
+# under NVIDIA's evaluation and sieve's (scripts/nvidia_eval.py) and saves runs/nvidia-eval/.
 on:
   workflow_dispatch:
     inputs:
       dataset:
         type: choice
-        options: [stocks, crypto, perp]
+        options: [stocks, crypto, perp, sp500yf]
         default: stocks
       stage:
         type: choice
-        options: [discover, validate]
+        description: nvidia-eval reads the stocks run dirs (dataset is ignored) and writes runs/nvidia-eval
+        options: [discover, validate, nvidia-eval]
         default: discover
       iterations:
         type: number
@@ -36,7 +40,7 @@ on:
         type: string
         default: any economically motivated price, volume, liquidity or risk effect that survives trading costs
 concurrency:
-  group: research-${{ inputs.dataset }}  # one writer per trial log
+  group: research-${{ inputs.stage == 'nvidia-eval' && 'nvidia-eval' || inputs.dataset }}  # one writer per trial log
   cancel-in-progress: false
 permissions:
   contents: write
@@ -45,7 +49,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      DATASET: ${{ inputs.dataset }}
+      DATASET: ${{ inputs.stage == 'nvidia-eval' && 'stocks' || inputs.dataset }}
+      STAGE: ${{ inputs.stage }}
+      # false for the two side arms: no discovery, validation, anomaly check or trial-log push
+      HARNESS: ${{ inputs.stage != 'nvidia-eval' && inputs.dataset != 'sp500yf' }}
       GENERATOR: ${{ inputs.generator }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
@@ -66,11 +73,19 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --locked
       - name: Restore downloaded data (downloads resume from here)
+        if: ${{ env.DATASET != 'sp500yf' }}
         uses: actions/cache/restore@v4
         with:
           path: data
-          key: data-${{ inputs.dataset }}-${{ github.run_id }}
-          restore-keys: data-${{ inputs.dataset }}-
+          key: data-${{ env.DATASET }}-${{ github.run_id }}
+          restore-keys: data-${{ env.DATASET }}-
+      - name: Restore downloaded Yahoo data
+        if: ${{ env.DATASET == 'sp500yf' || env.STAGE == 'nvidia-eval' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: data/sp500yf
+          key: data-sp500yf-${{ github.run_id }}
+          restore-keys: data-sp500yf-
       - name: Restore the trial log
         run: |
           if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
@@ -84,52 +99,88 @@ jobs:
       - name: Download
         run: |
           case "$DATASET" in
+            sp500yf) uv run sieve --dataset sp500yf yahoo-download ;;
             stocks) { uv run sieve --dataset stocks stocks-download || { [ -d data/stocks/raw ] && echo "::warning::Alpaca unreachable; using cached bars"; }; } && uv run sieve --dataset stocks sec-download && uv run sieve --dataset stocks finra-download ;;
             crypto) uv run sieve --dataset crypto crypto-download ;;
             perp)   uv run sieve --dataset crypto crypto-download && uv run sieve --dataset perp crypto-download ;;
           esac
+          if [ "$STAGE" = nvidia-eval ]; then uv run sieve --dataset sp500yf yahoo-download; fi
       - name: Save downloaded data
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.DATASET != 'sp500yf' && env.STAGE != 'nvidia-eval' }}
         uses: actions/cache/save@v4
         with:
           path: data
-          key: data-${{ inputs.dataset }}-${{ github.run_id }}
+          key: data-${{ env.DATASET }}-${{ github.run_id }}
+      - name: Save downloaded Yahoo data
+        if: ${{ !cancelled() && (env.DATASET == 'sp500yf' || env.STAGE == 'nvidia-eval') }}
+        uses: actions/cache/save@v4
+        with:
+          path: data/sp500yf
+          key: data-sp500yf-${{ github.run_id }}
       - name: Build panel
         run: |
           case "$DATASET" in
+            sp500yf) uv run sieve --dataset sp500yf yahoo-build ;;
             stocks) uv run sieve --dataset stocks stocks-build ;;
             *)      uv run sieve --dataset "$DATASET" crypto-build ;;
           esac
+          if [ "$STAGE" = nvidia-eval ]; then uv run sieve --dataset sp500yf yahoo-build; fi
+      - name: NVIDIA evaluation (every logged stocks dev formula, both evaluations)
+        if: ${{ env.STAGE == 'nvidia-eval' }}
+        run: |
+          dirs=$(ls -d runs/stocks runs/stocks-* 2>/dev/null)
+          echo "scoring dev formulas from: $dirs"
+          uv run python scripts/nvidia_eval.py $dirs --sp500yf-runs runs/sp500yf \
+            --stocks-runs runs/stocks --out runs/nvidia-eval
+          cat runs/nvidia-eval/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Push the NVIDIA evaluation
+        if: ${{ !cancelled() && env.STAGE == 'nvidia-eval' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d ../log ]; then
+            git worktree add --orphan -b research-runs ../log
+          fi
+          mkdir -p ../log/runs/nvidia-eval
+          cp runs/nvidia-eval/nvidia_eval.csv runs/nvidia-eval/summary.md ../log/runs/nvidia-eval/
+          cd ../log
+          git add -A
+          git diff --cached --quiet || git commit -m "NVIDIA evaluation: run ${{ github.run_id }}"
+          for i in 1 2 3; do
+            git push origin HEAD:research-runs && break
+            git fetch origin research-runs && git rebase origin/research-runs
+          done
       - name: Known-anomaly data check
+        if: ${{ env.HARNESS == 'true' }}
         run: uv run python scripts/known_anomalies.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Discover
-        if: ${{ inputs.stage == 'discover' && inputs.generator == 'llm' && inputs.iterations > 0 }}
+        if: ${{ env.HARNESS == 'true' && inputs.stage == 'discover' && inputs.generator == 'llm' && inputs.iterations > 0 }}
         run: >
           uv run sieve --dataset "$DATASET" discover --generator llm
           --iterations "${{ inputs.iterations }}" --per-iteration 5
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
       - name: Discover (fresh LLM run with a fixed trial budget, ablation arm)
-        if: ${{ inputs.stage == 'discover' && inputs.generator == 'llm-rerun' && inputs.trials > 0 }}
+        if: ${{ env.HARNESS == 'true' && inputs.stage == 'discover' && inputs.generator == 'llm-rerun' && inputs.trials > 0 }}
         run: >
           uv run sieve --dataset "$DATASET" discover --generator llm-rerun
           --trials "${{ inputs.trials }}" --iterations 400 --per-iteration 5
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
       - name: Discover (random baseline, same scoring and gate)
-        if: ${{ inputs.stage == 'discover' && startsWith(inputs.generator, 'random') && inputs.trials > 0 }}
+        if: ${{ env.HARNESS == 'true' && inputs.stage == 'discover' && startsWith(inputs.generator, 'random') && inputs.trials > 0 }}
         run: >
           uv run sieve --dataset "$DATASET" discover --generator "$GENERATOR"
           --trials "${{ inputs.trials }}" --seed "${{ inputs.seed }}" --per-iteration 5
       - name: Validate (each candidate scored once on unseen validation data)
-        if: ${{ inputs.stage == 'validate' }}
+        if: ${{ env.HARNESS == 'true' && inputs.stage == 'validate' }}
         run: |
           [ -e "$RUN_DIR/config.json" ] || cp "runs/$DATASET/config.json" "$RUN_DIR/"
           uv run sieve --dataset "$DATASET" --runs "$RUN_DIR" validate
           uv run python scripts/summarize_validation.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summary
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.HARNESS == 'true' }}
         run: uv run python scripts/summarize_trials.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push the trial log
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.HARNESS == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
