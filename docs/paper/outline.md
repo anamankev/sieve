@@ -12,20 +12,44 @@
 - FinNLP @ ACL 2027 (agentic financial AI): due April 23, 2027; 8-page long or 4-page short paper, with a non-archival option. ICAIF 2027: CFP not out yet (2026 deadline was August 9). Brandeis conference presentation funding: up to $300.
 
 ## 1. Introduction
-- Agentic alpha mining is being promoted (e.g., NVIDIA's Quantitative Signal Discovery Agent blueprint). Its evaluation repeats classic backtest-overfitting errors.
-- Contributions:
-  1. An audit of seven upstream flaws.
-  2. An open harness that a researcher can audit.
-  3. Results across three asset classes, with every trial logged.
-  4. A random-generator ablation.
-  5. A power analysis of short validation windows.
+- Agentic alpha mining is being promoted widely: NVIDIA's blueprint, Alpha-GPT, AlphaAgent, R&D-Agent(Q), and Alpha Jungle MCTS. Most of these evaluations repeat classic overfitting errors.
+- Two concurrent audits reach the same null on LLM strategies [gencay2026survives; zhang2026hardtofool]. A null alone is therefore not our contribution. What sieve adds:
+  1. **Random-generator ablation.** At equal trial budgets, a grammar-random generator clears the in-sample gate as often as the LLM or more often (LLM 1.5%, random 6.5–10.2%). 59% of the LLM's proposals are near-duplicates, against 25–27% for random. No prior alpha-mining paper compares against random search.
+  2. **Line-by-line reproduction of a public agent's evaluator.** NVIDIA's test calls 71% of the same formulas significant, mostly random ones.
+  3. **Three asset classes** (US stocks, crypto spot, crypto perps with funding). No prior LLM alpha paper covers crypto.
+  4. **Measurement findings:**
+     - range-based spread estimators inflate large-cap costs by about 40×;
+     - the minimum detectable Sharpe of a two-year validation window;
+     - the 2022–23 factor whipsaw.
+  5. **Open, auditable harness.** It covers the design areas the surveyed papers leave out: point-in-time universes, every trial logged, BH-FDR and the deflated Sharpe ratio, and a sealed holdout.
 
-## 2. Related work
-- Backtest overfitting and the deflated Sharpe ratio: Bailey & López de Prado.
-- The factor zoo and multiple testing: Harvey, Liu & Zhu 2016.
-- Replication of anomalies: Hou, Xue & Zhang 2020.
-- Formulaic alphas: Kakushadze 2016 (101 alphas).
-- LLM and genetic-programming alpha mining: AlphaGen, Alpha-GPT and similar (to be filled in).
+## 2. Related work (full notes and verification status in `lit/`; BibTeX in `references.bib`)
+**LLM and agent alpha mining:**
+- LLM papers: Alpha-GPT [wang2023alphagpt]; QuantAgent [wang2024quantagent]; AlphaAgent [tang2025alphaagent]; R&D-Agent(Q) [li2025rdagentq]; Alpha Jungle [shi2025alphajungle]; FAMA [li2024fama].
+- RL and GP search: AlphaGen [yu2023alphagen]; AlphaForge [shi2025alphaforge]; AutoAlpha [zhang2020autoalpha].
+- The formula grammar descends from 101 Formulaic Alphas [kakushadze2016101].
+- None of the nine reports point-in-time or survivorship-free data, BH-FDR, the deflated Sharpe ratio, or a random baseline. Six have a dated holdout, and four model costs.
+- Several (AlphaAgent, Alpha Jungle, FAMA, AutoAlpha) add diversity mechanisms against homogeneous formulas, the failure we measure directly. That homogeneity is consistent with open-ended LLM homogeneity in general [jiang2025hivemind].
+
+**Concurrent audits:**
+- Gençay (2026): leakage-safe, search-aware evaluation of LLM strategy discovery. Every LLM strategy is rejected, and a leaky oracle passes the DSR and PBO tests.
+- Zhang (2026): a bounded loop where the LLM only proposes declarative JSON, with a one-shot holdout. A survivor with Sharpe near 3 falls to 0.26 on the holdout.
+- These are closest to sieve. Our ablation and the reproduction of a public agent's evaluator are complementary to them.
+
+**LLM trading benchmarks and look-ahead:**
+- Out-of-sample and live benchmarks find LLM agents rarely beat simple baselines [chen2025stockbench; yu2025livetradebench; li2026finsaber].
+- Look-ahead and memorization contaminate in-sample LLM forecasts, and prompting cannot remove them [glasserman2023lookahead; sarkar2025lookahead; gao2025detecting]. This motivates sieve's design: the prompt carries only aggregates and no dated entities.
+
+**Multiple testing and replication:**
+- Factor discovery needs hurdles near t = 3 [harvey2016cross; harvey2026threshold] and selection-aware Sharpe ratios [baileylopezdeprado2014dsr].
+- Replication results differ:
+  - many anomalies fail under realistic construction [hou2020replicating];
+  - most replicate in t-stat [chenzimmermann2022open; jensen2023replication];
+  - returns decay out of sample and after publication [mclean2016does].
+
+**Costs and spreads:**
+- High-turnover anomalies rarely survive costs [novymarx2016taxonomy].
+- Daily-range spread estimators [abdi2017simple] are biased upward by volatility when true spreads are small [jahanparvar2023low; ardia2024efficient]. This is the mechanism behind our large-cap cost finding.
 
 ## 3. Harness (see `docs/design.md`)
 - DSL: parsed, never executed, causal operators, truncation-tested.
