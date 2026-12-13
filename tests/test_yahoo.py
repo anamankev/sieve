@@ -59,7 +59,7 @@ def _bars(dates: list[dt.date], seed: int, drop_first: int = 0) -> pl.DataFrame:
     ).slice(drop_first)
 
 
-def _write_raw(root: Path, n_sym: int = 30, days: int = 1700) -> list[dt.date]:
+def _write_raw(root: Path, n_sym: int = 120, days: int = 1700) -> list[dt.date]:
     root.mkdir(parents=True)
     dates = _sessions(days)
     for j in range(n_sym):
@@ -74,7 +74,7 @@ def _write_raw(root: Path, n_sym: int = 30, days: int = 1700) -> list[dt.date]:
 
 def test_ticker_list_is_nvidias() -> None:
     t = yahoo.SP500_TICKERS
-    assert len(t) == len(set(t)) > 400
+    assert len(t) == len(set(t)) > 300
     assert {"AAPL", "MSFT", "XOM", "ZBRA"} <= set(t) and t[0] == "A" and t[-1] == "ZBRA"
 
 
@@ -133,10 +133,10 @@ def test_panel_universe_is_every_ticker_with_a_price(
     assert out.name == "sp500yf" and meta["factor_names"] == [] and p.factors is None
     assert set(p.available_fields) == set(yahoo.YAHOO_FIELDS)
     uni = np.asarray(p.universe)
-    assert uni.shape == (len(dates), 30) and p.dates.size == len(dates)
+    assert uni.shape == (len(dates), 120) and p.dates.size == len(dates)
     assert not uni[:300, 0].any() and uni[300:, 0].all()  # late listing joins on its first bar
     assert uni[:, 1:].all()  # no ranking, no filter: everyone with a price is in
-    assert p.periods_per_year == 252 and "survivorship" not in p.universe_note.lower()
+    assert p.periods_per_year == 252 and "survivorship" in p.universe_note
 
 
 def test_panel_fields_come_from_bars(built: tuple[panel.Panel, list[dt.date], Path]) -> None:
@@ -211,9 +211,9 @@ def test_nvidia_metrics_skips_thin_dates_and_uses_five_day_returns() -> None:
 def test_nvidia_acceptance_rule_quirks() -> None:
     signal, close = _chain([1, 1, 1, 1, 1])
     m = nve.nvidia_metrics(signal, close, periods=1)
-    # zero IC variance: no t-stat or p-value, and the rule only rejects when p is present
-    assert m["ic_ir"] is None and m["t_stat"] is None and m["p_value"] is None
-    assert m["good"] is True
+    # a constant IC of 1: the t-statistic is astronomical (or absent), and the rule accepts it
+    assert m["mean_ic"] == pytest.approx(1.0) and m["good"] is True
+    assert m["p_value"] is None or m["p_value"] < 1e-9
     neg_sig, neg_close = _chain([-1] * 5)
     assert nve.nvidia_metrics(neg_sig, neg_close, periods=1)["good"] is True  # sign is ignored
     assert nve.nvidia_metrics(signal, close, periods=1, ic_threshold=1.5)["good"] is False

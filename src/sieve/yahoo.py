@@ -227,8 +227,8 @@ def build_panel(raw_dir: Path, cache_dir: Path) -> Path:
         return s.cast(pl.Float32).fill_null(np.nan).to_numpy().reshape(n, t_len).T
 
     np.save(out / "universe.npy", feat["close"].is_not_null().to_numpy().reshape(n, t_len).T)
-    for f in fields:
-        np.save(out / f"{f}.npy", np.ascontiguousarray(wide(f)))
+    for name in fields:
+        np.save(out / f"{name}.npy", np.ascontiguousarray(wide(name)))
     meta = {
         "fields": list(fields),
         "symbols": syms,
