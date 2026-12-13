@@ -16,6 +16,19 @@ on:
       iterations:
         type: number
         default: 20
+      generator:
+        description: proposal source; random runs write to runs/<dataset>-random-<mode>
+        type: choice
+        options: [llm, random-uniform, random-matched]
+        default: llm
+      trials:
+        description: random generators only; formulas to score
+        type: number
+        default: 100
+      seed:
+        description: random generators only
+        type: number
+        default: 0
       model:
         type: string
         default: nvidia/nemotron-3-ultra-550b-a55b
@@ -33,12 +46,20 @@ jobs:
     timeout-minutes: 330
     env:
       DATASET: ${{ inputs.dataset }}
+      GENERATOR: ${{ inputs.generator }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
       ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
       SEC_CONTACT: ${{ vars.SEC_CONTACT }}
     steps:
       - uses: actions/checkout@v5
+      - name: Set the run directory
+        run: |
+          case "$GENERATOR" in
+            llm) echo "RUN_DIR=runs/$DATASET" >> "$GITHUB_ENV" ;;
+            random-uniform|random-matched) echo "RUN_DIR=runs/$DATASET-$GENERATOR" >> "$GITHUB_ENV" ;;
+            *) echo "unknown generator $GENERATOR" >&2; exit 1 ;;
+          esac
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -54,7 +75,11 @@ jobs:
         run: |
           if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
             git worktree add ../log origin/research-runs
-            mkdir -p runs && cp -r "../log/runs/$DATASET" runs/ 2>/dev/null || true
+            mkdir -p runs
+            for d in "../log/runs/$DATASET" "../log/runs/$DATASET"-random-*; do
+              [ -d "$d" ] && cp -r "$d" runs/
+            done
+            true
           fi
       - name: Download
         run: |
@@ -78,11 +103,16 @@ jobs:
       - name: Known-anomaly data check
         run: uv run python scripts/known_anomalies.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Discover
-        if: ${{ inputs.stage == 'discover' && inputs.iterations > 0 }}
+        if: ${{ inputs.stage == 'discover' && inputs.generator == 'llm' && inputs.iterations > 0 }}
         run: >
-          uv run sieve --dataset "$DATASET" discover
+          uv run sieve --dataset "$DATASET" discover --generator llm
           --iterations "${{ inputs.iterations }}" --per-iteration 5
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
+      - name: Discover (random baseline, same scoring and gate)
+        if: ${{ inputs.stage == 'discover' && inputs.generator != 'llm' && inputs.trials > 0 }}
+        run: >
+          uv run sieve --dataset "$DATASET" discover --generator "$GENERATOR"
+          --trials "${{ inputs.trials }}" --seed "${{ inputs.seed }}" --per-iteration 5
       - name: Validate (each candidate scored once on unseen validation data)
         if: ${{ inputs.stage == 'validate' }}
         run: |
@@ -90,7 +120,7 @@ jobs:
           uv run python scripts/summarize_validation.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summary
         if: ${{ !cancelled() }}
-        run: uv run python scripts/summarize_trials.py "runs/$DATASET" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: uv run python scripts/summarize_trials.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push the trial log
         if: ${{ !cancelled() }}
         run: |
@@ -99,9 +129,13 @@ jobs:
           if [ ! -d ../log ]; then
             git worktree add --orphan -b research-runs ../log
           fi
-          mkdir -p "../log/runs/$DATASET"
-          for f in registry candidates.json validation.json combination.json holdout.json; do
-            [ -e "runs/$DATASET/$f" ] && cp -r "runs/$DATASET/$f" "../log/runs/$DATASET/"
+          # The LLM run dir always; a random run dir too when this run wrote one.
+          for dir in "runs/$DATASET" "$RUN_DIR"; do
+            [ -d "$dir" ] || continue
+            mkdir -p "../log/$dir"
+            for f in registry candidates.json validation.json combination.json holdout.json; do
+              [ -e "$dir/$f" ] && cp -r "$dir/$f" "../log/$dir/"
+            done
           done
           cd ../log
           git add -A

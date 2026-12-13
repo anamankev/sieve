@@ -55,21 +55,14 @@ def _history(state: DiscoveryState) -> list[dict[str, float | str]]:
     return [s.for_prompt() for s in ranked[:HISTORY_IN_PROMPT]]
 
 
-async def discover(
-    llm: LLM,
-    dev: Panel,
-    registry: Registry,
-    *,
-    iterations: int,
-    per_iteration: int = 5,
-    theme: str = "any economically motivated price, volume or liquidity effect",
-    state: DiscoveryState | None = None,
-) -> DiscoveryState:
-    """Run the loop on the dev panel. Every scored formula is logged as a dev trial."""
-    st = state or DiscoveryState()
-    mask = dev.scored_mask()
-    st.fingerprints.warm(novelty.registry_formulas(registry, Period.DEV), dev)
-    for it in range(1, iterations + 1):
+Proposer = Callable[[DiscoveryState, int], Awaitable[list[prompts.Proposal]]]
+"""A proposal source: (state, iteration) -> proposals. An empty list skips the iteration."""
+
+
+def llm_proposer(
+    llm: LLM, dev: Panel, registry: Registry, *, per_iteration: int, theme: str
+) -> Proposer:
+    async def propose(st: DiscoveryState, it: int) -> list[prompts.Proposal]:
         prompt = prompts.build_prompt(
             per_iteration,
             _history(st),
@@ -87,6 +80,44 @@ async def discover(
         proposals = prompts.parse_proposals(reply)
         if not proposals:
             st.rejected.append(("(reply)", "no JSON array of {name, formula, hypothesis} found"))
+        return proposals
+
+    return propose
+
+
+async def discover(
+    llm: LLM,
+    dev: Panel,
+    registry: Registry,
+    *,
+    iterations: int,
+    per_iteration: int = 5,
+    theme: str = "any economically motivated price, volume or liquidity effect",
+    state: DiscoveryState | None = None,
+) -> DiscoveryState:
+    """Run the loop with the LLM as the proposal source."""
+    proposer = llm_proposer(llm, dev, registry, per_iteration=per_iteration, theme=theme)
+    return await discover_with(proposer, dev, registry, iterations=iterations, state=state)
+
+
+async def discover_with(
+    proposer: Proposer,
+    dev: Panel,
+    registry: Registry,
+    *,
+    iterations: int,
+    state: DiscoveryState | None = None,
+) -> DiscoveryState:
+    """Run the loop on the dev panel. Every scored formula is logged as a dev trial.
+
+    The parse, duplicate, scoring, dev-gate and logging steps are the same for every proposer.
+    """
+    st = state or DiscoveryState()
+    mask = dev.scored_mask()
+    st.fingerprints.warm(novelty.registry_formulas(registry, Period.DEV), dev)
+    for it in range(1, iterations + 1):
+        proposals = await proposer(st, it)
+        if not proposals:
             continue
         for prop in proposals:
             try:
