@@ -1,0 +1,42 @@
+[
+  {
+    "formula": "CS_Demean((Power(leverage, 2) * low))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "(TS_Mean(TS_Delta(adv, 126), 252) * (dollar_volume * (high / book_to_market)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "(high / book_to_market)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "(-(Power(gross_profitability, 2)) / (Power(leverage, 2) - leverage))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Min(Max(Scale(gross_profitability), asset_growth), (turnover + Abs(leverage)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Std(TS_Mean(Abs(close), 10), 126)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Abs((If_Then_Else((days_since_filing < gross_profitability), days_since_filing, accruals) / CS_Demean(asset_growth)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Return(Decay_Linear(EMA(asset_growth, 252), 252), 252)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Max(Power(TS_Corr(roe, low, 252), 0.5), EMA(Rank(high), 5))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Max((open / sales_to_price), 63)",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
