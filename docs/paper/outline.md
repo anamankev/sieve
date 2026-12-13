@@ -73,7 +73,18 @@ Findings:
 
 6. **Power.** If the IC is unchanged, t scales with √T. The best candidate's dev t of 2.8 implies an expected validation t of about 1.8 over two years; it observed 0.45. Under BH, a two-year window can confirm only a Sharpe of roughly 1.5 or more.
 
-## 6. Ablations (pre-registered, pending)
+## 6. Ablations (pre-registered, decision 21)
+Result on US stocks. Each generator had the same budget of 460 dev trials and went through the same gate, duplicate control and validation procedure. Each generator has its own FDR family.
+
+| Generator | Dev-gate pass rate (Wilson 95%) | Best dev net SR | DSR of best | Survived validation |
+|---|---|---:|---:|---:|
+| LLM (Nemotron Ultra) | 5.9% [4.1, 8.4] | 0.67 | 0.00 | 0 / 6 |
+| random, uniform fields | 6.5% [4.6, 9.2] | 0.70 | 0.00 | 0 / 10 |
+| random, LLM-matched fields | 10.2% [7.8, 13.3] | 0.80 | 0.00 | 0 / 9 |
+
+Reading: the dev gate (IC t ≥ 2 and net SR > 0) passes nonsense formulas at the same rate as the LLM's ideas, so in-sample "discoveries" are what search alone produces. Nothing from any generator survives validation. Caveat: the LLM's early trials came before the cost fix (decision 17) and before the SUE and short-volume fields (decision 20). A rerun of the LLM with the final configuration is still to do.
+
+### Pending
 - LLM vs random-uniform vs random-field-matched generator at an equal trial budget. Outcomes: dev-pass rate (Wilson CI), the IC-t distribution, best deflated Sharpe ratio.
 - Model size: Nemotron Ultra vs Lightning.
 - Novelty control: on vs off.
