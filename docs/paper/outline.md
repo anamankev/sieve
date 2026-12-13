@@ -78,11 +78,12 @@ Result on US stocks. Each generator had the same budget of 460 dev trials and we
 
 | Generator | Dev-gate pass rate (Wilson 95%) | Best dev net SR | DSR of best | Survived validation |
 |---|---|---:|---:|---:|
-| LLM (Nemotron Ultra) | 5.9% [4.1, 8.4] | 0.67 | 0.00 | 0 / 6 |
+| LLM, development log (mixed configs) | 5.9% [4.1, 8.4] | 0.67 | 0.00 | 0 / 6 |
+| LLM rerun, final config (decision 22) | 1.5% [0.7, 3.1] | 0.49 | 0.00 | 0 / 2 |
 | random, uniform fields | 6.5% [4.6, 9.2] | 0.70 | 0.00 | 0 / 10 |
 | random, LLM-matched fields | 10.2% [7.8, 13.3] | 0.80 | 0.00 | 0 / 9 |
 
-Reading: the dev gate (IC t ≥ 2 and net SR > 0) passes nonsense formulas at the same rate as the LLM's ideas, so in-sample "discoveries" are what search alone produces. Nothing from any generator survives validation. Caveat: the LLM's early trials came before the cost fix (decision 17) and before the SUE and short-volume fields (decision 20). A rerun of the LLM with the final configuration is still to do.
+Reading: the dev gate (IC t ≥ 2 and net SR > 0) passes nonsense formulas at the same rate as the LLM's ideas, so in-sample "discoveries" are what search alone produces. Nothing from any generator survives validation. On an equal footing (final configuration, fresh log, 460 trials) the LLM passes the dev gate *less* often than random search, and its 95% CI does not overlap either random arm. The likely reason is that its proposals cluster in a few economically familiar families, so novelty control rejects many of them as duplicates; the random arms explore more widely and pick up more chance passes. The original LLM log is kept as the development record, but its configurations are mixed.
 
 ### Pending
 - LLM vs random-uniform vs random-field-matched generator at an equal trial budget. Outcomes: dev-pass rate (Wilson CI), the IC-t distribution, best deflated Sharpe ratio.
