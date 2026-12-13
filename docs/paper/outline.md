@@ -6,6 +6,11 @@
 
 **Claim:** when an LLM agent searches for formulaic trading signals, ordinary in-sample evaluation reports discoveries. A harness with point-in-time data, realistic costs, multiple-testing control and sealed out-of-sample periods rejects all of them so far. We measure why: costs, tails, regime shifts and test power.
 
+## Deadlines (checked 2026-12-12; confirm on the source pages)
+- Summer Provost's Undergraduate Research Fellowship, $5,000. Opens January 2027 and is due March 11, 2027 at 5 PM ET. Needs a faculty mentor and letter, a proposal of at most 2,000 words (250-word summary, aims, methods, timeline, significance), a mentoring plan, a transcript and a one-page résumé.
+- arXiv q-fin.ST, cross-listed to cs.LG: a first submission needs an endorser (the faculty advisor), and generative-AI use must be disclosed.
+- FinNLP @ ACL 2027 (agentic financial AI): due April 23, 2027; 8-page long or 4-page short paper, with a non-archival option. ICAIF 2027: CFP not out yet (2026 deadline was August 9). Brandeis conference presentation funding: up to $300.
+
 ## 1. Introduction
 - Agentic alpha mining is being promoted (e.g., NVIDIA's Quantitative Signal Discovery Agent blueprint). Its evaluation repeats classic backtest-overfitting errors.
 - Contributions:
