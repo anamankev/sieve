@@ -116,6 +116,7 @@ jobs:
       - name: Validate (each candidate scored once on unseen validation data)
         if: ${{ inputs.stage == 'validate' }}
         run: |
+          [ -e "$RUN_DIR/config.json" ] || cp "runs/$DATASET/config.json" "$RUN_DIR/"
           uv run sieve --dataset "$DATASET" --runs "$RUN_DIR" validate
           uv run python scripts/summarize_validation.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summary
