@@ -1,0 +1,14 @@
+[
+  {
+    "formula": "Max(Max(TS_Argmax(low, 252), Inv(open)), Scale(returns))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Argmax(Power(Decay_Linear(open, 252), 0.5), 5)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Max((spread / close), TS_Sum(TS_Argmax(low, 252), 252))",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
