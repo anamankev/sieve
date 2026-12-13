@@ -19,7 +19,7 @@ on:
       generator:
         description: proposal source; random runs write to runs/<dataset>-random-<mode>
         type: choice
-        options: [llm, random-uniform, random-matched]
+        options: [llm, llm-rerun, random-uniform, random-matched]
         default: llm
       trials:
         description: random generators only; formulas to score
@@ -57,7 +57,7 @@ jobs:
         run: |
           case "$GENERATOR" in
             llm) echo "RUN_DIR=runs/$DATASET" >> "$GITHUB_ENV" ;;
-            random-uniform|random-matched) echo "RUN_DIR=runs/$DATASET-$GENERATOR" >> "$GITHUB_ENV" ;;
+            llm-rerun|random-uniform|random-matched) echo "RUN_DIR=runs/$DATASET-$GENERATOR" >> "$GITHUB_ENV" ;;
             *) echo "unknown generator $GENERATOR" >&2; exit 1 ;;
           esac
       - uses: astral-sh/setup-uv@v6
@@ -108,8 +108,14 @@ jobs:
           uv run sieve --dataset "$DATASET" discover --generator llm
           --iterations "${{ inputs.iterations }}" --per-iteration 5
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
+      - name: Discover (fresh LLM run with a fixed trial budget, ablation arm)
+        if: ${{ inputs.stage == 'discover' && inputs.generator == 'llm-rerun' && inputs.trials > 0 }}
+        run: >
+          uv run sieve --dataset "$DATASET" discover --generator llm-rerun
+          --trials "${{ inputs.trials }}" --iterations 400 --per-iteration 5
+          --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
       - name: Discover (random baseline, same scoring and gate)
-        if: ${{ inputs.stage == 'discover' && inputs.generator != 'llm' && inputs.trials > 0 }}
+        if: ${{ inputs.stage == 'discover' && startsWith(inputs.generator, 'random') && inputs.trials > 0 }}
         run: >
           uv run sieve --dataset "$DATASET" discover --generator "$GENERATOR"
           --trials "${{ inputs.trials }}" --seed "${{ inputs.seed }}" --per-iteration 5

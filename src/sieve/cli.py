@@ -108,7 +108,7 @@ def cmd_discover(a: argparse.Namespace) -> None:
     dev = _panel(base).window(Period.DEV, _splits(a))
     runs = baseline.run_dir(base, a.generator)  # random trials never join the LLM's family
     reg = Registry(runs / "registry")
-    if a.generator == "llm":
+    if a.generator in {"llm", "llm-rerun"}:
         st = asyncio.run(
             loop.discover(
                 NimClient(a.model),
@@ -117,6 +117,7 @@ def cmd_discover(a: argparse.Namespace) -> None:
                 iterations=a.iterations,
                 per_iteration=a.per_iteration,
                 theme=a.theme,
+                max_trials=a.trials if a.generator == "llm-rerun" else None,
             )
         )
     else:
@@ -302,7 +303,7 @@ def main(argv: list[str] | None = None) -> None:
         help="proposal source; random runs write to <runs>-random-<mode>",
     )
     d.add_argument("--seed", type=int, default=0, help="random generators only")
-    d.add_argument("--trials", type=int, default=100, help="random generators: formulas to score")
+    d.add_argument("--trials", type=int, default=100, help="random, llm-rerun: trials")
     d.set_defaults(fn=cmd_discover)
 
     v = sub.add_parser("validate", help="score candidates once on validation; freeze a combination")

@@ -29,7 +29,7 @@ LEAF_PROB = 0.2  # chance of stopping early below the root, so shapes vary
 MAX_TRIES = 200  # resamples before giving up on one formula (node-count rejects are rare)
 
 MODES = ("uniform", "matched")
-GENERATORS = ("llm", "random-uniform", "random-matched")
+GENERATORS = ("llm", "llm-rerun", "random-uniform", "random-matched")
 
 # Operator groups by signature, all spelled as the DSL canonical names.
 _ELEMENTWISE = ("Abs", "Sign", "Log", "Sqrt", "Inv")
@@ -216,6 +216,8 @@ def run_dir(base: Path, generator: str) -> Path:
     `<base>-random-<mode>`, so their trials never enter the LLM's multiple-testing family."""
     if generator == "llm":
         return base
+    if generator == "llm-rerun":  # a fresh LLM run on the final configuration (ablation arm)
+        return base.with_name(f"{base.name}-llm-rerun")
     if generator not in GENERATORS:
         raise ValueError(f"generator must be one of {GENERATORS}")
     return base.with_name(f"{base.name}-random-{generator.removeprefix('random-')}")

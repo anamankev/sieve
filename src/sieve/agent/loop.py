@@ -94,10 +94,13 @@ async def discover(
     per_iteration: int = 5,
     theme: str = "any economically motivated price, volume or liquidity effect",
     state: DiscoveryState | None = None,
+    max_trials: int | None = None,
 ) -> DiscoveryState:
     """Run the loop with the LLM as the proposal source."""
     proposer = llm_proposer(llm, dev, registry, per_iteration=per_iteration, theme=theme)
-    return await discover_with(proposer, dev, registry, iterations=iterations, state=state)
+    return await discover_with(
+        proposer, dev, registry, iterations=iterations, state=state, max_trials=max_trials
+    )
 
 
 async def discover_with(
@@ -107,19 +110,26 @@ async def discover_with(
     *,
     iterations: int,
     state: DiscoveryState | None = None,
+    max_trials: int | None = None,
 ) -> DiscoveryState:
-    """Run the loop on the dev panel. Every scored formula is logged as a dev trial.
+    """Run the loop on the dev panel. With max_trials, stop once the registry holds that many
+    dev trials, so ablation arms get equal budgets. Every scored formula is logged as a dev trial.
 
     The parse, duplicate, scoring, dev-gate and logging steps are the same for every proposer.
     """
     st = state or DiscoveryState()
     mask = dev.scored_mask()
+    logged = len(novelty.registry_formulas(registry, Period.DEV))
     st.fingerprints.warm(novelty.registry_formulas(registry, Period.DEV), dev)
     for it in range(1, iterations + 1):
+        if max_trials is not None and logged >= max_trials:
+            break
         proposals = await proposer(st, it)
         if not proposals:
             continue
         for prop in proposals:
+            if max_trials is not None and logged >= max_trials:
+                break
             try:
                 node = dsl.parse(prop.formula, dev.available_fields)
             except dsl.FormulaError as e:
@@ -140,10 +150,12 @@ async def discover_with(
             record = {**score.record(), "hypothesis": prop.hypothesis, "iteration": it}
             if dup is not None:  # still a trial for the FDR family, but never a candidate
                 registry.log_trial({**record, "duplicate_of": dup})
+                logged += 1
                 st.scored.append(score)
                 st.rejected.append((score.formula, f"duplicate of {dup}"))
                 continue
             registry.log_trial(record)
+            logged += 1
             st.fingerprints.add(score.formula_id, score.formula, fp)
             st.scored.append(score)
             if not research.passes_dev(score):

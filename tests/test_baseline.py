@@ -68,7 +68,9 @@ def test_run_dir_is_separate_from_llm_family(tmp_path: Path) -> None:
     m = baseline.run_dir(base, "random-matched")
     assert u == tmp_path / "stocks-random-uniform"
     assert m == tmp_path / "stocks-random-matched"
-    assert len({base, u, m}) == 3
+    r = baseline.run_dir(base, "llm-rerun")
+    assert r == tmp_path / "stocks-llm-rerun"
+    assert len({base, u, m, r}) == 4
     with pytest.raises(ValueError):
         baseline.run_dir(base, "bogus")
 
@@ -111,3 +113,14 @@ def test_compare_script_table(tmp_path: Path) -> None:
     (d / "trials.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     line = mod.row_for(tmp_path / "stocks-random-uniform")
     assert "| 4 | 50.0%" in line  # 2 of 4 pass the dev gate; the validation row is ignored
+
+
+async def test_max_trials_caps_the_logged_budget(tmp_path: Path) -> None:
+    dev = _dev()
+    reg = Registry(tmp_path / "capped" / "registry")
+    gen = baseline.RandomGenerator(dev.available_fields, seed=7)
+    prop = baseline.random_proposer(gen, trials=40, per_iteration=5)
+    await loop.discover_with(prop, dev, reg, iterations=20, max_trials=6)
+    assert len(list(reg.trials())) == 6
+    st = await loop.discover_with(prop, dev, reg, iterations=20, max_trials=6)
+    assert not st.scored  # an existing log already at the budget scores nothing more
