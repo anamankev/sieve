@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import crypto, finra, novelty, panel, pipeline, report, sec, stocks
+from sieve import baseline, crypto, dsl, finra, novelty, panel, pipeline, report, sec, stocks
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -104,19 +104,48 @@ def cmd_build_panel(a: argparse.Namespace) -> None:
 
 
 def cmd_discover(a: argparse.Namespace) -> None:
-    runs = _runs(a)
-    dev = _panel(runs).window(Period.DEV, _splits(a))
+    base = _runs(a)
+    dev = _panel(base).window(Period.DEV, _splits(a))
+    runs = baseline.run_dir(base, a.generator)  # random trials never join the LLM's family
     reg = Registry(runs / "registry")
-    st = asyncio.run(
-        loop.discover(
-            NimClient(a.model),
-            dev,
-            reg,
-            iterations=a.iterations,
-            per_iteration=a.per_iteration,
-            theme=a.theme,
+    if a.generator == "llm":
+        st = asyncio.run(
+            loop.discover(
+                NimClient(a.model),
+                dev,
+                reg,
+                iterations=a.iterations,
+                per_iteration=a.per_iteration,
+                theme=a.theme,
+            )
         )
-    )
+    else:
+        mode = a.generator.removeprefix("random-")
+        weights = None
+        if mode == "matched":
+            weights = baseline.registry_field_weights(
+                Registry(base / "registry"), dev.available_fields
+            )
+            if not weights:
+                raise SystemExit(f"matched mode needs LLM dev trials in {base / 'registry'}")
+        gen = baseline.RandomGenerator(
+            dev.available_fields, mode=mode, seed=a.seed, weights=weights
+        )
+        prior = {  # a rerun of the same seed must not re-log the same formulas
+            dsl.formula_id(dsl.parse(f, dev.available_fields))
+            for f in novelty.registry_formulas(reg, Period.DEV)
+            if _parses(f, dev)
+        }
+        proposer = baseline.random_proposer(gen, a.trials, a.per_iteration)
+        st = asyncio.run(
+            loop.discover_with(
+                proposer,
+                dev,
+                reg,
+                iterations=baseline.iterations_for(a.trials, a.per_iteration),
+                state=loop.DiscoveryState(seen=prior),
+            )
+        )
     path = runs / "candidates.json"
     prior = _read(path) if path.exists() else []
     known = {c["formula"] for c in prior}
@@ -129,6 +158,14 @@ def cmd_discover(a: argparse.Namespace) -> None:
     print(
         f"{len(st.scored)} formulas scored, {len(new)} new candidates, {reg.n_trials()} dev trials"
     )
+
+
+def _parses(formula: str, dev: panel.Panel) -> bool:
+    try:
+        dsl.parse(formula, dev.available_fields)
+    except dsl.FormulaError:
+        return False
+    return True
 
 
 def cmd_validate(a: argparse.Namespace) -> None:
@@ -258,6 +295,14 @@ def main(argv: list[str] | None = None) -> None:
         "--theme", default="any economically motivated price, volume or liquidity effect"
     )
     d.add_argument("--model", default=DEFAULT_MODEL)
+    d.add_argument(
+        "--generator",
+        choices=baseline.GENERATORS,
+        default="llm",
+        help="proposal source; random runs write to <runs>-random-<mode>",
+    )
+    d.add_argument("--seed", type=int, default=0, help="random generators only")
+    d.add_argument("--trials", type=int, default=100, help="random generators: formulas to score")
     d.set_defaults(fn=cmd_discover)
 
     v = sub.add_parser("validate", help="score candidates once on validation; freeze a combination")
