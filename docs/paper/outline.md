@@ -90,6 +90,21 @@ Reading: the dev gate (IC t ≥ 2 and net SR > 0) passes nonsense formulas at th
 - Model size: Nemotron Ultra vs Lightning.
 - Novelty control: on vs off.
 
+## 6b. Reproducing NVIDIA's evaluation (decision 23)
+The 280 logged dev formulas that use only price and volume were scored with NVIDIA's own evaluator, ported line by line from `signal_evaluator.py`. The data is their Yahoo panel: today's S&P 500 list (379 tickers returned data), 2012–2025, in-sample, no costs.
+
+| Evaluation | Formulas passing |
+|---|---|
+| NVIDIA's naive t-test alone (p ≤ 0.05 on overlapping 5-day ICs, sign-free) | 198 / 280 = 71% |
+| NVIDIA "good" (\|mean IC\| ≥ 0.02 and p ≤ 0.05) | 0 / 280 (max \|IC\| = 0.017) |
+| sieve dev gate, point-in-time universe | 18 / 280 = 6.4% |
+| survive sieve validation | 0 / 280 |
+
+Reading:
+- NVIDIA's significance test calls 71% of formulas significant, most of them randomly generated (random arms: 81 of 133). The naive t on overlapping returns, with sign chosen after the fact, has almost no power to reject.
+- Only the IC magnitude threshold screens them out. On this large-cap universe it is binding: the best |IC| is 0.017.
+- Caveats: the formulas come from our agents, not NVIDIA's loop. 121 of NVIDIA's tickers returned no Yahoo data.
+
 ## 7. Threats to validity
 - Two mid-experiment changes, the cost model (17) and the novelty control (19); trial counts are reported before and after each.
 - Free data: survivorship bias is handled by ticker enumeration, but it is not CRSP-grade.
