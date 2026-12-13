@@ -76,7 +76,7 @@ jobs:
           if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
             git worktree add ../log origin/research-runs
             mkdir -p runs
-            for d in "../log/runs/$DATASET" "../log/runs/$DATASET"-random-*; do
+            for d in "../log/runs/$DATASET" "../log/runs/$DATASET"-*; do
               [ -d "$d" ] && cp -r "$d" runs/
             done
             true
