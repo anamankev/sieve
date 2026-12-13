@@ -1,0 +1,10 @@
+[
+  {
+    "formula": "CS_Zscore(((gross_profitability - accruals) * Log((1 / (spread + 0.0001)))))",
+    "hypothesis": "High gross profitability minus high accruals isolates cash-based earnings quality. Weighting by inverse spread focuses on liquid names where the anomaly survives costs, as illiquid high-accrual shorts are expensive to implement."
+  },
+  {
+    "formula": "CS_Zscore(((-(accruals) * (1 / (asset_growth + 0.0001))) * Log((adv / (mktcap + 0.0001)))))",
+    "hypothesis": "Sloan's accrual anomaly enhanced by investment and liquidity filters. Low accruals (high cash earnings quality) combined with low asset growth (conservative investment) signals sustainable earnings. Weighting by log dollar volume turnover ensures the signal is strongest in liquid stocks where arbitr"
+  }
+]
