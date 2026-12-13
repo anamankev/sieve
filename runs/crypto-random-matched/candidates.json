@@ -1,0 +1,22 @@
+[
+  {
+    "formula": "(TS_Argmax(TS_Corr(dollar_volume, dollar_volume, 10), 21) + (If_Then_Else((returns < dollar_volume), returns, adv) - TS_Cov(returns, dollar_volume, 252)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Cov(TS_Std(TS_Return(returns, 10), 252), (Rank(returns) - Max(dollar_volume, returns)), 21)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Std(TS_Argmax(TS_Argmin(adv, 63), 5), 252)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Min(returns, 63)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Max((spread / adv), TS_Sum(TS_Argmax(returns, 252), 252))",
+    "hypothesis": "random baseline (matched)"
+  }
+]
