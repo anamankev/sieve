@@ -1,0 +1,85 @@
+# Paper outline (working draft)
+
+**Working title:** Most LLM-discovered alphas are false discoveries: an audit harness for agentic signal mining
+
+**Targets:** arXiv preprint (q-fin.ST, cross-list cs.LG; category pending check), a conference presentation, and the Brandeis Provost Summer Grant.
+
+**Claim:** when an LLM agent searches for formulaic trading signals, ordinary in-sample evaluation reports discoveries. A harness with point-in-time data, realistic costs, multiple-testing control and sealed out-of-sample periods rejects all of them so far. We measure why: costs, tails, regime shifts and test power.
+
+## 1. Introduction
+- Agentic alpha mining is being promoted (e.g., NVIDIA's Quantitative Signal Discovery Agent blueprint). Its evaluation repeats classic backtest-overfitting errors.
+- Contributions:
+  1. An audit of seven upstream flaws.
+  2. An open harness that a researcher can audit.
+  3. Results across three asset classes, with every trial logged.
+  4. A random-generator ablation.
+  5. A power analysis of short validation windows.
+
+## 2. Related work
+- Backtest overfitting and the deflated Sharpe ratio: Bailey & López de Prado.
+- The factor zoo and multiple testing: Harvey, Liu & Zhu 2016.
+- Replication of anomalies: Hou, Xue & Zhang 2020.
+- Formulaic alphas: Kakushadze 2016 (101 alphas).
+- LLM and genetic-programming alpha mining: AlphaGen, Alpha-GPT and similar (to be filled in).
+
+## 3. Harness (see `docs/design.md`)
+- DSL: parsed, never executed, causal operators, truncation-tested.
+- Point-in-time universes: they include delisted names, and SEC filings are usable the day after they are filed.
+- Statistics: Newey-West HAC t on overlapping IC; costs are half-spread plus square-root impact plus fees plus short fees; Benjamini-Hochberg FDR over the cumulative validation family; deflated Sharpe ratio; a holdout sealed by the file system.
+- Leakage boundary: the LLM sees only rounded dev aggregates (asserted in tests).
+- Novelty control: duplicates at |ρ| ≥ 0.9 are rejected and still logged (decision 19).
+
+## 4. Data
+
+| Dataset | Source | Universe | Dev / Validation / Holdout |
+|---|---|---|---|
+| crypto spot | Binance public klines, 713 coins including delisted | top 100 by 30-day dollar volume | 2018–22H1 / 2022H2–24H1 / 2024H2–26 |
+| crypto perp | Binance USDT-M, 930 contracts, funding included | same | 2020Q4–23H1 / 2023H2–24 / 2025–26 |
+| US stocks | Alpaca SIP bars; SEC FSDS; FINRA Reg SHO | top 1,000 filers by dollar volume, price ≥ $5 | 2017–21 / 2022–23 / 2024–26 |
+| US stocks (planned) | CRSP via WRDS, 1963– | — | decades-long splits |
+
+## 5. Results so far (dev and validation only; holdout sealed)
+
+| Dataset | Dev trials | Passed dev gate | Survived validation |
+|---|---:|---:|---:|
+| crypto spot | 109 | 0 | — |
+| crypto perp | 74 | 0 | — |
+| US stocks | 460 | 6 | 0 |
+
+Findings:
+1. **Range-based spread estimators measure volatility, not spread.** In 2019, Corwin-Schultz/Abdi-Ranaldo read about 40bp for AAPL against roughly 1bp quoted. This inflated large-cap costs about 40×. We replaced them with a liquidity-scaled half-spread (decision 17). That decision was made after seeing dev results, so we disclose it.
+2. **In crypto, tails make IC and P&L disagree.** Small coins: net Sharpe 1.1 with IC t −0.4. Low volatility: IC t +7.5 with net Sharpe −0.4.
+3. **Textbook anomalies are real in IC but not tradable after costs** (US stocks, dev):
+
+   | Anomaly | IC t | Gross Sharpe | Net Sharpe |
+   |---|---:|---:|---:|
+   | gross profitability | 2.32 | 0.50 | 0.27 |
+   | SUE | 2.17 | −0.17 | −0.57 |
+   | short-volume ratio | 2.47 | 0.70 | −3.51 |
+
+4. **The agent mode-collapses.** It kept proposing variants of value + profitability − accruals until the novelty control was added.
+5. **2022–23 is a regime break.** Ken French daily factors:
+
+   | Factor | 2017–21 | 2022 | 2023 |
+   |---|---|---|---|
+   | HML | −8.5%/yr | +27% | −11% |
+   | CMA | −2.3%/yr | +26% | −17% |
+   | RMW | +4.7%/yr | +5.8% | +4.5% |
+
+6. **Power.** If the IC is unchanged, t scales with √T. The best candidate's dev t of 2.8 implies an expected validation t of about 1.8 over two years; it observed 0.45. Under BH, a two-year window can confirm only a Sharpe of roughly 1.5 or more.
+
+## 6. Ablations (pre-registered, pending)
+- LLM vs random-uniform vs random-field-matched generator at an equal trial budget. Outcomes: dev-pass rate (Wilson CI), the IC-t distribution, best deflated Sharpe ratio.
+- Model size: Nemotron Ultra vs Lightning.
+- Novelty control: on vs off.
+
+## 7. Threats to validity
+- Two mid-experiment changes, the cost model (17) and the novelty control (19); trial counts are reported before and after each.
+- Free data: survivorship bias is handled by ticker enumeration, but it is not CRSP-grade.
+- Validation windows are short (see the power analysis). The CRSP extension addresses this.
+
+## 8. Reproducibility
+- Every trial is logged on the `research-runs` branch.
+- GitHub Actions runs are public to reviewers on request.
+- The decision log records the date and reason for each change.
+- The code is Apache-2.0.
