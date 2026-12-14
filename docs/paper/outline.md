@@ -143,6 +143,25 @@ Reading:
 - **Random still matches or beats the LLM** on both dev-pass rate and survivor count.
 - **Weak once all trials are counted:** the frozen combinations' deflated Sharpe is at most 0.10. Validation Sharpe is in-sample for the combination weights. The sealed holdout (spot 2024H2–26, perp 2025–26) is the decisive test, and it has not been opened.
 
+### 6a-ii. Crypto holdout (opened once, 2026-12-13, rule pre-registered as decision 25)
+
+| Combination | Holdout | HAC t (5d IC) | Net SR | Gross SR | DSR | Factor alpha (ann., t) | Net SR at $20M | Rule |
+|---|---|---:|---:|---:|---:|---|---:|:-:|
+| spot · random matched (3 signals) | 2024-08 → 2026-11 | 9.78 | 2.16 | 2.88 | 0.00 | 65.5%, t 2.57 | 1.15 | pass |
+| perp · LLM rerun (1 signal) | 2025-02 → 2026-11 | 7.95 | 0.97 | 1.35 | 0.01 | 58.5%, t 1.46 | 0.21 | pass |
+| perp · random uniform (5) | same | 6.25 | 0.18 | 0.62 | 0.00 | 5.8%, t 0.18 | −0.65 | pass |
+| perp · random matched (3) | same | 5.45 | 0.72 | 1.79 | 0.00 | 28.8%, t 1.12 | −1.10 | pass |
+
+Reading:
+- **The pre-registered rule.** All four pass it: one-sided p < 0.0125 on the 5-day IC, and net SR > 0.
+- **Factor alpha.** Only the spot combination keeps significant alpha after equal-weight-market and BTC factors (t 2.57). The perp results are largely explained by their factor betas (alpha t 0.2–1.5).
+- **Deflated Sharpe.** It is about 0 for all four. Crypto dev trials have a wide Sharpe dispersion, so the expected best of 200 noise trials (≈ 2.6 annualized) exceeds even the spot holdout SR of 2.16.
+  - DSR treats every trial as independent noise. Many crypto trials load on real common factors, so here it is conservative.
+  - We report it as a failure under the strictest standard, not as a pass.
+- **Capacity.** Perp edges vanish by $5–20M. The spot combination keeps net SR 1.15 at $20M.
+- **What it is.** The one result that clears the rule, factor alpha and capacity is the spot combination, which came from the random generator, not the LLM.
+- **Headline:** the harness finds a crypto spot signal that survives a sealed holdout, and search found it without the LLM's help.
+
 ## 6b. Reproducing NVIDIA's evaluation (decision 23)
 The 280 logged dev formulas that use only price and volume were scored with NVIDIA's own evaluator, ported line by line from `signal_evaluator.py`. The data is their Yahoo panel: today's S&P 500 list (379 tickers returned data), 2012–2025, in-sample, no costs.
 
