@@ -1,0 +1,52 @@
+{
+  "id": "8b8d48e129a698f8",
+  "formulas": [
+    "(TS_Argmax(TS_Corr(dollar_volume, dollar_volume, 10), 21) + (If_Then_Else((returns < dollar_volume), returns, adv) - TS_Cov(returns, dollar_volume, 252)))",
+    "TS_Std(TS_Argmax(TS_Argmin(adv, 63), 5), 252)",
+    "TS_Min(returns, 63)"
+  ],
+  "weights": [
+    0.3372660485607609,
+    0.2883775394019722,
+    0.37435641203726694
+  ],
+  "validation_in_sample": {
+    "period": "validation",
+    "ic": {
+      "horizon": 5,
+      "mean_ic": 0.0877829742702746,
+      "nw_t": 7.054292552630835,
+      "ic_ir_annual": 4.485675318074131,
+      "hit_rate": 0.7190201729106628,
+      "n_days": 694
+    },
+    "backtest": {
+      "ann_return_gross": 0.7447769468532497,
+      "ann_return_net": 0.4823067570289046,
+      "ann_vol": 0.3512110385366944,
+      "sharpe_gross": 2.121528962225262,
+      "sharpe_net": 1.3732676485295416,
+      "max_drawdown_net": -0.2659356576010309,
+      "turnover_daily": 0.06389006183079488,
+      "cost_drag_annual": 0.26247018982434506,
+      "n_days": 698
+    },
+    "deflated_sharpe": 2.264617084153622e-07,
+    "capacity_net_sharpe": {
+      "2e+05": 1.505194305525046,
+      "1e+06": 1.3732676485295416,
+      "5e+06": 1.0472185509347824,
+      "2e+07": 0.4580071691934526
+    },
+    "factor_alpha": {
+      "annual_alpha": 0.4283533862978127,
+      "alpha_t": 1.7542149900577457,
+      "betas": {
+        "mkt_ew": -0.24903578009074998,
+        "btc": 0.13026070450401048
+      },
+      "r_squared": 0.12959740044137902,
+      "n_obs": 699
+    }
+  }
+}
