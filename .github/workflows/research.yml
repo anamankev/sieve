@@ -198,4 +198,10 @@ jobs:
           cd ../log
           git add -A
           git diff --cached --quiet || git commit -m "Trial log: $DATASET run ${{ github.run_id }}"
-          git push origin HEAD:research-runs
+          # Different datasets run concurrently and write disjoint run dirs, so a rejected push
+          # (another dataset pushed first) is fixed by rebasing onto it and retrying.
+          for attempt in 1 2 3 4 5; do
+            git push origin HEAD:research-runs && break
+            git pull --rebase origin research-runs || exit 1
+            sleep $((attempt * 5))
+          done
