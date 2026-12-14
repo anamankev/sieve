@@ -15,7 +15,7 @@ on:
       stage:
         type: choice
         description: nvidia-eval reads the stocks run dirs (dataset is ignored) and writes runs/nvidia-eval
-        options: [discover, validate, nvidia-eval]
+        options: [discover, validate, nvidia-eval, holdout]
         default: discover
       iterations:
         type: number
@@ -176,6 +176,12 @@ jobs:
           [ -e "$RUN_DIR/config.json" ] || cp "runs/$DATASET/config.json" "$RUN_DIR/"
           uv run sieve --dataset "$DATASET" --runs "$RUN_DIR" validate
           uv run python scripts/summarize_validation.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Holdout (one shot per run dir; rule pre-registered in docs/decisions.md row 25)
+        if: ${{ inputs.stage == 'holdout' }}
+        run: |
+          [ -e "$RUN_DIR/config.json" ] || cp "runs/$DATASET/config.json" "$RUN_DIR/"
+          uv run sieve --dataset "$DATASET" --runs "$RUN_DIR" holdout --confirm "the combination is frozen" --note "decision 25, GitHub run ${{ github.run_id }}"
+          python3 -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1])), indent=1))" "$RUN_DIR/holdout.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summary
         if: ${{ !cancelled() && env.HARNESS == 'true' }}
         run: uv run python scripts/summarize_trials.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
