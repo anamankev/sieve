@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Search, Not the Model: A Pre-Registered Audit of\\LLM-Driven Alpha Mining with Random Baselines and Sealed Holdouts}
+\author{Kelvin Anaman\\Brandeis University}
+\date{Working draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Large language model (LLM) agents are now marketed as tools that discover formulaic trading signals. We rebuild one public example, NVIDIA's Quantitative Signal Discovery Agent, inside \emph{sieve}, an open harness that evaluates every proposal under point-in-time universes, realistic transaction costs, Newey--West inference, Benjamini--Hochberg false-discovery control, the deflated Sharpe ratio and a holdout period sealed in code. Across US equities, crypto spot and crypto perpetual futures we run the LLM against a grammar-random formula generator with an equal trial budget. Three results stand out. First, on US equities no generator produces a signal that survives a two-year validation window, and the LLM clears the in-sample gate \emph{less} often than random search (1.5\% vs.\ 6.5--10.2\% of 460 trials), largely because 59\% of its proposals are near-duplicates of earlier ones. Second, NVIDIA's own evaluator, ported line by line, calls 71\% of the same formulas significant; its overlapping-return $t$-test has almost no ability to reject. Third, in crypto a pre-registered one-shot holdout is passed by all four frozen combinations, but only one, a crypto spot combination found by the random generator, keeps significant factor alpha (annualized 65\%, $t=2.57$) and capacity (net Sharpe 1.15 at \$20M). Its deflated Sharpe ratio is still near zero. In this setting the evaluation, not the language model, decides what counts as a discovery.
+\end{abstract}
+
+\section{Introduction}
+Agentic alpha mining pairs a language model that writes candidate signals with a backtester that scores them, and keeps the best. Industry blueprints \citep{nvidia2025qsda} and a fast-growing academic literature \citep{wang2023alphagpt,wang2024quantagent,tang2025alphaagent,li2025rdagentq,shi2025alphajungle,li2024fama} report high in-sample information coefficients and Sharpe ratios. Repeatedly scoring hundreds of formulas on one sample is also the textbook route to false discovery \citep{harvey2016cross,baileylopezdeprado2014dsr}. Two concurrent audits find that LLM-discovered strategies do not survive leakage-safe, search-aware evaluation \citep{gencay2026survives,zhang2026hardtofool}. A null result alone is therefore not new. This paper asks a sharper question: \emph{does the language model add anything over undirected search once evaluation is done properly?}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{A random-generator ablation.} At an equal trial budget, a seeded grammar-random generator clears the in-sample gate as often as the LLM or more often, on three asset classes. To our knowledge no published alpha-mining paper compares against random search.
+\item \textbf{A line-by-line reproduction of a public agent's evaluator.} NVIDIA's significance test accepts 71\% of our logged formulas, most of them random.
+\item \textbf{Three asset classes with a pre-registered holdout.} US stocks, crypto spot and crypto perpetuals with funding. The crypto holdout was opened once under a rule written down before opening.
+\item \textbf{Measurement findings that bear on any backtest:} range-based spread estimators inflate large-cap costs by about 40$\times$; a two-year validation window can confirm only Sharpe ratios above about 1.5; and the 2022--23 value whipsaw breaks fundamental signals fitted on 2017--21.
+\item \textbf{An open, auditable harness.} Every trial is logged, the LLM sees only rounded development-period aggregates, and holdouts are sealed by the registry.
+\end{enumerate}
+
+\section{Related work}
+\paragraph{LLM and agent alpha mining.} Alpha-GPT \citep{wang2023alphagpt}, QuantAgent \citep{wang2024quantagent}, AlphaAgent \citep{tang2025alphaagent}, R\&D-Agent(Q) \citep{li2025rdagentq}, Alpha Jungle \citep{shi2025alphajungle} and FAMA \citep{li2024fama} use LLMs to propose formulaic factors; reinforcement-learning and genetic-programming searchers precede them \citep{yu2023alphagen,shi2025alphaforge,zhang2020autoalpha}. The formula grammar descends from the 101 Formulaic Alphas \citep{kakushadze2016101}. None of these nine papers reports point-in-time or survivorship-free data, false-discovery control, the deflated Sharpe ratio, or a random baseline; six use a dated holdout and four model costs. Several add diversity mechanisms against homogeneous formulas, a failure we measure directly and one consistent with the homogeneity of open-ended LLM output in general \citep{jiang2025hivemind}.
+
+\paragraph{Concurrent audits.} \citet{gencay2026survives} rejects every LLM-discovered strategy under leakage-safe, search-aware evaluation and shows that a leaky oracle passes standard overfitting tests. \citet{zhang2026hardtofool} restricts the LLM to declarative proposals with a one-shot holdout and finds a survivor's Sharpe near 3 falling to 0.26. Our ablation and evaluator reproduction complement both.
+
+\paragraph{LLM benchmarks and look-ahead.} Out-of-sample and live benchmarks find that LLM trading agents rarely beat simple baselines \citep{chen2025stockbench,yu2025livetradebench,li2026finsaber}. Memorized history contaminates in-sample LLM forecasts and prompting does not remove it \citep{glasserman2023lookahead,sarkar2025lookahead,gao2025detecting}; sieve's prompt therefore contains no dates or named entities.
+
+\paragraph{Multiple testing, replication and costs.} Factor discovery needs $t$-hurdles near 3 \citep{harvey2016cross,harvey2026threshold} and selection-aware Sharpe ratios \citep{baileylopezdeprado2014dsr}. Replication studies disagree on how many anomalies survive \citep{hou2020replicating,chenzimmermann2022open,jensen2023replication}, but agree that returns decay after publication \citep{mclean2016does}. High-turnover anomalies rarely survive costs \citep{novymarx2016taxonomy}, and daily-range spread estimators \citep{corwin2012simple,abdi2017simple} are biased upward when true spreads are small \citep{jahanparvar2023low,ardia2024efficient}.
+
+\section{The harness}
+\paragraph{Signals.} A proposal is a formula in a small domain-specific language of cross-sectional and time-series operators over panel fields (prices, volume, fundamentals, funding, order flow). Formulas are parsed, never executed, and every operator is causal; a truncation test checks that values on day $t$ do not change when data after $t$ is removed.
+
+\paragraph{Leakage boundary.} The LLM receives only rounded development-period aggregates of its own past trials. Validation and holdout results never enter a prompt, which tests enforce. Over-explored fields are listed in the prompt.
+
+\paragraph{Novelty control.} A proposal whose mean daily rank correlation with any logged trial has $|\rho|\ge 0.9$ is rejected as a duplicate but still counted as a trial.
+
+\paragraph{Statistics.} For each formula we compute the daily cross-sectional rank IC against 5-day forward returns and a Newey--West HAC $t$-statistic \citep{neweywest1987}. The development gate requires $t\ge 2$ and a positive net Sharpe ratio of a dollar-neutral quantile portfolio. Gate passers are pruned for redundancy and tested once on the validation period; Benjamini--Hochberg control \citep{benjamini1995fdr} at $q=0.10$ runs over the cumulative validation family of each run. Survivors are combined with weights frozen on validation, and the deflated Sharpe ratio \citep{baileylopezdeprado2014dsr} is computed against the variance and number of development trials.
+
+\paragraph{Costs.} Equity costs use a liquidity-scaled half-spread plus square-root market impact \citep{almgren2005direct}, fees and short-borrow fees; crypto uses a fixed 5bp half-spread plus impact and fees, and perpetuals accrue funding. We report a capacity curve of net Sharpe against capital.
+
+\paragraph{Holdout.} Each dataset has a final period that the registry seals until a combination is frozen. Opening it requires a typed confirmation, is logged, and can happen once per run directory.
+
+\section{Data}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Dataset & Source & Universe & Dev / Validation / Holdout \\
+\midrule
+Crypto spot & Binance klines, 713 coins incl.\ delisted & top 100 by dollar volume & 2018--22H1 / 22H2--24H1 / 24H2--26 \\
+Crypto perp & Binance USDT-M, 930 contracts & top 100 by dollar volume & 2020Q4--23H1 / 23H2--24 / 2025--26 \\
+US stocks & Alpaca SIP, SEC FSDS, FINRA & top 1{,}000, price $\ge\$5$ & 2017--21 / 2022--23 / 2024--26 \\
+\bottomrule
+\end{tabular}
+\caption{Datasets. Universes are rebuilt each day from data available on that day. SEC filings become usable the day after filing.}
+\end{table}
+
+\section{Results}
+\subsection{US equities: nothing survives}
+Of 460 LLM development trials, six passed the development gate and none survived validation. Textbook anomalies show the same pattern: gross profitability has IC $t=2.32$ and net Sharpe 0.27; standardized unexpected earnings $t=2.17$ and net $-0.57$; the FINRA short-volume ratio $t=2.47$, gross Sharpe 0.70 and net $-3.51$. Predictability in rank IC does not imply a tradable portfolio after costs.
+
+\paragraph{Why 2022--23.} The validation years were a regime break for the value and investment factors that fundamental signals load on. In Ken French daily data, HML earned $-8.5\%$ a year over 2017--21, $+27\%$ in 2022 and $-11\%$ in 2023; CMA earned $-2.3\%$, $+26\%$ and $-17\%$; RMW was stable at about $+5\%$ \citep{famafrench2015five}.
+
+\paragraph{Power.} If a signal's true annualized Sharpe ratio is $\mathrm{SR}$, its validation $t$ is roughly $\mathrm{SR}\sqrt{Y}$ over $Y$ years. With $m$ candidates and Benjamini--Hochberg at $q$, a lone discovery needs $p\le q/m$, so 80\% power requires $\mathrm{SR}\ge (z_{1-q/m}+z_{0.8})/\sqrt{Y}$ (Table~\ref{tab:power}). With two years and six candidates a signal needs a Sharpe of about 2.1; published anomalies at 0.3--0.6 need decades.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}rccc@{}}
+\toprule
+Validation years & $m=1$ & $m=6$ & $m=25$ \\
+\midrule
+2 & 1.50 & 2.10 & 2.47 \\
+5 & 0.95 & 1.33 & 1.56 \\
+10 & 0.67 & 0.94 & 1.10 \\
+30 & 0.39 & 0.54 & 0.64 \\
+\bottomrule
+\end{tabular}
+\caption{Minimum annualized Sharpe ratio detectable with 80\% power ($q=0.10$, one-sided).}
+\label{tab:power}
+\end{table}
+
+\paragraph{Cost measurement.} In 2019 the Corwin--Schultz and Abdi--Ranaldo estimators read about 40bp for AAPL against a quoted spread near 1bp. They measure volatility, not spread, when spreads are small, and inflated large-cap costs about 40-fold. We replaced them with a liquidity-scaled half-spread. This change was made after seeing development results and is disclosed as a threat to validity.
+
+\subsection{Generator ablation}
+Each generator received the same trial budget and passed through the same gate, novelty control and validation, with its own false-discovery family. The random generator samples formulas uniformly from the grammar, either over all fields or with field frequencies matched to the LLM's log. Intervals are Wilson 95\% \citep{wilson1927}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Generator (US stocks, 460 trials) & Dev-gate pass & Duplicates & Survived validation \\
+\midrule
+LLM, development log & 5.9\% [4.1, 8.4] & -- & 0/6 \\
+LLM, final configuration & 1.5\% [0.7, 3.1] & 59\% & 0/2 \\
+Random, uniform fields & 6.5\% [4.6, 9.2] & 25\% & 0/10 \\
+Random, LLM-matched fields & 10.2\% [7.8, 13.3] & 27\% & 0/9 \\
+\bottomrule
+\end{tabular}
+\caption{US equities. The deflated Sharpe ratio of each arm's best trial is 0.00.}
+\label{tab:ablation-stocks}
+\end{table}
+
+The in-sample gate passes nonsense formulas at the same rate as the LLM's economically motivated ones. Under its final configuration the LLM passes \emph{less} often than either random arm, and the intervals do not overlap: its proposals cluster in a few familiar families (value, profitability, accruals), so it collects fewer chance passes.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Crypto arm (200 trials) & Dev-gate pass & Duplicates & Survived validation \\
+\midrule
+Spot, LLM & 0.0\% [0.0, 1.9] & 34\% & 0/0 \\
+Spot, random uniform & 1.5\% [0.5, 4.3] & 28\% & 0/3 \\
+Spot, random matched & 2.5\% [1.1, 5.7] & 28\% & 3/5 \\
+Perp, LLM & 3.0\% [1.4, 6.4] & 22\% & 1/6 \\
+Perp, random uniform & 8.0\% [5.0, 12.6] & 26\% & 5/12 \\
+Perp, random matched & 7.0\% [4.2, 11.4] & 16\% & 3/7 \\
+\bottomrule
+\end{tabular}
+\caption{Crypto. Twelve formulas survive validation, eleven of them random.}
+\label{tab:ablation-crypto}
+\end{table}
+
+Unlike equities, crypto produces validation survivors. Perpetual survivors mostly use taker-buy ratio (order-flow imbalance), funding and basis; spot survivors include a 63-day worst-return effect.
+
+\subsection{Crypto holdout}
+Before opening, we pre-registered the rule: a combination passes if its holdout 5-day IC has one-sided HAC $p<0.0125$ (Bonferroni over four combinations) and its holdout net Sharpe is positive. Each holdout was opened once.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Combination & IC $t$ & Net SR & DSR & Alpha (ann., $t$) & Net SR at \$20M \\
+\midrule
+Spot, random matched (3 signals) & 9.78 & 2.16 & 0.00 & 65.5\% (2.57) & 1.15 \\
+Perp, LLM (1) & 7.95 & 0.97 & 0.01 & 58.5\% (1.46) & 0.21 \\
+Perp, random uniform (5) & 6.25 & 0.18 & 0.00 & 5.8\% (0.18) & $-0.65$ \\
+Perp, random matched (3) & 5.45 & 0.72 & 0.00 & 28.8\% (1.12) & $-1.10$ \\
+\bottomrule
+\end{tabular}
+\caption{Crypto holdouts (spot 2024-08 to 2026-11; perp 2025-02 to 2026-11). Alpha is relative to an equal-weight crypto market factor and BTC. All four pass the pre-registered rule.}
+\label{tab:holdout}
+\end{table}
+
+All four pass the rule, but only the spot combination keeps significant alpha after market and Bitcoin factors and remains profitable at \$20M. The perpetual results are mostly factor exposure, and their edge disappears by \$5--20M. The deflated Sharpe ratio is near zero for all four: the dispersion of crypto development Sharpe ratios puts the expected best of 200 noise trials near 2.6, above the spot holdout's 2.16. Because many crypto trials load on real common factors rather than being independent noise, we regard this as conservative, but we report it as a failure under the strictest standard. The one result that clears the rule, factor alpha and capacity was found by the random generator.
+
+\subsection{Reproducing NVIDIA's evaluator}
+We ported NVIDIA's evaluator line by line: per-date Spearman IC against $P_{t+5}/P_t-1$, $t=\overline{\mathrm{IC}}/(\hat\sigma_{\mathrm{IC}}/\sqrt n)$ on overlapping returns, a two-sided $p$-value, and ``good'' meaning $|\overline{\mathrm{IC}}|\ge 0.02$ and $p\le 0.05$. We scored our 280 logged price--volume formulas on their Yahoo Finance panel (today's S\&P 500 list, 379 tickers with data, 2012--2025, no costs).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Evaluation & Formulas passing \\
+\midrule
+NVIDIA $t$-test alone ($p\le 0.05$, sign-free) & 198/280 (71\%) \\
+NVIDIA ``good'' ($|\mathrm{IC}|\ge 0.02$ and $p\le 0.05$) & 0/280 \\
+sieve development gate, point-in-time universe & 18/280 (6.4\%) \\
+Survive sieve validation & 0/280 \\
+\bottomrule
+\end{tabular}
+\caption{The same formulas under NVIDIA's evaluator and under sieve.}
+\end{table}
+
+The naive $t$-test on overlapping returns, with the sign chosen after the fact, accepts 71\% of formulas, including 81 of 133 random ones. Only the IC-magnitude threshold screens them out, and on a large-cap universe it binds for every formula (maximum $|\mathrm{IC}|=0.017$). The formulas come from our generators rather than NVIDIA's loop, and 121 of its tickers returned no data.
+
+\section{Threats to validity}
+\begin{itemize}
+\item Two changes were made mid-experiment: the cost model and the novelty control. Both are dated in the decision log, and trial counts are reported across them.
+\item Free data handles survivorship by enumerating delisted tickers but is not CRSP-grade; a CRSP extension from 1963 is planned.
+\item Validation windows are short (Table~\ref{tab:power}), so equity nulls are weak evidence against small true effects.
+\item One LLM family (NVIDIA Nemotron) was tested. Model size and novelty control on/off are open ablations.
+\item The US equity holdout (2024--26) remains sealed.
+\end{itemize}
+
+\section{Conclusion}
+Evaluated with point-in-time data, costs, multiple-testing control and a sealed holdout, an LLM alpha-mining agent produces no equity discoveries, and on three asset classes it does not beat a random formula generator given the same budget. The one crypto signal that survives a pre-registered holdout with alpha and capacity was found by random search. The evaluation, not the language model, determines what counts as a discovery.
+
+\section*{Reproducibility and disclosure}
+Code, the decision log and every trial are public at release under Apache-2.0; runs execute on GitHub Actions. Licensed data (WRDS) is never redistributed. The harness derives from NVIDIA's Apache-2.0 blueprint. Generative AI tools were used in writing code and drafting text; the author verified all results and is responsible for the content.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

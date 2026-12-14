@@ -1,0 +1,23 @@
+name: paper
+on:
+  push:
+    paths: ["docs/paper/**", ".github/workflows/paper.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: docs/paper
+          latexmk_use_pdflatex: true
+      - name: Fail on undefined citations or references
+        run: "! grep -E 'Citation .* undefined|Reference .* undefined' docs/paper/main.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper
+          path: docs/paper/main.pdf
