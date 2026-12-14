@@ -1,0 +1,50 @@
+[
+  {
+    "formula": "TS_Argmax((funding + open), 63)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Max(Max(TS_Argmax(high, 252), Inv(low)), Scale(open))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Argmax((TS_Delta(trades, 21) + TS_Min(close, 21)), 126)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Decay_Linear(taker_buy_ratio, 63)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "(((close + taker_buy_ratio) + CS_Demean(dollar_volume)) / CS_Demean(high))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Power(((taker_buy_ratio * taker_buy_ratio) - (basis * trades)), 0.5)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Inv(Log(funding))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Scale(taker_buy_ratio)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Delay(-(EMA(volatility, 21)), 63)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Delay(TS_Delta(TS_Mean(spread, 21), 126), 252)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "(TS_Argmax(high, 63) / (Power(basis, 2) + Abs(dollar_volume)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Argmax(Max(TS_Beta(returns, funding, 63), trades), 63)",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
