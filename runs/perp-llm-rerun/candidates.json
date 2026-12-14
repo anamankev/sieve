@@ -1,0 +1,26 @@
+[
+  {
+    "formula": "CS_Zscore(((-(TS_Zscore(volatility, 60)) * TS_Return(close, 20)) / (spread + 0.0005)))",
+    "hypothesis": "Low-volatility assets (vs 60-day history) with positive 20-day momentum offer better risk-adjusted trend persistence; dividing by spread ensures the signal favors liquid names where the low-vol anomaly survives trading costs."
+  },
+  {
+    "formula": "CS_Zscore((-(TS_Mean(funding, 7)) * Sign(TS_Mean(funding, 30))))",
+    "hypothesis": "When funding rates are persistently high (positive 30d mean), the cost of holding longs is elevated; mean-reversion in funding over 7d predicts a snap-back in prices as leveraged positions unwind, generating negative subsequent returns for expensive-to-carry assets."
+  },
+  {
+    "formula": "CS_Zscore(TS_Mean(((taker_buy_ratio - 0.5) * TS_Std(returns, 20)), 10))",
+    "hypothesis": "Order flow imbalance (taker_buy_ratio - 0.5) scaled by recent volatility captures informed trading intensity per unit of risk. High volatility amplifies the signal of aggressive buying/selling because informed traders trade larger sizes when conviction is high. The 10-day mean smooths daily flow noi"
+  },
+  {
+    "formula": "CS_Zscore(TS_Rank(TS_Mean((Abs(returns) / (dollar_volume + 1)), 60), 252))",
+    "hypothesis": "Yearly percentile rank of 60-day average Amihud illiquidity captures persistent liquidity premium; high rank (illiquid) predicts higher future returns net of costs."
+  },
+  {
+    "formula": "CS_Zscore((-(TS_Return(spread, 20)) * Sign(TS_Return(dollar_volume, 20))))",
+    "hypothesis": "Falling spreads alongside rising volume signal genuine liquidity improvement and accumulation, forecasting outperformance. Falling spreads with falling volume signal loss of interest/liquidity, forecasting underperformance. The signed spread improvement captures the quality of the liquidity change."
+  },
+  {
+    "formula": "CS_Zscore((TS_Std(Log(((high - low) / close)), 20) * CS_Demean((1 / (spread + 0.0001)))))",
+    "hypothesis": "Assets with unstable intraday volatility (high vol-of-vol) relative to their liquidity (tight spread) command a risk premium. High vol-of-vol signals uncertainty and tail risk, which liquidity providers and market makers price in. The cross-sectional interaction isolates assets where volatility dyna"
+  }
+]
