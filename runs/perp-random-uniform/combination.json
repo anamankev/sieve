@@ -1,0 +1,56 @@
+{
+  "id": "245827c895798329",
+  "formulas": [
+    "Max(Max(TS_Argmax(high, 252), Inv(low)), Scale(open))",
+    "Decay_Linear(taker_buy_ratio, 63)",
+    "Power(((taker_buy_ratio * taker_buy_ratio) - (basis * trades)), 0.5)",
+    "Scale(taker_buy_ratio)",
+    "Delay(-(EMA(volatility, 21)), 63)"
+  ],
+  "weights": [
+    0.18794099201129913,
+    0.24137005112301493,
+    0.18516457440669384,
+    0.1139012536961615,
+    0.2716231287628307
+  ],
+  "validation_in_sample": {
+    "period": "validation",
+    "ic": {
+      "horizon": 5,
+      "mean_ic": 0.06396416688173688,
+      "nw_t": 4.431810620474029,
+      "ic_ir_annual": 2.8770240187884757,
+      "hit_rate": 0.6198830409356725,
+      "n_days": 513
+    },
+    "backtest": {
+      "ann_return_gross": 0.7849540936269325,
+      "ann_return_net": 0.6355455840938815,
+      "ann_vol": 0.37360442043281844,
+      "sharpe_gross": 2.1010986196612707,
+      "sharpe_net": 1.701119016090885,
+      "max_drawdown_net": -0.296310672832773,
+      "turnover_daily": 0.12520309477756295,
+      "cost_drag_annual": 0.1494085095330509,
+      "n_days": 517
+    },
+    "deflated_sharpe": 0.09700770074688031,
+    "capacity_net_sharpe": {
+      "2e+05": 1.7787344108263863,
+      "1e+06": 1.701119016090885,
+      "5e+06": 1.509265190598007,
+      "2e+07": 1.1622863131428596
+    },
+    "factor_alpha": {
+      "annual_alpha": 0.6963527669882679,
+      "alpha_t": 2.260956415097841,
+      "betas": {
+        "mkt_ew": -0.3415791579354961,
+        "btc": 0.16347522389308713
+      },
+      "r_squared": 0.2786049002356079,
+      "n_obs": 518
+    }
+  }
+}
