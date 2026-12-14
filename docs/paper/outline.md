@@ -97,6 +97,19 @@ Findings:
 
 6. **Power.** If the IC is unchanged, t scales with √T. The best candidate's dev t of 2.8 implies an expected validation t of about 1.8 over two years; it observed 0.45. Under BH, a two-year window can confirm only a Sharpe of roughly 1.5 or more.
 
+### 5b. Power: minimum detectable Sharpe
+The table gives the annualized Sharpe a true signal needs to have an 80% chance of being confirmed.
+- Assumptions: the validation t-stat ≈ SR·√years (i.i.d. daily returns); a one-sided test; and when it is the only discovery among m validation tests, BH at q = 0.10 requires p ≤ q/m. So the bar is SR ≥ (z₁₋q/m + z₀.₈)/√years.
+
+| validation years | m = 1 | m = 6 | m = 25 |
+|---:|---:|---:|---:|
+| 2 | 1.50 | 2.10 | 2.47 |
+| 5 | 0.95 | 1.33 | 1.56 |
+| 10 | 0.67 | 0.94 | 1.10 |
+| 30 | 0.39 | 0.54 | 0.64 |
+
+Reading: with our 2-year stock window and 6 candidates, a signal needs a Sharpe of about 2.1 to be confirmed reliably. Published anomalies run at about 0.3–0.6 net, which only becomes detectable with decades of validation data (the CRSP extension). This links the HLZ t ≈ 3 hurdle to sample length.
+
 ## 6. Ablations (pre-registered, decision 21)
 Result on US stocks. Each generator had the same budget of 460 dev trials and went through the same gate, duplicate control and validation procedure. Each generator has its own FDR family.
 
