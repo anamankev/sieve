@@ -127,6 +127,22 @@ Reading: the dev gate (IC t ≥ 2 and net SR > 0) passes nonsense formulas at th
 - Model size: Nemotron Ultra vs Lightning.
 - Novelty control: on vs off.
 
+### 6a. Crypto generator ablation (decision 24, 200 dev trials per arm)
+
+| Dataset · arm | Dev-gate pass (Wilson 95%) | Duplicates | Survived validation | Frozen combo: val net SR (in-sample weights) | DSR |
+|---|---|---:|---:|---:|---:|
+| spot · LLM rerun | 0.0% [0.0, 1.9] | 34% | 0 / 0 | — | — |
+| spot · random uniform | 1.5% [0.5, 4.3] | 28% | 0 / 3 | — | — |
+| spot · random matched | 2.5% [1.1, 5.7] | 28% | 3 / 5 | 1.37 | 0.00 |
+| perp · LLM rerun | 3.0% [1.4, 6.4] | 22% | 1 / 6 | 0.85 | 0.01 |
+| perp · random uniform | 8.0% [5.0, 12.6] | 26% | 5 / 12 | 1.70 | 0.10 |
+| perp · random matched | 7.0% [4.2, 11.4] | 16% | 3 / 7 | 1.00 | 0.00 |
+
+Reading:
+- **Unlike stocks, crypto produces validation survivors:** 12 across arms, 11 of them random. Perp survivors mostly use `taker_buy_ratio` (order-flow imbalance), `funding` and `basis`. The spot survivors include `TS_Min(returns, 63)`, a 63-day worst-return effect.
+- **Random still matches or beats the LLM** on both dev-pass rate and survivor count.
+- **Weak once all trials are counted:** the frozen combinations' deflated Sharpe is at most 0.10. Validation Sharpe is in-sample for the combination weights. The sealed holdout (spot 2024H2–26, perp 2025–26) is the decisive test, and it has not been opened.
+
 ## 6b. Reproducing NVIDIA's evaluation (decision 23)
 The 280 logged dev formulas that use only price and volume were scored with NVIDIA's own evaluator, ported line by line from `signal_evaluator.py`. The data is their Yahoo panel: today's S&P 500 list (379 tickers returned data), 2012–2025, in-sample, no costs.
 
