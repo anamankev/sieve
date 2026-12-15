@@ -23,9 +23,9 @@ Finally, our design draws on the finance literature on data mining and replicati
 A proposal is a formula in a small language of 33 elementwise, time-series, and cross-sectional operators applied to panel fields such as prices, volume, accounting variables, funding rates, and order flow (Appendix~\ref{app:dsl}). Formulas are parsed rather than executed, and every operator is causal; a truncation test verifies that the value of a signal on day $t$ does not change when all data after $t$ is deleted. The language model sees only rounded development-period summaries of its own past trials, together with a list of fields it has over-used (Appendix~\ref{app:prompt}). Validation and holdout results never enter a prompt, a property enforced by the test suite. To prevent the search from cycling through near-identical variants, a proposal whose mean daily rank correlation with any previously logged trial reaches 0.9 in absolute value is rejected as a duplicate, while still being counted as a trial.
 
 \subsection{Statistical tests}
-Let $s_{i,t}$ be the signal for asset $i$ on day $t$ and $r_{i,t}^{(h)}$ the compounded return from the close of day $t+1$, when the signal is first tradable, to the close of day $t+1+h$. The daily information coefficient is the cross-sectional Spearman correlation
+Let $s_{i,t}$ be the signal for asset $i$ on day $t$ and $r_{i,t}^{(h)}$ the compounded return from the close of day $t+1$, when the signal is first tradable, to the close of day $t+1+h$. The daily information coefficient is the cross-sectional Spearman rank correlation $\rho_{\mathrm{S}}$ across assets,
 \begin{equation}
-\mathrm{IC}_t = \operatorname{corr}\big(\operatorname{rank}_i s_{i,t},\ \operatorname{rank}_i r_{i,t}^{(h)}\big), \qquad h = 5 .
+\mathrm{IC}_t = \rho_{\mathrm{S}}\big(s_{\cdot,t},\, r^{(h)}_{\cdot,t}\big), \qquad h = 5,
 \end{equation}
 Because consecutive five-day returns overlap, we test $\overline{\mathrm{IC}}$ with the Newey--West \citep{neweywest1987} statistic $t_{\mathrm{NW}} = \overline{\mathrm{IC}}/\widehat{\mathrm{se}}_{\mathrm{NW}}$ using Bartlett weights and $L=\max\{3h,\lfloor 4(n/100)^{2/9}\rfloor\}$ lags, a choice whose size we verify by simulation. Because a formula fixes the direction of its bet, the $p$-value is one-sided, $p=1-\Phi(t_{\mathrm{NW}})$. A formula passes the development gate when $t_{\mathrm{NW}}\ge 2$ and its portfolio, defined below, earns a positive Sharpe ratio after costs.
 
@@ -33,17 +33,22 @@ Passing formulas are pruned for redundancy and tested once on the validation per
 
 Survivors are combined with weights fitted on validation and frozen. For the combination, and for the best development trial of each generator, we compute the deflated Sharpe ratio of \citet{baileylopezdeprado2014dsr},
 \begin{equation}
-\mathrm{DSR} = \Phi\!\left(\frac{(\widehat{\mathrm{SR}}-\mathrm{SR}_0)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{\mathrm{SR}}+\tfrac{\hat\gamma_4-1}{4}\widehat{\mathrm{SR}}^2}}\right),\qquad
-\mathrm{SR}_0=\sqrt{V}\Big[(1-\gamma)\Phi^{-1}\!\big(1-\tfrac{1}{N}\big)+\gamma\,\Phi^{-1}\!\big(1-\tfrac{1}{Ne}\big)\Big],
+\mathrm{DSR} = \Phi\!\left(\frac{(\widehat{\mathrm{SR}}-\mathrm{SR}_0)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{\mathrm{SR}}+\tfrac{\hat\gamma_4-1}{4}\widehat{\mathrm{SR}}^2}}\right),
+\end{equation}
+\begin{equation}
+\mathrm{SR}_0=\sqrt{V}\Big[(1-\gamma)\,\Phi^{-1}\!\big(1-\tfrac{1}{N}\big)+\gamma\,\Phi^{-1}\!\big(1-\tfrac{1}{Ne}\big)\Big],
 \end{equation}
 where $\widehat{\mathrm{SR}}$ is the daily Sharpe ratio over $T$ days, $\hat\gamma_3$ and $\hat\gamma_4$ are the skewness and kurtosis of daily returns, $N$ is the number of development trials, $V$ is the cross-trial variance of their daily Sharpe ratios, and $\gamma$ is the Euler--Mascheroni constant. $\mathrm{SR}_0$ is the Sharpe ratio the best of $N$ independent noise trials would be expected to reach.
 
 \subsection{Portfolios and costs}
 Each day the portfolio goes long the top quantile of the signal and short the bottom quantile, equally weighted and dollar neutral with gross exposure two; the quantile is 10\% for equities and 20\% for crypto, whose universe is smaller. The target book is the average of the last five daily books, so that each signal is held for its five-day horizon without trading the whole book daily, and the book formed on day $t$ trades at the close of day $t+1$. A trade of $|\Delta w_{i,t}|$ of capital $A$ in asset $i$ costs the fraction
 \begin{equation}
-c_{i,t} = \min\Big\{1,\ \tfrac12 S_{i,t} + Y\sigma_{i,t}\sqrt{|\Delta w_{i,t}|A/\mathrm{ADV}_{i,t}} + f_{i,t} + \kappa\Big\}
+c_{i,t} = \min\{1,\ \tilde c_{i,t}\},
 \end{equation}
-of the traded notional, where $\tfrac12 S$ is the half-spread, the second term is square-root market impact \citep{almgren2005direct} with $Y=1$, daily volatility $\sigma$, and 30-day average dollar volume ADV, $f$ is the SEC fee on equity sales, and $\kappa$ is the exchange commission (10 basis points on Binance spot, 5 on USDT-margined futures). The equity half-spread falls with liquidity, $\tfrac12 S = 5\,\mathrm{bp}\times\sqrt{10^8/\mathrm{ADV}}$ clipped to between 1 and 25 basis points, and the crypto half-spread is a fixed 5 basis points. Crypto spot shorts pay 10\% a year in financing, and perpetual positions earn or pay funding through their returns. The bound at one, which caps the cost of a trade at its own notional, was added during this study (Section~\ref{sec:holdout}). Equity portfolios are sized at \$50 million and crypto portfolios at \$1 million, and we report net Sharpe ratios at other sizes to measure capacity.
+\begin{equation}
+\tilde c_{i,t} = \tfrac12 S_{i,t} + Y\sigma_{i,t}\sqrt{\frac{|\Delta w_{i,t}|\,A}{\mathrm{ADV}_{i,t}}} + f_{i,t} + \kappa,
+\end{equation}
+of the traded notional. Here $\tfrac12 S$ is the half-spread, the second term is square-root market impact \citep{almgren2005direct} with $Y=1$, daily volatility $\sigma$, and 30-day average dollar volume ADV, $f$ is the SEC fee on equity sales, and $\kappa$ is the exchange commission (10 basis points on Binance spot, 5 on USDT-margined futures). The equity half-spread falls with liquidity, $\tfrac12 S = 5\,\mathrm{bp}\times\sqrt{10^8/\mathrm{ADV}}$ clipped to between 1 and 25 basis points, and the crypto half-spread is a fixed 5 basis points. Crypto spot shorts pay 10\% a year in financing, and perpetual positions earn or pay funding through their returns. The bound at one, which caps the cost of a trade at its own notional, was added during this study (Section~\ref{sec:holdout}). Equity portfolios are sized at \$50 million and crypto portfolios at \$1 million, and we report net Sharpe ratios at other sizes to measure capacity.
 
 \subsection{The holdout}
 The last period of each dataset is sealed by a registry until a combination has been frozen. Opening it requires an explicit confirmation, is logged, and can occur only once for each run. The rules for the generator ablation, its replications, and the crypto holdout were written into a dated, version-controlled decision log before the corresponding runs (Appendix~\ref{app:decisions}); this is pre-specification within the project rather than registration with an external body.
@@ -53,6 +58,7 @@ Table~\ref{tab:data} summarizes the three datasets. The crypto spot panel covers
 
 \begin{wtable}
 \centering\small
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Dataset & Source & Development & Validation / Holdout \\
@@ -62,6 +68,7 @@ Crypto perpetual & Binance USDT-M futures & 2020Q4--2023H1 & 2023H2--2024 / 2025
 US equities & Alpaca SIP, SEC FSDS, FINRA & 2017--2021 & 2022--2023 / 2024--2026 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Datasets and sample splits.}
 \label{tab:data}
 \end{wtable}
@@ -103,6 +110,7 @@ Before opening any crypto holdout we recorded the decision rule in the decision 
 
 \begin{wtable}
 \centering\small
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Combination & IC $t$ & Net SR & DSR & Alpha, annual ($t$) & Net SR at \$20M \\
@@ -113,6 +121,7 @@ Perpetual, random uniform (5 signals) & 6.25 & 0.18 & 0.00 & 5.8\% (0.18) & $-0.
 Perpetual, random matched (3 signals) & 5.45 & 0.72 & 0.00 & 28.8\% (1.12) & $-1.10$ \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Crypto holdout results. The spot holdout runs from August 2024 to November 2026 and the perpetual holdout from February 2025 to November 2026.}
 \label{tab:holdout}
 \end{wtable}

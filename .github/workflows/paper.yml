@@ -28,6 +28,16 @@ jobs:
         run: |
           ! grep -E 'Citation .* undefined|Reference .* undefined' docs/paper/main.log docs/paper/acl.log
           grep -h 'Output written' docs/paper/main.log docs/paper/acl.log
+      - name: Render page images for layout review
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          mkdir -p pages
+          pdftoppm -r 70 -png docs/paper/main.pdf pages/main
+          pdftoppm -r 70 -png docs/paper/acl.pdf pages/acl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages
+          path: pages/
       - uses: actions/upload-artifact@v4
         with:
           name: paper

@@ -3,7 +3,7 @@ Each generator received the same trial budget and passed through the same develo
 
 \begin{wtable}
 \centering\small
-\input{generated/tab_ablation_stocks}
+\begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_stocks}\end{adjustbox}
 \caption{Generator ablation on US equities, 460 development trials per run. Per-run rates are percentages. Duplicates are proposals with absolute mean rank correlation of at least 0.9 with an earlier trial. Survivors are validation candidates that are Benjamini--Hochberg discoveries with positive net Sharpe ratios. The deflated Sharpe ratio of every run's best development trial is 0.00.}
 \label{tab:ablation-stocks}
 \end{wtable}
@@ -20,9 +20,9 @@ The development gate passes random formulas at least as often as the model's eco
 
 \begin{wtable}
 \centering\small
-\input{generated/tab_ablation_crypto}
+\begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_crypto}\end{adjustbox}
 \vspace{4pt}
-\input{generated/tab_ablation_perp}
+\begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_perp}\end{adjustbox}
 \caption{Generator ablation in crypto spot (top) and perpetual futures (bottom), 200 development trials per run. Perpetual survivor counts use the corrected cost model of Section~\ref{sec:holdout}.}
 \label{tab:ablation-crypto}
 \end{wtable}
