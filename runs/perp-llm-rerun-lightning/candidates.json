@@ -1,0 +1,10 @@
+[
+  {
+    "formula": "(((TS_Mean(taker_buy_ratio, 5) / TS_Mean(spread, 5)) * Sign(TS_Mean(returns, 5))) / (1 + TS_Mean(volatility, 5)))",
+    "hypothesis": "High taker-buy ratio combined with tight spreads signals aggressive buying pressure in liquid markets. Dividing by volatility penalizes entries in noisy regimes, and the sign alignment ensures the signal respects return direction."
+  },
+  {
+    "formula": "((TS_Mean(taker_buy_ratio, 10) * Sign(TS_Mean(returns, 10))) / (TS_Mean(volatility, 10) * (1 + TS_Mean(spread, 10))))",
+    "hypothesis": "Using a longer 10-day window for order flow smooths noise, while multiplying volatility and spread in the denominator penalizes assets where execution is costly or price swings are erratic. The signal rewards stable, heavily-bought assets that have not yet reversed."
+  }
+]
