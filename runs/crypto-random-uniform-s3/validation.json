@@ -1,0 +1,49 @@
+[
+  {
+    "formula": "TS_Argmax(adv, 63)",
+    "formula_id": "f28f3f8340aadc9e",
+    "period": "validation",
+    "ic": {
+      "1": {
+        "horizon": 1,
+        "mean_ic": 0.05007972672181277,
+        "nw_t": 9.300246111719378,
+        "ic_ir_annual": 6.34286714726866,
+        "hit_rate": 0.6318051575931232,
+        "n_days": 698
+      },
+      "5": {
+        "horizon": 5,
+        "mean_ic": 0.053952875848299484,
+        "nw_t": 5.30809694674723,
+        "ic_ir_annual": 3.2417848575949115,
+        "hit_rate": 0.6585014409221902,
+        "n_days": 694
+      },
+      "21": {
+        "horizon": 21,
+        "mean_ic": 0.06856836694902442,
+        "nw_t": 4.4182553710506145,
+        "ic_ir_annual": 2.045470226460817,
+        "hit_rate": 0.6946902654867256,
+        "n_days": 678
+      }
+    },
+    "backtest": {
+      "ann_return_gross": 0.22892384991904055,
+      "ann_return_net": -0.11958977529064323,
+      "ann_vol": 0.32234708528732425,
+      "sharpe_gross": 0.7103100334681032,
+      "sharpe_net": -0.3709969183808403,
+      "max_drawdown_net": -0.5491025440103935,
+      "turnover_daily": 0.11694487847497968,
+      "cost_drag_annual": 0.34851362520968376,
+      "n_days": 698
+    },
+    "rank_autocorr": 0.9575958425742492,
+    "p_value": 5.538786080947479e-08,
+    "sharpe_daily_net": -0.01952977552525532,
+    "bh_discovery": true,
+    "survives": false
+  }
+]
