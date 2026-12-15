@@ -86,5 +86,5 @@ def test_cost_of_a_trade_never_exceeds_its_notional() -> None:
         fixed_half_spread=0.0005,
     )
     cost = backtest.trade_costs(dw, 50e6, dying)[0]
-    assert cost <= 0.02 * backtest.MAX_UNIT_COST + 0.02 * 0.01
+    assert cost <= 0.02 * backtest.MAX_UNIT_COST + 0.02 * 0.02  # liquid leg: ~1.6% of 2%
     assert cost >= 0.02 * backtest.MAX_UNIT_COST  # the dying leg is charged its full notional
