@@ -36,7 +36,7 @@ Survivors are combined with weights fitted on validation and frozen. For the com
 \mathrm{DSR} = \Phi\!\left(\frac{(\widehat{\mathrm{SR}}-\mathrm{SR}_0)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{\mathrm{SR}}+\tfrac{\hat\gamma_4-1}{4}\widehat{\mathrm{SR}}^2}}\right),
 \end{equation}
 \begin{equation}
-\mathrm{SR}_0=\sqrt{V}\Big[(1-\gamma)\,\Phi^{-1}\!\big(1-\tfrac{1}{N}\big)+\gamma\,\Phi^{-1}\!\big(1-\tfrac{1}{Ne}\big)\Big],
+\mathrm{SR}_0=\sqrt{V}\big[(1-\gamma)\Phi^{-1}(1-\tfrac{1}{N})+\gamma\Phi^{-1}(1-\tfrac{1}{Ne})\big],
 \end{equation}
 where $\widehat{\mathrm{SR}}$ is the daily Sharpe ratio over $T$ days, $\hat\gamma_3$ and $\hat\gamma_4$ are the skewness and kurtosis of daily returns, $N$ is the number of development trials, $V$ is the cross-trial variance of their daily Sharpe ratios, and $\gamma$ is the Euler--Mascheroni constant. $\mathrm{SR}_0$ is the Sharpe ratio the best of $N$ independent noise trials would be expected to reach.
 

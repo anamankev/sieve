@@ -135,12 +135,14 @@ def figures(root: Path, out: Path, allres: dict) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.spines.top": False,
-                         "axes.spines.right": False})
+    plt.rcParams.update({"font.size": 8, "font.family": "STIXGeneral", "mathtext.fontset": "stix",
+                         "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.linewidth": 0.6, "xtick.major.width": 0.6,
+                         "ytick.major.width": 0.6})
     colors = {"llm-rerun": "#1f4e79", "llm-rerun-lightning": "#6fa8dc",
               "random-uniform": "#b45f06", "random-matched": "#e69138"}
 
-    fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.2), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.5), sharey=True)
     for ax, (ds, name) in zip(axes, DATASETS.items(), strict=True):
         for arm, label in ARMS.items():
             a = allres[ds].get(arm)
@@ -154,8 +156,9 @@ def figures(root: Path, out: Path, allres: dict) -> None:
         ax.set_title(name)
         ax.set_xlabel("Development IC $t$-statistic")
     axes[0].set_ylabel("Share of trials above $t$")
-    axes[0].legend(frameon=False, fontsize=6.5, loc="lower left")
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, ncol=4, loc="lower center", fontsize=7)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     fig.savefig(out / "fig_ic_t.pdf")
     plt.close(fig)
 
@@ -186,7 +189,7 @@ def figures(root: Path, out: Path, allres: dict) -> None:
               ("perp-llm-rerun", "Perpetual, LLM"),
               ("perp-random-uniform", "Perpetual, random uniform"),
               ("perp-random-matched", "Perpetual, random matched")]
-    fig, ax = plt.subplots(figsize=(3.3, 2.2))
+    fig, ax = plt.subplots(figsize=(3.3, 2.7))
     for (d, label), c in zip(combos, ["#b45f06", "#1f4e79", "#999999", "#e69138"], strict=True):
         f = root / d / "holdout.json"
         if not f.exists():
@@ -199,7 +202,7 @@ def figures(root: Path, out: Path, allres: dict) -> None:
     ax.set_xscale("log")
     ax.set_xlabel("Capital (\\$ million)")
     ax.set_ylabel("Holdout net Sharpe ratio")
-    ax.legend(frameon=False, fontsize=6.5)
+    ax.legend(frameon=False, fontsize=6.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.28))
     fig.tight_layout()
     fig.savefig(out / "fig_capacity.pdf")
     plt.close(fig)

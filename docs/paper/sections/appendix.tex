@@ -51,4 +51,31 @@ Entry & Date & Decision \\
 \end{wtable}
 
 \section{Frozen Combinations}\label{app:combos}
-The spot combination found by the random generator with matched fields weights three formulas by 0.374, 0.337, and 0.288: \texttt{TS\_Min(returns, 63)}; \texttt{TS\_Argmax(TS\_Corr(dollar\_volume, dollar\_volume, 10), 21) + (If\_Then\_Else(returns < dollar\_volume, returns, adv) $-$ TS\_Cov(returns, dollar\_volume, 252))}; and \texttt{TS\_Std(TS\_Argmax(TS\_Argmin(adv, 63), 5), 252)}. The first is the 63-day worst daily return. The second reduces, because its first term is constant and its conditional almost always selects \texttt{returns}, to the daily return minus its one-year covariance with dollar volume, and the third measures how irregularly a coin's liquidity troughs recur. The perpetual LLM combination is the single formula \texttt{CS\_Zscore(TS\_Mean((taker\_buy\_ratio $-$ 0.5) $\times$ TS\_Std(returns, 20), 10))}, a volatility-scaled order-flow imbalance. The two random perpetual combinations draw on the same ingredients, the taker-buy ratio, funding, and basis, in less interpretable forms.
+Table~\ref{tab:combos} lists the frozen crypto combinations that were tested on the holdout. In the spot combination, the second formula reduces to the daily return minus its one-year covariance with dollar volume, because its first term is constant and its conditional almost always selects \texttt{returns}; the third measures how irregularly a coin's liquidity troughs recur. The perpetual LLM combination is a volatility-scaled order-flow imbalance, and the two random perpetual combinations draw on the same ingredients, the taker-buy ratio, funding, and basis, in less interpretable forms.
+
+\begin{wtable}
+\centering\footnotesize
+\begin{tabular}{@{}lrp{0.68\textwidth}@{}}
+\toprule
+Combination & Weight & Formula \\
+\midrule
+Spot, random matched & 0.374 & \texttt{TS\_Min(returns, 63)} \\
+ & 0.337 & \texttt{TS\_Argmax(TS\_Corr(dollar\_volume, dollar\_volume, 10), 21) + (If\_Then\_Else(returns < dollar\_volume, returns, adv) - TS\_Cov(returns, dollar\_volume, 252))} \\
+ & 0.288 & \texttt{TS\_Std(TS\_Argmax(TS\_Argmin(adv, 63), 5), 252)} \\
+\midrule
+Perpetual, LLM & 1.000 & \texttt{CS\_Zscore(TS\_Mean((taker\_buy\_ratio - 0.5) * TS\_Std(returns, 20), 10))} \\
+\midrule
+Perpetual, random uniform & 0.272 & \texttt{Delay(-EMA(volatility, 21), 63)} \\
+ & 0.241 & \texttt{Decay\_Linear(taker\_buy\_ratio, 63)} \\
+ & 0.188 & \texttt{Max(Max(TS\_Argmax(high, 252), Inv(low)), Scale(open))} \\
+ & 0.185 & \texttt{Power(taker\_buy\_ratio * taker\_buy\_ratio - basis * trades, 0.5)} \\
+ & 0.114 & \texttt{Scale(taker\_buy\_ratio)} \\
+\midrule
+Perpetual, random matched & 0.455 & \texttt{TS\_Min(TS\_Cov(TS\_Sum(returns, 126), funding * funding, 5), 21)} \\
+ & 0.377 & \texttt{Rank((taker\_buy\_ratio - basis) / Sqrt(funding))} \\
+ & 0.168 & \texttt{taker\_buy\_ratio - funding - If\_Then\_Else(taker\_buy\_ratio > returns, funding, funding) - (returns / funding - returns / funding)} \\
+\bottomrule
+\end{tabular}
+\caption{Frozen crypto combinations tested on the holdout, with weights proportional to validation $t$-statistics.}
+\label{tab:combos}
+\end{wtable}
