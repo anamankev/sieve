@@ -124,7 +124,7 @@ def cmd_build_panel(a: argparse.Namespace) -> None:
 def cmd_discover(a: argparse.Namespace) -> None:
     base = _runs(a)
     dev = _panel(base).window(Period.DEV, _splits(a))
-    runs = baseline.run_dir(base, a.generator)  # random trials never join the LLM's family
+    runs = baseline.run_dir(base, a.generator, a.tag)  # random trials never join the LLM's family
     reg = Registry(runs / "registry")
     if a.generator in {"llm", "llm-rerun"}:
         st = asyncio.run(
@@ -335,6 +335,7 @@ def main(argv: list[str] | None = None) -> None:
         help="proposal source; random runs write to <runs>-random-<mode>",
     )
     d.add_argument("--seed", type=int, default=0, help="random generators only")
+    d.add_argument("--tag", default="", help="replication tag: own run dir and FDR family")
     d.add_argument("--trials", type=int, default=100, help="random, llm-rerun: trials")
     d.set_defaults(fn=cmd_discover)
 

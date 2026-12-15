@@ -124,3 +124,12 @@ async def test_max_trials_caps_the_logged_budget(tmp_path: Path) -> None:
     assert len(list(reg.trials())) == 6
     st = await loop.discover_with(prop, dev, reg, iterations=20, max_trials=6)
     assert not st.scored  # an existing log already at the budget scores nothing more
+
+
+def test_tagged_replications_get_their_own_family(tmp_path: Path) -> None:
+    base = tmp_path / "stocks"
+    assert baseline.run_dir(base, "random-uniform", "s2") == tmp_path / "stocks-random-uniform-s2"
+    assert baseline.run_dir(base, "llm-rerun", "llama") == tmp_path / "stocks-llm-rerun-llama"
+    assert baseline.run_dir(base, "llm", "") == base
+    with pytest.raises(ValueError):
+        baseline.run_dir(base, "random-uniform", "../x")

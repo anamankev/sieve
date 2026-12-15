@@ -36,6 +36,10 @@ on:
       model:
         type: string
         default: nvidia/nemotron-3-ultra-550b-a55b
+      tag:
+        description: replication tag (another seed or model); gets its own run dir and FDR family
+        type: string
+        default: ""
       theme:
         type: string
         default: any economically motivated price, volume, liquidity or risk effect that survives trading costs
@@ -64,9 +68,11 @@ jobs:
         run: |
           case "$GENERATOR" in
             llm) echo "RUN_DIR=runs/$DATASET" >> "$GITHUB_ENV" ;;
-            llm-rerun|random-uniform|random-matched) echo "RUN_DIR=runs/$DATASET-$GENERATOR" >> "$GITHUB_ENV" ;;
+            llm-rerun|random-uniform|random-matched) echo "RUN_DIR=runs/$DATASET-$GENERATOR${TAG:+-$TAG}" >> "$GITHUB_ENV" ;;
             *) echo "unknown generator $GENERATOR" >&2; exit 1 ;;
           esac
+        env:
+          TAG: ${{ inputs.tag }}
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -164,12 +170,12 @@ jobs:
         run: >
           uv run sieve --dataset "$DATASET" discover --generator llm-rerun
           --trials "${{ inputs.trials }}" --iterations 400 --per-iteration 5
-          --model "${{ inputs.model }}" --theme "${{ inputs.theme }}"
+          --model "${{ inputs.model }}" --theme "${{ inputs.theme }}" --tag "${{ inputs.tag }}"
       - name: Discover (random baseline, same scoring and gate)
         if: ${{ env.HARNESS == 'true' && inputs.stage == 'discover' && startsWith(inputs.generator, 'random') && inputs.trials > 0 }}
         run: >
           uv run sieve --dataset "$DATASET" discover --generator "$GENERATOR"
-          --trials "${{ inputs.trials }}" --seed "${{ inputs.seed }}" --per-iteration 5
+          --trials "${{ inputs.trials }}" --seed "${{ inputs.seed }}" --per-iteration 5 --tag "${{ inputs.tag }}"
       - name: Validate (each candidate scored once on unseen validation data)
         if: ${{ env.HARNESS == 'true' && inputs.stage == 'validate' }}
         run: |

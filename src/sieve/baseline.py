@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -211,13 +212,18 @@ def iterations_for(trials: int, per_iteration: int) -> int:
     return math.ceil(trials / per_iteration)
 
 
-def run_dir(base: Path, generator: str) -> Path:
+def run_dir(base: Path, generator: str, tag: str = "") -> Path:
     """Where a generator's trials live: the LLM keeps `base`; random runs get a sibling dir
-    `<base>-random-<mode>`, so their trials never enter the LLM's multiple-testing family."""
-    if generator == "llm":
-        return base
-    if generator == "llm-rerun":  # a fresh LLM run on the final configuration (ablation arm)
-        return base.with_name(f"{base.name}-llm-rerun")
+    `<base>-random-<mode>`, so their trials never enter the LLM's multiple-testing family.
+    A non-empty `tag` (a replication: another seed or model) gets its own sibling dir and family."""
+    if tag and not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,40}", tag):
+        raise ValueError("tag must be lowercase letters, digits, dots or dashes")
     if generator not in GENERATORS:
         raise ValueError(f"generator must be one of {GENERATORS}")
-    return base.with_name(f"{base.name}-random-{generator.removeprefix('random-')}")
+    if generator == "llm":
+        name = base.name
+    elif generator == "llm-rerun":  # a fresh LLM run on the final configuration (ablation arm)
+        name = f"{base.name}-llm-rerun"
+    else:
+        name = f"{base.name}-random-{generator.removeprefix('random-')}"
+    return base.with_name(f"{name}-{tag}" if tag else name)
