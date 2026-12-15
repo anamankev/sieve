@@ -73,3 +73,18 @@ def test_fixed_half_spread_overrides_estimate() -> None:
     )
     no_impact = backtest.MISSING_HALF_SPREAD  # missing liquidity inputs charge this as impact
     assert backtest.trade_costs(dw, 1e6, fixed)[0] == pytest.approx(0.0005 + no_impact)
+
+
+def test_cost_of_a_trade_never_exceeds_its_notional() -> None:
+    # A delisting contract: dollar volume collapses to $10 while the book unwinds 2% of $50M.
+    dw = np.array([[0.02, -0.02]])
+    dying = backtest.CostInputs(
+        np.full((1, 2), np.nan),
+        np.full((1, 2), 0.5),
+        np.array([[10.0, 1e9]]),
+        sell_fee=0.0,
+        fixed_half_spread=0.0005,
+    )
+    cost = backtest.trade_costs(dw, 50e6, dying)[0]
+    assert cost <= 0.02 * backtest.MAX_UNIT_COST + 0.02 * 0.01
+    assert cost >= 0.02 * backtest.MAX_UNIT_COST  # the dying leg is charged its full notional

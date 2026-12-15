@@ -10,7 +10,9 @@ from day t+2. Costs are charged on the traded weight change.
 
 Cost model (from drift.costs, same sources): half the estimated proportional spread (floor 2 bp,
 50 bp when unknown), square-root impact Y * sigma * sqrt(traded dollars / ADV), and the SEC fee
-on sales. Weight drift between trades is ignored, which slightly understates turnover.
+on sales. Weight drift between trades is ignored, which slightly understates turnover. The cost
+of a trade is capped at its full notional (MAX_UNIT_COST): when a delisting contract's dollar
+volume collapses, the square-root law would otherwise charge many times the position's value.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ MIN_HALF_SPREAD = 0.0002  # 2 bp: typical large-cap quoted half-spread (drift.co
 MISSING_HALF_SPREAD = 0.0050  # 50 bp: conservative charge when no estimate exists (drift.costs)
 IMPACT_COEFFICIENT = 1.0  # Y in the square-root law; Toth et al. (2011) report order-one values
 SEC_FEE_RATE = 0.0000278  # Section 31 fee on sales, FY2025 rate (drift.costs)
+MAX_UNIT_COST = 1.0  # a trade can cost at most its own notional (decision 26)
 MIN_LEG_NAMES = 10  # a leg with fewer names is a stock bet, not a signal test
 
 
@@ -140,7 +143,8 @@ def trade_costs(dw: Array, aum: float, costs: CostInputs) -> Array:
             MISSING_HALF_SPREAD,
         )
     fee = np.where(dw < 0, costs.sell_fee, 0.0)
-    return np.nansum(q * (half + impact + fee + costs.commission), axis=1)
+    unit = np.minimum(half + impact + fee + costs.commission, MAX_UNIT_COST)
+    return np.nansum(q * unit, axis=1)
 
 
 def run(

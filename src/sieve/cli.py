@@ -189,7 +189,10 @@ def _parses(formula: str, dev: panel.Panel) -> bool:
 
 def cmd_validate(a: argparse.Namespace) -> None:
     runs = _runs(a)
-    if (runs / "registry" / "holdout_seal.json").exists():
+    # --corrected re-scores after a code fix (decision 26): the same candidates and FDR family,
+    # written beside the originals; it never freezes a new combination or touches the holdout.
+    sfx = "_corrected" if a.corrected else ""
+    if not a.corrected and (runs / "registry" / "holdout_seal.json").exists():
         raise SystemExit("holdout already opened; validation is closed")
     cands = [pipeline.Candidate(**c) for c in _read(runs / "candidates.json")]
     full = _panel(runs)
@@ -200,7 +203,7 @@ def cmd_validate(a: argparse.Namespace) -> None:
     results = pipeline.validate(cands, full.window(Period.VALIDATION, _splits(a)), reg)
     combo = pipeline.combine(results)
     _write(
-        runs / "validation.json",
+        runs / f"validation{sfx}.json",
         [
             {**r.score.record(), "bh_discovery": r.bh_discovery, "survives": r.survives}
             for r in results
@@ -213,7 +216,7 @@ def cmd_validate(a: argparse.Namespace) -> None:
         combo, full.window(Period.VALIDATION, _splits(a)), Period.VALIDATION, reg
     )
     _write(
-        runs / "combination.json",
+        runs / f"combination{sfx}.json",
         {
             "id": combo.id,
             "formulas": combo.formulas,
@@ -340,6 +343,7 @@ def main(argv: list[str] | None = None) -> None:
     d.set_defaults(fn=cmd_discover)
 
     v = sub.add_parser("validate", help="score candidates once on validation; freeze a combination")
+    v.add_argument("--corrected", action="store_true", help="re-score after a fix (decision 26)")
     v.set_defaults(fn=cmd_validate)
 
     h = sub.add_parser("holdout", help="test the frozen combination on the holdout, once")
