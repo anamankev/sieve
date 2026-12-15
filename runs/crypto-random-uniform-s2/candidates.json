@@ -1,0 +1,14 @@
+[
+  {
+    "formula": "(CS_Zscore(TS_Min(high, 21)) * Max((dollar_volume + adv), spread))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Winsorize(CS_Demean(TS_Argmax(returns, 252)), 2)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Max(Log(TS_Max(taker_buy_ratio, 252)), TS_Std(volatility, 10))",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
