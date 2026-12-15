@@ -1,0 +1,10 @@
+[
+  {
+    "formula": "Winsorize(CS_Demean(TS_Argmax(returns, 252)), 2)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Max(Log(TS_Max(taker_buy_ratio, 252)), TS_Std(volatility, 10))",
+    "hypothesis": "random baseline (matched)"
+  }
+]
