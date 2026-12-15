@@ -19,7 +19,8 @@ jobs:
           enable-cache: true
       - run: uv python install 3.12
       - run: uv sync --locked
-      - run: uv run --with matplotlib python scripts/paper_assets.py ../log/runs docs/paper/generated | tee -a "$GITHUB_STEP_SUMMARY"
+      - shell: bash  # pipefail: a failing script must fail the step despite tee
+        run: uv run --with matplotlib python scripts/paper_assets.py ../log/runs docs/paper/generated | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit the generated assets
         run: |
           git config user.name "github-actions[bot]"

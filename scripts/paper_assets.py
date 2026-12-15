@@ -164,8 +164,8 @@ def figures(root: Path, out: Path, allres: dict) -> None:
             a = allres[ds].get(arm)
             if not a or not a["n"]:
                 continue
-            ax.errorbar(100 * a["rate"], y, xerr=[[100 * (a["rate"] - a["lo"])],
-                        [100 * (a["hi"] - a["rate"])]], fmt="o", color=colors[arm], ms=4,
+            ax.errorbar(100 * a["rate"], y, xerr=[[max(0.0, 100 * (a["rate"] - a["lo"]))],
+                        [max(0.0, 100 * (a["hi"] - a["rate"]))]], fmt="o", color=colors[arm], ms=4,
                         capsize=2, lw=1)
             for r in a["reps"]:
                 if r["n"]:
