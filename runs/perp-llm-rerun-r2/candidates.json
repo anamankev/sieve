@@ -1,0 +1,54 @@
+[
+  {
+    "formula": "Scale(-(CS_Zscore((TS_Zscore(basis, 60) * CS_Zscore(volatility)))))",
+    "hypothesis": "Extreme positive basis (contango) indicates expensive leverage via perps vs spot. High volatility amplifies the cost of carry and liquidation risk for leveraged longs. This signal shorts high-basis, high-vol assets where funding costs are unsustainable and mean reversion to spot is likely. The 60-da"
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Return(close, 10) * CS_Zscore(Inv(TS_Mean(spread, 20))))))",
+    "hypothesis": "Short-term momentum (10d) works best in liquid assets with tight spreads. Weighting momentum by inverse average spread (liquidity) up-weights signals where net implementation is profitable. This directly targets the cost structure: high gross Sharpe momentum that survives the spread filter."
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Delta(basis, 20) * CS_Zscore(Inv(volatility)))))",
+    "hypothesis": "Widening basis (perp premium over spot) in low-vol assets reflects structural long demand (e.g., basis trade onboarding) rather than noise; low vol keeps the signal stable and sizing efficient."
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Zscore(funding, 20) * CS_Zscore(Inv(TS_Mean(spread, 20))))))",
+    "hypothesis": "High funding rates signal aggressive long positioning. When combined with low trading costs (tight spreads), this positioning pressure is more likely to resolve via continued price momentum rather than mean reversion, as arbitrageurs can efficiently transmit the signal."
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Zscore(basis, 60) * CS_Zscore(Inv(TS_Mean(spread, 20))))))",
+    "hypothesis": "High basis in liquid markets (low spread) reflects efficient arbitrage capital deployment and speculative excess. These positions are larger and more fragile, leading to stronger mean-reversion when funding normalizes or sentiment shifts."
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Zscore(funding, 5) * CS_Zscore(Inv(TS_Mean(spread, 20))))))",
+    "hypothesis": "Extreme funding rates (positive or negative) signal crowded positioning and potential mean reversion in the funding premium. A 5-day Z-score captures short-term funding extremes while filtering noise. The inverse spread filter ensures the signal only trades liquid assets where funding arbitrage is f"
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Zscore(funding, 20) * CS_Zscore(Inv(volatility)))))",
+    "hypothesis": "High funding rates compensate for bearing tail risk in volatile assets. Going long high-funding / low-realized-vol assets harvests carry where the volatility risk premium is mispriced (implied vol > realized vol). This reframes the best-performing funding signal by replacing spread (execution cost p"
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Zscore(TS_Delta(basis, 10), 40) * CS_Zscore(Inv(volatility)))))",
+    "hypothesis": "A rapid increase in basis (perp premium over spot) over 10 days signals speculative froth and predicts mean-reversion. The 40-day z-score normalizes this change. Weighting by inverse volatility targets the anomaly in stable assets where the basis signal is less noisy and cheaper to trade, addressing"
+  },
+  {
+    "formula": "Scale(CS_Zscore(-((TS_Return(close, 20) * CS_Zscore(TS_Mean(spread, 20))))))",
+    "hypothesis": "Short-term momentum in high-spread (illiquid) assets is often driven by transient order-flow imbalances and price pressure rather than fundamentals. These moves reverse as liquidity providers earn the spread. The negative interaction with average spread targets liquidity-provision alpha: fade moment"
+  },
+  {
+    "formula": "Scale(CS_Zscore(((TS_Zscore(funding, 20) * CS_Zscore(Inv(volatility))) - (TS_Zscore(basis, 60) * CS_Zscore(Inv(volatility))))))",
+    "hypothesis": "Combines the two strongest uncorrelated drivers in the scored set: funding rate mean-reversion (short-term speculative pressure) and basis level mean-reversion (longer-term carry/arbitrage pressure), both scaled by inverse volatility to target risk-adjusted anomalies. The difference isolates assets "
+  },
+  {
+    "formula": "Scale(CS_Zscore(((TS_Zscore(funding, 20) * CS_Zscore(Inv(volatility))) * Sign(TS_Skew(returns, 60)))))",
+    "hypothesis": "Funding rate anomalies are strongest when volatility is low (limits to arbitrage) and return distribution skewness is positive (lottery demand/short squeeze risk). Positive skew amplifies the funding premium as shorts require extra compensation for tail risk, while low vol allows the basis trade to "
+  },
+  {
+    "formula": "Scale(CS_Zscore(((TS_Zscore(funding, 20) * CS_Zscore(Inv(TS_Mean(spread, 20)))) * Sign(TS_Skew(returns, 60)))))",
+    "hypothesis": "High funding signals speculative long bias. Weighting by inverse spread ensures we trade liquid names where funding is informative. Skew filter: positive skew (lottery-like) amplifies the funding premium, negative skew (crash risk) dampens it. Net of costs."
+  },
+  {
+    "formula": "Scale(CS_Zscore((TS_Zscore(funding, 20) * CS_Zscore(Inv(TS_Std(funding, 60))))))",
+    "hypothesis": "Assets with persistently high funding rates but low funding volatility represent stable carry opportunities where longs consistently pay shorts, indicating structural demand for leverage. Low funding dispersion reduces the risk of sudden funding reversals that erode the carry trade, creating a more "
+  }
+]
