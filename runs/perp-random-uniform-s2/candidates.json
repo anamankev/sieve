@@ -1,0 +1,30 @@
+[
+  {
+    "formula": "TS_Max(taker_buy_ratio, 63)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "If_Then_Else((CS_Demean(Winsorize(low, 2)) < volatility), (Winsorize(basis, 2) * (close - adv)), TS_Beta(TS_Mean(volatility, 5), Winsorize(low, 2), 126))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Decay_Linear(Decay_Linear((close - trades), 10), 5)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Rank(CS_Demean(taker_buy_ratio))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Power(If_Then_Else((basis > Winsorize(trades, 3)), Scale(close), -(funding)), 0.5)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Max(taker_buy_ratio, 21)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Argmax(TS_Skew(EMA(open, 126), 10), 126)",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
