@@ -1,0 +1,48 @@
+{
+  "id": "a646e011425369b1",
+  "formulas": [
+    "((TS_Mean(taker_buy_ratio, 10) * Sign(TS_Mean(returns, 10))) / (TS_Mean(volatility, 10) * (1 + TS_Mean(spread, 10))))"
+  ],
+  "weights": [
+    1.0
+  ],
+  "validation_in_sample": {
+    "period": "validation",
+    "ic": {
+      "horizon": 5,
+      "mean_ic": 0.02864047997785671,
+      "nw_t": 1.7930679973269585,
+      "ic_ir_annual": 1.3128469354901515,
+      "hit_rate": 0.5263157894736842,
+      "n_days": 513
+    },
+    "backtest": {
+      "ann_return_gross": 0.5835770504635405,
+      "ann_return_net": 0.3347594100586909,
+      "ann_vol": 0.31706041447285677,
+      "sharpe_gross": 1.8425413535357205,
+      "sharpe_net": 1.0558221549519524,
+      "max_drawdown_net": -0.2906667673924026,
+      "turnover_daily": 0.2128982999083783,
+      "cost_drag_annual": 0.24881764040484955,
+      "n_days": 517
+    },
+    "deflated_sharpe": 0.026768972828246276,
+    "capacity_net_sharpe": {
+      "2e+05": 1.2033876725043364,
+      "1e+06": 1.0558221549519524,
+      "5e+06": 0.6912701899454248,
+      "2e+07": 0.032913283770045515
+    },
+    "factor_alpha": {
+      "annual_alpha": 0.3225795106941461,
+      "alpha_t": 1.1592049178734973,
+      "betas": {
+        "mkt_ew": 0.06087404272676259,
+        "btc": -0.029160212431925386
+      },
+      "r_squared": 0.012280757641344509,
+      "n_obs": 518
+    }
+  }
+}
