@@ -1,0 +1,234 @@
+{
+ "stocks": {
+  "llm-rerun": {
+   "n": 460,
+   "pass": 7,
+   "rate": 0.015217391304347827,
+   "lo": 0.007390429156636631,
+   "hi": 0.031074133424844566,
+   "dup": 0.5891304347826087,
+   "surv": 0,
+   "cand": 2,
+   "runs": [
+    {
+     "dir": "stocks-llm-rerun",
+     "n": 460,
+     "pass": 7,
+     "dup": 271,
+     "surv": 0,
+     "cand": 2
+    }
+   ]
+  },
+  "random-uniform": {
+   "n": 460,
+   "pass": 30,
+   "rate": 0.06521739130434782,
+   "lo": 0.046061645889584085,
+   "hi": 0.09157473310726003,
+   "dup": 0.24565217391304348,
+   "surv": 0,
+   "cand": 10,
+   "runs": [
+    {
+     "dir": "stocks-random-uniform",
+     "n": 460,
+     "pass": 30,
+     "dup": 113,
+     "surv": 0,
+     "cand": 10
+    }
+   ]
+  },
+  "random-matched": {
+   "n": 460,
+   "pass": 47,
+   "rate": 0.10217391304347827,
+   "lo": 0.077709239076444,
+   "hi": 0.13322804770566837,
+   "dup": 0.2717391304347826,
+   "surv": 0,
+   "cand": 9,
+   "runs": [
+    {
+     "dir": "stocks-random-matched",
+     "n": 460,
+     "pass": 47,
+     "dup": 125,
+     "surv": 0,
+     "cand": 9
+    }
+   ]
+  },
+  "tests": [
+   {
+    "vs": "random-uniform",
+    "p": 0.00014259086983403187
+   },
+   {
+    "vs": "random-matched",
+    "p": 9.249659759592898e-09
+   }
+  ]
+ },
+ "crypto": {
+  "llm-rerun": {
+   "n": 200,
+   "pass": 0,
+   "rate": 0.0,
+   "lo": 1.734723475976807e-18,
+   "hi": 0.018845326377266575,
+   "dup": 0.345,
+   "surv": 0,
+   "cand": 0,
+   "runs": [
+    {
+     "dir": "crypto-llm-rerun",
+     "n": 200,
+     "pass": 0,
+     "dup": 69,
+     "surv": 0,
+     "cand": 0
+    }
+   ]
+  },
+  "random-uniform": {
+   "n": 400,
+   "pass": 6,
+   "rate": 0.015,
+   "lo": 0.006892291919440893,
+   "hi": 0.03233463358482672,
+   "dup": 0.2925,
+   "surv": 0,
+   "cand": 6,
+   "runs": [
+    {
+     "dir": "crypto-random-uniform",
+     "n": 200,
+     "pass": 3,
+     "dup": 57,
+     "surv": 0,
+     "cand": 3
+    },
+    {
+     "dir": "crypto-random-uniform-s2",
+     "n": 200,
+     "pass": 3,
+     "dup": 60,
+     "surv": 0,
+     "cand": 3
+    }
+   ]
+  },
+  "random-matched": {
+   "n": 200,
+   "pass": 5,
+   "rate": 0.025,
+   "lo": 0.010724719651761264,
+   "hi": 0.05717834040664198,
+   "dup": 0.28,
+   "surv": 3,
+   "cand": 5,
+   "runs": [
+    {
+     "dir": "crypto-random-matched",
+     "n": 200,
+     "pass": 5,
+     "dup": 56,
+     "surv": 3,
+     "cand": 5
+    }
+   ]
+  },
+  "tests": [
+   {
+    "vs": "random-uniform",
+    "p": 0.1857273879872809
+   },
+   {
+    "vs": "random-matched",
+    "p": 0.06093950240841397
+   }
+  ]
+ },
+ "perp": {
+  "llm-rerun": {
+   "n": 200,
+   "pass": 6,
+   "rate": 0.03,
+   "lo": 0.013820314340111346,
+   "hi": 0.06389429245451925,
+   "dup": 0.225,
+   "surv": 1,
+   "cand": 6,
+   "runs": [
+    {
+     "dir": "perp-llm-rerun",
+     "n": 200,
+     "pass": 6,
+     "dup": 45,
+     "surv": 1,
+     "cand": 6
+    }
+   ]
+  },
+  "random-uniform": {
+   "n": 400,
+   "pass": 24,
+   "rate": 0.06,
+   "lo": 0.040647970113724695,
+   "hi": 0.0877228489004562,
+   "dup": 0.2525,
+   "surv": 5,
+   "cand": 12,
+   "runs": [
+    {
+     "dir": "perp-random-uniform",
+     "n": 200,
+     "pass": 16,
+     "dup": 51,
+     "surv": 5,
+     "cand": 12
+    },
+    {
+     "dir": "perp-random-uniform-s2",
+     "n": 200,
+     "pass": 8,
+     "dup": 50,
+     "surv": 0,
+     "cand": 0
+    }
+   ]
+  },
+  "random-matched": {
+   "n": 200,
+   "pass": 14,
+   "rate": 0.07,
+   "lo": 0.042152171828342806,
+   "hi": 0.11405480885610647,
+   "dup": 0.16,
+   "surv": 3,
+   "cand": 7,
+   "runs": [
+    {
+     "dir": "perp-random-matched",
+     "n": 200,
+     "pass": 14,
+     "dup": 32,
+     "surv": 3,
+     "cand": 7
+    }
+   ]
+  },
+  "tests": [
+   {
+    "vs": "random-uniform",
+    "p": 0.16273400696102658
+   },
+   {
+    "vs": "random-matched",
+    "p": 0.10620863572856883
+   }
+  ]
+ }
+}
