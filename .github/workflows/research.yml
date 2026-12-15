@@ -1,4 +1,5 @@
 name: research
+run-name: research ${{ inputs.dataset }} ${{ inputs.stage }} ${{ inputs.generator }} ${{ inputs.tag }}
 # Data download, panel build and agent discovery on GitHub's runners, so no laptop does heavy
 # work. The trial log (every formula ever scored: the multiple-testing family) and the holdout
 # seal live on the research-runs branch and are restored before, and pushed after, every run.
