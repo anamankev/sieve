@@ -16,7 +16,7 @@ on:
       stage:
         type: choice
         description: nvidia-eval reads the stocks run dirs (dataset is ignored) and writes runs/nvidia-eval
-        options: [discover, validate, nvidia-eval, holdout]
+        options: [discover, validate, rescore, nvidia-eval, holdout]
         default: discover
       iterations:
         type: number
@@ -183,6 +183,11 @@ jobs:
           [ -e "$RUN_DIR/config.json" ] || cp "runs/$DATASET/config.json" "$RUN_DIR/"
           uv run sieve --dataset "$DATASET" --runs "$RUN_DIR" validate
           uv run python scripts/summarize_validation.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Corrected re-validation after a code fix (decision 26; written beside the originals)
+        if: ${{ env.HARNESS == 'true' && inputs.stage == 'rescore' }}
+        run: |
+          [ -e "$RUN_DIR/config.json" ] || cp "runs/$DATASET/config.json" "$RUN_DIR/"
+          uv run sieve --dataset "$DATASET" --runs "$RUN_DIR" validate --corrected
       - name: Holdout (one shot per run dir; rule pre-registered in docs/decisions.md row 25)
         if: ${{ inputs.stage == 'holdout' }}
         run: |
@@ -204,7 +209,7 @@ jobs:
           for dir in "runs/$DATASET" "$RUN_DIR"; do
             [ -d "$dir" ] || continue
             mkdir -p "../log/$dir"
-            for f in registry candidates.json validation.json combination.json holdout.json; do
+            for f in registry candidates.json validation.json combination.json holdout.json validation_corrected.json combination_corrected.json; do
               [ -e "$dir/$f" ] && cp -r "$dir/$f" "../log/$dir/"
             done
           done

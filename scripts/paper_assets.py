@@ -60,7 +60,9 @@ def passes(r: dict) -> bool:
 
 
 def survivors(run: Path) -> tuple[int, int]:
-    f = run / "validation.json"
+    f = run / "validation_corrected.json"  # decision 26: re-scored with the cost cap
+    if not f.exists():
+        f = run / "validation.json"
     if not f.exists():
         return 0, 0
     rows = json.loads(f.read_text())
