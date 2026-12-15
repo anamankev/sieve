@@ -1,0 +1,6 @@
+[
+  {
+    "formula": "TS_Argmax(adv, 63)",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
