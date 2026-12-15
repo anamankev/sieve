@@ -1,0 +1,143 @@
+[
+  {
+    "formula": "Max(Max(TS_Argmax(low, 252), Inv(open)), Scale(returns))",
+    "formula_id": "e98c95c020fb527a",
+    "period": "validation",
+    "ic": {
+      "1": {
+        "horizon": 1,
+        "mean_ic": 0.028011554730386582,
+        "nw_t": 5.4404217269006505,
+        "ic_ir_annual": 3.814726017588645,
+        "hit_rate": 0.5931232091690545,
+        "n_days": 698
+      },
+      "5": {
+        "horizon": 5,
+        "mean_ic": 0.038584015985234074,
+        "nw_t": 3.9763585517101734,
+        "ic_ir_annual": 2.278063705375708,
+        "hit_rate": 0.6340057636887608,
+        "n_days": 694
+      },
+      "21": {
+        "horizon": 21,
+        "mean_ic": 0.05808509302877598,
+        "nw_t": 3.2676593227284156,
+        "ic_ir_annual": 1.9006705642891706,
+        "hit_rate": 0.6887905604719764,
+        "n_days": 678
+      }
+    },
+    "backtest": {
+      "ann_return_gross": 0.16010489734624392,
+      "ann_return_net": -0.15105701359671186,
+      "ann_vol": 0.3442351926786271,
+      "sharpe_gross": 0.46490837448922706,
+      "sharpe_net": -0.43881920503618127,
+      "max_drawdown_net": -0.642635239180855,
+      "turnover_daily": 0.09019978468582131,
+      "cost_drag_annual": 0.3111619109429557,
+      "n_days": 698
+    },
+    "rank_autocorr": 0.9768333371907993,
+    "p_value": 3.4989295357954606e-05,
+    "sharpe_daily_net": -0.023063713057664994,
+    "bh_discovery": true,
+    "survives": false
+  },
+  {
+    "formula": "TS_Argmax(Power(Decay_Linear(open, 252), 0.5), 5)",
+    "formula_id": "1b3b1a6b4c572f5a",
+    "period": "validation",
+    "ic": {
+      "1": {
+        "horizon": 1,
+        "mean_ic": 0.034148684385952095,
+        "nw_t": 6.327145830387539,
+        "ic_ir_annual": 4.218732160912764,
+        "hit_rate": 0.6034985422740525,
+        "n_days": 686
+      },
+      "5": {
+        "horizon": 5,
+        "mean_ic": 0.038906573886495044,
+        "nw_t": 3.7374528999228622,
+        "ic_ir_annual": 2.287228229174714,
+        "hit_rate": 0.6129032258064516,
+        "n_days": 682
+      },
+      "21": {
+        "horizon": 21,
+        "mean_ic": 0.045143052865313955,
+        "nw_t": 2.7465970493661622,
+        "ic_ir_annual": 1.49617942438905,
+        "hit_rate": 0.6546546546546547,
+        "n_days": 666
+      }
+    },
+    "backtest": {
+      "ann_return_gross": NaN,
+      "ann_return_net": NaN,
+      "ann_vol": NaN,
+      "sharpe_gross": NaN,
+      "sharpe_net": NaN,
+      "max_drawdown_net": NaN,
+      "turnover_daily": NaN,
+      "cost_drag_annual": NaN,
+      "n_days": 0
+    },
+    "rank_autocorr": 0.9483864738249038,
+    "p_value": 9.294694946508205e-05,
+    "sharpe_daily_net": NaN,
+    "bh_discovery": true,
+    "survives": false
+  },
+  {
+    "formula": "Max((spread / close), TS_Sum(TS_Argmax(low, 252), 252))",
+    "formula_id": "44f9d8d8f33303cf",
+    "period": "validation",
+    "ic": {
+      "1": {
+        "horizon": 1,
+        "mean_ic": -0.003394066679724076,
+        "nw_t": -0.6198756714635726,
+        "ic_ir_annual": -0.452245897521269,
+        "hit_rate": 0.4684813753581662,
+        "n_days": 698
+      },
+      "5": {
+        "horizon": 5,
+        "mean_ic": 0.002469410630004884,
+        "nw_t": 0.2149031781096398,
+        "ic_ir_annual": 0.14900562484417457,
+        "hit_rate": 0.49279538904899134,
+        "n_days": 694
+      },
+      "21": {
+        "horizon": 21,
+        "mean_ic": 0.022391964603381893,
+        "nw_t": 0.9577282432652533,
+        "ic_ir_annual": 0.6082070151116002,
+        "hit_rate": 0.5501474926253688,
+        "n_days": 678
+      }
+    },
+    "backtest": {
+      "ann_return_gross": 0.2702069823017476,
+      "ann_return_net": 0.05632344534441937,
+      "ann_vol": 0.33207909722829376,
+      "sharpe_gross": 0.8139257961841376,
+      "sharpe_net": 0.16960852343470087,
+      "max_drawdown_net": -0.41684378269838196,
+      "turnover_daily": 0.04270450481504627,
+      "cost_drag_annual": 0.21388353695732826,
+      "n_days": 698
+    },
+    "rank_autocorr": 0.9976179501947384,
+    "p_value": 0.4149214035047494,
+    "sharpe_daily_net": 0.00876087149709204,
+    "bh_discovery": false,
+    "survives": false
+  }
+]
