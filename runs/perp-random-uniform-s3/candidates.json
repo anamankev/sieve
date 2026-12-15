@@ -1,0 +1,22 @@
+[
+  {
+    "formula": "TS_Corr(Scale(Sign(funding)), (TS_Std(high, 10) + TS_Delta(open, 5)), 21)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Scale(taker_buy_ratio)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "-(spread)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Sum(taker_buy_ratio, 126)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Abs(Winsorize(CS_Zscore(dollar_volume), 3))",
+    "hypothesis": "random baseline (uniform)"
+  }
+]
