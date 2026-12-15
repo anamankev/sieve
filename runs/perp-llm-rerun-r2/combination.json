@@ -1,0 +1,52 @@
+{
+  "id": "f440138ea6014b29",
+  "formulas": [
+    "Scale(CS_Zscore((TS_Return(close, 10) * CS_Zscore(Inv(TS_Mean(spread, 20))))))",
+    "Scale(CS_Zscore((TS_Zscore(funding, 20) * CS_Zscore(Inv(TS_Mean(spread, 20))))))",
+    "Scale(CS_Zscore(-((TS_Return(close, 20) * CS_Zscore(TS_Mean(spread, 20))))))"
+  ],
+  "weights": [
+    0.2802030363762607,
+    0.3934179138814429,
+    0.3263790497422964
+  ],
+  "validation_in_sample": {
+    "period": "validation",
+    "ic": {
+      "horizon": 5,
+      "mean_ic": 0.030002680864055567,
+      "nw_t": 2.260107551424716,
+      "ic_ir_annual": 1.5545276207558905,
+      "hit_rate": 0.5847953216374269,
+      "n_days": 513
+    },
+    "backtest": {
+      "ann_return_gross": 0.2148861000012155,
+      "ann_return_net": -0.03659946775776544,
+      "ann_vol": 0.34365032715917665,
+      "sharpe_gross": 0.6259772143222551,
+      "sharpe_net": -0.10650205998731027,
+      "max_drawdown_net": -0.4561130227132294,
+      "turnover_daily": 0.21137330754352035,
+      "cost_drag_annual": 0.251485567758981,
+      "n_days": 517
+    },
+    "deflated_sharpe": 1.3597852919806092e-05,
+    "capacity_net_sharpe": {
+      "2e+05": 0.03490503999681769,
+      "1e+06": -0.10650205998731027,
+      "5e+06": -0.45575557042402876,
+      "2e+07": -1.0862699740249042
+    },
+    "factor_alpha": {
+      "annual_alpha": -0.06389495720464092,
+      "alpha_t": -0.2240860213836229,
+      "betas": {
+        "mkt_ew": 0.041970102779393524,
+        "btc": 0.0033715188778886407
+      },
+      "r_squared": 0.00890609544978005,
+      "n_obs": 518
+    }
+  }
+}
