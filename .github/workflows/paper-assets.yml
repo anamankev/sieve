@@ -1,0 +1,30 @@
+name: paper-assets
+# Recomputes the paper's ablation tables, tests and figures from the trial logs on research-runs
+# and commits them to docs/paper/generated on main. The paper workflow then rebuilds the PDFs.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paper-assets
+  cancel-in-progress: false
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: git fetch origin research-runs && git worktree add ../log origin/research-runs
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run --with matplotlib python scripts/paper_assets.py ../log/runs docs/paper/generated | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the generated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/paper/generated
+          git diff --cached --quiet && exit 0
+          git commit -m "Paper assets from the trial logs (run ${{ github.run_id }})"
+          for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase origin main; done
