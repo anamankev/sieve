@@ -1,0 +1,14 @@
+[
+  {
+    "formula": "(TS_Argmax(Sqrt(returns), 252) + TS_Return(Winsorize(returns, 3), 5))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Argmax(adv, 252)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Argmax(adv, 63)",
+    "hypothesis": "random baseline (matched)"
+  }
+]
