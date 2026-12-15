@@ -13,7 +13,7 @@ jobs:
       - name: Fetch the ACL style files (acl-org/acl-style-files)
         run: |
           for f in acl.sty acl_natbib.bst; do
-            curl -fsSL "https://raw.githubusercontent.com/acl-org/acl-style-files/master/latex/$f" -o "docs/paper/$f"
+            curl -fsSL "https://raw.githubusercontent.com/acl-org/acl-style-files/master/$f" -o "docs/paper/$f"
           done
       - uses: xu-cheng/latex-action@v3
         with:
