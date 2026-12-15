@@ -1,0 +1,54 @@
+\section{The Formula Language}\label{app:dsl}
+A formula is an expression tree of at most 40 nodes and depth eight whose leaves are panel fields or numeric constants with at most four decimals. Table~\ref{tab:ops} lists the operators. Time-series operators take a window in trading days, and every operator at day $t$ reads only data dated $t$ or earlier. Cross-sectional operators act across the universe on each day; the backtest ranks the final signal cross-sectionally, so monotone transformations of a whole formula do not change its portfolio. The random generator draws windows from $\{5,10,21,63,126,252\}$ and nests operators to depth three.
+
+\begin{wtable}
+\centering\small
+\begin{tabular}{@{}lp{0.72\textwidth}@{}}
+\toprule
+Class & Operators \\
+\midrule
+Elementwise & \texttt{Abs}, \texttt{Sign}, \texttt{Log} (signed), \texttt{Sqrt} (signed), \texttt{Inv}, \texttt{Power}, \texttt{Clip}, \texttt{Max}, \texttt{Min}, \texttt{If\_Then\_Else}, arithmetic and comparisons \\
+Time series & \texttt{Delay}, \texttt{TS\_Delta}, \texttt{TS\_Return}, \texttt{TS\_Mean}, \texttt{TS\_Sum}, \texttt{TS\_Std}, \texttt{TS\_Zscore}, \texttt{TS\_Skew}, \texttt{TS\_Min}, \texttt{TS\_Max}, \texttt{TS\_Argmin}, \texttt{TS\_Argmax}, \texttt{TS\_Rank}, \texttt{TS\_Corr}, \texttt{TS\_Cov}, \texttt{TS\_Beta}, \texttt{Decay\_Linear}, \texttt{EMA} \\
+Cross-sectional & \texttt{Rank}, \texttt{Scale}, \texttt{CS\_Demean}, \texttt{CS\_Zscore} \\
+\midrule
+Fields, all & \texttt{open}, \texttt{high}, \texttt{low}, \texttt{close}, \texttt{returns}, \texttt{dollar\_volume}, \texttt{spread}, \texttt{volatility}, \texttt{adv} \\
+Fields, crypto & \texttt{trades}, \texttt{taker\_buy\_ratio}; perpetuals add \texttt{funding} and \texttt{basis} \\
+Fields, equities & \texttt{turnover}, \texttt{mktcap}, \texttt{book\_to\_market}, \texttt{earnings\_yield}, \texttt{sales\_to\_price}, \texttt{gross\_profitability}, \texttt{roe}, \texttt{accruals}, \texttt{leverage}, \texttt{asset\_growth}, \texttt{sue}, \texttt{days\_since\_filing}, \texttt{short\_volume\_ratio} \\
+\bottomrule
+\end{tabular}
+\caption{Operators and fields of the formula language.}
+\label{tab:ops}
+\end{wtable}
+
+Accounting fields come from 10-K and 10-Q filings and become usable on the trading day after filing; a filing older than about fifteen months no longer counts. Standardized unexpected earnings is the change in quarterly earnings per share from a year earlier divided by the standard deviation of the eight preceding such changes, scaled by price when fewer than four changes exist. The short-volume ratio is FINRA's daily short volume divided by total reported volume, lagged one session and carried forward for at most five sessions.
+
+\section{The Prompt}\label{app:prompt}
+Each iteration sends the model a system message, an operator reference, the field list with one-line descriptions, a summary of its own past trials, and a request for five new formulas with a one-sentence hypothesis each. The system message reads: ``You are a quantitative researcher designing daily cross-sectional trading signals. A higher signal value means you expect a higher return over the next week relative to the other assets in the universe. You never see data, only aggregate scores of your past formulas.'' The trial summary contains, for each past formula, its development mean IC at horizons of one, five, and 21 days rounded to four decimals, its five-day IC $t$-statistic and its gross and net Sharpe ratios rounded to two, and its daily turnover rounded to three, together with the reason for any rejection, including the formula it duplicated; it also names the fields the model has used most often. A guard rejects any prompt that exceeds 12,000 characters or 600 numbers, or that carries a number with more than four decimals, so that no price or return series can reach the model. Replies that fail to parse are returned to the model with the parser's error message.
+
+\section{Decision Log}\label{app:decisions}
+Table~\ref{tab:decisions} summarizes the entries of the decision log that bear on the results. The log records the reason for each decision and the alternative rejected, and the full log is part of the code release.
+
+\begin{wtable}
+\centering\small
+\begin{tabular}{@{}rlp{0.72\textwidth}@{}}
+\toprule
+Entry & Date & Decision \\
+\midrule
+12 & 2026-12-11 & Combination weights proportional to the validation $t$-statistics of survivors, frozen before the holdout. \\
+16 & 2026-12-12 & Crypto splits with 31-day embargoes between development, validation, and holdout. \\
+17 & 2026-12-12 & Liquidity-scaled equity half-spread replaces range-based estimators, which charged Apple 40 basis points; made after development results were seen. \\
+19 & 2026-12-12 & Duplicate rejection at absolute rank correlation 0.9; duplicates still count as trials. \\
+21 & 2026-12-12 & Generator ablation specified before any random run: same loop, gate, duplicate control, and logging; separate false-discovery families. \\
+22 & 2026-12-13 & Fresh LLM arm on the final configuration with the same trial budget as the random arms. \\
+23 & 2026-12-13 & Line-by-line reproduction of NVIDIA's evaluator, used only to measure its acceptance rate. \\
+24 & 2026-12-13 & Crypto ablation specified before any run: three arms per market, 200 trials each. \\
+25 & 2026-12-13 & Crypto holdout rule specified before opening: one-sided $p<0.0125$ and positive net Sharpe ratio. \\
+26 & 2026-12-15 & Replications specified before any replicate ran; cost of a trade capped at its notional after the impact error was found; corrected re-scoring of opened runs. \\
+\bottomrule
+\end{tabular}
+\caption{Decision log entries relevant to the results.}
+\label{tab:decisions}
+\end{wtable}
+
+\section{Frozen Combinations}\label{app:combos}
+The spot combination found by the random generator with matched fields weights three formulas by 0.374, 0.337, and 0.288: \texttt{TS\_Min(returns, 63)}; \texttt{TS\_Argmax(TS\_Corr(dollar\_volume, dollar\_volume, 10), 21) + (If\_Then\_Else(returns < dollar\_volume, returns, adv) $-$ TS\_Cov(returns, dollar\_volume, 252))}; and \texttt{TS\_Std(TS\_Argmax(TS\_Argmin(adv, 63), 5), 252)}. The first is the 63-day worst daily return. The second reduces, because its first term is constant and its conditional almost always selects \texttt{returns}, to the daily return minus its one-year covariance with dollar volume, and the third measures how irregularly a coin's liquidity troughs recur. The perpetual LLM combination is the single formula \texttt{CS\_Zscore(TS\_Mean((taker\_buy\_ratio $-$ 0.5) $\times$ TS\_Std(returns, 20), 10))}, a volatility-scaled order-flow imbalance. The two random perpetual combinations draw on the same ingredients, the taker-buy ratio, funding, and basis, in less interpretable forms.

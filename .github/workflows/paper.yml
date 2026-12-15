@@ -10,20 +10,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the ACL style files (acl-org/acl-style-files)
+        run: |
+          for f in acl.sty acl_natbib.bst; do
+            curl -fsSL "https://raw.githubusercontent.com/acl-org/acl-style-files/master/latex/$f" -o "docs/paper/$f"
+          done
       - uses: xu-cheng/latex-action@v3
         with:
           root_file: |
             main.tex
+            acl.tex
             grant_proposal.tex
             proposal.tex
           working_directory: docs/paper
           latexmk_use_pdflatex: true
       - name: Fail on undefined citations or references
-        run: "! grep -E 'Citation .* undefined|Reference .* undefined' docs/paper/main.log"
+        run: |
+          ! grep -E 'Citation .* undefined|Reference .* undefined' docs/paper/main.log docs/paper/acl.log
+          grep -h 'Output written' docs/paper/main.log docs/paper/acl.log
       - uses: actions/upload-artifact@v4
         with:
           name: paper
           path: |
             docs/paper/main.pdf
+            docs/paper/acl.pdf
             docs/paper/grant_proposal.pdf
             docs/paper/proposal.pdf
