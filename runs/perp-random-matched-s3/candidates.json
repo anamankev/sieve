@@ -1,0 +1,34 @@
+[
+  {
+    "formula": "TS_Min(taker_buy_ratio, 63)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(If_Then_Else((CS_Demean(returns) > returns), Inv(funding), -(funding)) + (Winsorize(funding, 2) + -(funding)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "If_Then_Else((TS_Max(TS_Return(funding, 21), 126) > TS_Rank(If_Then_Else((funding < funding), funding, returns), 10)), (-(funding) * TS_Rank(returns, 10)), funding)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(returns + Inv(funding))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(EMA((taker_buy_ratio / funding), 10) / Min((basis + funding), funding))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Sum(taker_buy_ratio, 63)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Min(((funding - basis) - CS_Zscore(funding)), funding)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(Power(TS_Min(funding, 21), 2) * (TS_Rank(funding, 21) * TS_Std(funding, 252)))",
+    "hypothesis": "random baseline (matched)"
+  }
+]
