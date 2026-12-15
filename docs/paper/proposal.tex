@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,enumitem,hyperref,titlesec}
+\setlist{nosep,leftmargin=1.4em}
+\titlespacing*{\section}{0pt}{1.1em}{0.4em}
+\hypersetup{colorlinks,linkcolor=black,urlcolor=blue!50!black}
+\newcommand{\blank}[1]{\textbf{[#1]}}
+
+\begin{document}
+\begin{center}
+{\large Summer Provost's Undergraduate Research Fellowship --- Proposal}\\[0.6em]
+{\Large\bfseries Do AI Agents Discover Real Trading Signals?}\\[0.2em]
+{\large A Pre-Registered Audit of LLM-Driven Alpha Mining}\\[0.8em]
+\begin{tabular}{rl}
+Applicant: & \blank{name, class year, major}\\
+Faculty mentor: & \blank{name, department}\\
+Duration: & 8 weeks (7 research, 1 write-up), Summer 2027
+\end{tabular}
+\end{center}
+
+\section*{Summary}
+Technology companies now ship AI agents that ``discover'' stock-trading signals. NVIDIA's open-source Quantitative Signal Discovery Agent is one example. A large language model (LLM) writes a formula, software backtests it, and the agent keeps the best performer. Running hundreds of trials on the same historical data is the textbook recipe for false discoveries.
+
+Since December 2026 I have built \emph{sieve}, an open-source harness that runs this agent under professional quantitative-research standards:
+\begin{itemize}
+\item data that includes bankrupt and delisted companies;
+\item trading costs on every trade;
+\item a statistical correction for every test ever run;
+\item a final test period locked in code until the end.
+\end{itemize}
+Across 643 agent-written signals in cryptocurrency and U.S.\ stocks, 6 passed the in-sample test and \textbf{0 survived on unseen data}.
+
+In 8 weeks I will answer three questions with pre-specified tests:
+\begin{enumerate}
+\item Does the LLM beat a random formula generator given the same 460-trial budget?
+\item Does the answer hold in all three markets: U.S.\ stocks, crypto spot and crypto perpetual futures?
+\item Does any surviving signal earn a positive after-cost return on the sealed holdout?
+\end{enumerate}
+
+\noindent Deliverables:
+\begin{itemize}
+\item an arXiv preprint;
+\item a workshop submission to FinNLP @ ACL 2027 (due April 23, 2027) or ACM ICAIF 2027;
+\item the public harness with every trial logged;
+\item a URCC Symposium talk.
+\end{itemize}
+
+\section*{Background and Significance}
+\textbf{The problem.} Harvey, Liu and Zhu (2016) showed that most published stock-return factors fail a correction for the number of ideas tried. Hou, Xue and Zhang (2020) found that 65\% of 452 anomalies fail to replicate. Bailey and L\'opez de Prado (2014) proved that the best of $N$ backtests is biased upward and introduced the deflated Sharpe ratio to correct it. An automated agent raises $N$ from dozens to thousands.
+
+\medskip\noindent\textbf{Seven flaws in the existing agent.} My audit of NVIDIA's code found:
+\begin{enumerate}
+\item It trades only today's S\&P 500, so failed companies are missing (survivorship bias).
+\item It selects the best signal on the same data that scores it.
+\item Its $t$-statistics ignore overlapping returns, which overstates significance by about $\sqrt5$.
+\item It charges no trading costs.
+\item It applies no multiple-testing correction.
+\item It executes model-written Python directly.
+\item Two of its operators read future data.
+\end{enumerate}
+
+\medskip\noindent\textbf{What sieve changes.}
+\begin{itemize}
+\item The LLM writes formulas in a 40-operator language that sieve parses itself, and no model output is executed.
+\item Every operator passes a test proving it uses only past data.
+\item Signals are scored on a development period. Those with Newey--West $t \ge 2.0$ and a positive after-cost Sharpe ratio are tested once on a validation period, with a Benjamini--Hochberg false-discovery rate of 10\% across every validation test ever run.
+\item The holdout opens exactly once, and a second attempt raises an error.
+\item The model sees only rounded development-period statistics.
+\item All 643 trials and 21 dated methodology decisions are public.
+\end{itemize}
+
+\medskip\noindent\textbf{Results to date.}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Market & Signals tested & Passed development & Survived validation\\
+\midrule
+Crypto spot (713 coins) & 109 & 0 & ---\\
+Crypto perpetual futures (930 contracts) & 74 & 0 & ---\\
+U.S.\ stocks (1,000 largest, 2017--2023) & 460 & 6 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Four findings so far:
+\begin{enumerate}
+\item \textbf{Spread estimates.} The Corwin--Schultz and Abdi--Ranaldo estimators put Apple's 2019 bid-ask spread at 40 basis points, against roughly 1 quoted. They measure volatility, and they overstate large-company trading costs about 40-fold.
+\item \textbf{Costs.} Post-earnings drift ($t=2.17$) and short-sale volume ($t=2.47$) predict returns, yet lose money after costs, with Sharpe ratios of $-0.57$ and $-3.51$.
+\item \textbf{Regime shift.} The value factor returned $-8.5\%$ a year in 2017--21, $+27\%$ in 2022 and $-11\%$ in 2023. Every candidate's development edge reversed in validation.
+\item \textbf{Power.} A two-year validation window can confirm only signals with a Sharpe ratio above about 1.5. A real but modest factor (Sharpe 0.5) cannot pass it, We report this limit as a finding and size every test against it.
+\end{enumerate}
+
+\section*{Aims and Success Criteria}
+\textbf{Aim 1 --- LLM against random generators (weeks 1--3).} The LLM and two random generators each get 460 trials on identical data. One generator draws data fields uniformly. The other draws fields at the LLM's own frequencies, which isolates the model's skill at combining inputs from its choice of inputs.
+\begin{itemize}
+\item \emph{Measures:} development pass rate with Wilson 95\% intervals, the median and 90th-percentile $t$-statistic, and the best deflated Sharpe ratio.
+\item \emph{Conclusion rule:} the LLM is better only if its pass-rate interval lies entirely above both baselines' intervals.
+\end{itemize}
+
+\medskip\noindent\textbf{Aim 2 --- Three markets (weeks 3--5).} Repeat Aim 1 on crypto spot (713 coins, 2018--2026) and crypto perpetual futures (930 contracts, 2020--2026) with the same budget, gate and decision rule.
+\begin{itemize}
+\item \emph{Panel check:} momentum, value and profitability reproduce their published signs on U.S.\ stocks before the agent runs (already logged).
+\item \emph{Power:} for each market, report the smallest Sharpe ratio its validation window can detect at 80\% power.
+\item \emph{Runs:} the agent and both baselines run 460 trials in each market.
+\end{itemize}
+
+\medskip\noindent\textbf{Aim 3 --- Holdout and ablations (weeks 5--7).}
+\begin{itemize}
+\item Week 5: freeze the design in the dated decision log, then run two ablations. One turns off the duplicate filter, and the other uses a smaller Nemotron model.
+\item Week 6: open the holdout exactly once.
+\item Week 7: robustness checks:
+  \begin{itemize}
+  \item costs $\times0.5$ and $\times2$;
+  \item universes of 500 and 2,000 stocks;
+  \item each decade separately.
+  \end{itemize}
+\item \emph{Reporting:} every holdout result is reported, positive or negative.
+\end{itemize}
+
+\section*{Methods}
+\begin{itemize}
+\item \textbf{Data:}
+  \begin{itemize}
+  \item Binance public market data;
+  \item Alpaca daily stock bars;
+  \item SEC financial statements (usable the day after filing);
+  \item FINRA daily short-sale volume;
+  \item Ken French factor returns;
+  \end{itemize}
+\item \textbf{Statistics:}
+  \begin{itemize}
+  \item daily rank information coefficient at 1, 5 and 21 days with Newey--West standard errors;
+  \item a top-minus-bottom-decile long-short portfolio, net of a liquidity-scaled spread, square-root market impact, SEC fees and a 1\% annual short-borrow cost;
+  \item capacity from \$1M to \$200M;
+  \item Fama--French five-factor and momentum alpha;
+  \item Benjamini--Hochberg at $q=0.10$;
+  \item the deflated Sharpe ratio.
+  \end{itemize}
+\item \textbf{Compute:} GitHub Actions and NVIDIA's free Nemotron API, at a cost of \$0. Every run records its commit and configuration and can be reproduced from them.
+\item \textbf{Pre-registration:} Aims 1--3, their measures and their decision rules are fixed in the decision log before the runs. The two mid-project changes (cost model, duplicate filter) are disclosed, with trial counts before and after each.
+\end{itemize}
+
+\section*{Timeline}
+\begin{center}
+\begin{tabularx}{\textwidth}{c X X}
+\toprule
+Week & Work & Done when\\
+\midrule
+1 & Aim 1 runs on U.S.\ stocks & $3\times460$ trials logged\\
+2 & Aim 1 validation and FDR & Validation report for all 3 generators\\
+3 & Aim 1 analysis & Pass-rate table with intervals\\
+4 & Aim 2 runs on crypto spot and perpetuals & $2\times3\times460$ trials logged\\
+5 & Aim 2 validation; freeze the design; ablations & Decision-log entry signed off by mentor\\
+6 & Open the holdout once & Holdout report generated\\
+7 & Robustness checks; figures & 6 robustness tables\\
+8 & Write the paper; mentor review; submit & arXiv ID; workshop submission; URCC slides\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Deliverables}
+\begin{enumerate}
+\item An 8-page paper on arXiv (q-fin.ST, cross-listed to cs.LG), also submitted to FinNLP @ ACL 2027 or ACM ICAIF 2027.
+\item The open-source harness (Apache-2.0) with documentation, every trial log and the decision log.
+\item A talk at the Brandeis URCC Symposium.
+\end{enumerate}
+
+\section*{Applicant Preparation}
+\blank{Two or three concrete sentences: statistics, econometrics and machine-learning courses with grades; the programming languages used; sieve built since December 2026 --- 643 logged trials across 3 markets and 21 recorded design decisions.}
+
+\section*{Mentoring Plan}
+\begin{itemize}
+\item A 30-minute weekly meeting with \blank{mentor} to review results against the timeline.
+\item The mentor signs off on the frozen design in week 5, before the holdout opens.
+\item The mentor reviews the paper draft in week 8.
+\item The mentor serves as arXiv endorser.
+\end{itemize}
+\end{document}

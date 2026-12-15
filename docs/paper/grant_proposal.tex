@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,lmodern,microtype,booktabs,enumitem,hyperref,titlesec}
+\setlist{itemsep=2pt,topsep=3pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\hypersetup{colorlinks,urlcolor=teal,linkcolor=teal}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Do AI Agents Discover Real Trading Signals?\\[2pt] An Audit of LLM-Driven Alpha Mining}\\[8pt]
+Summer Provost's Undergraduate Research Fellowship --- Proposal\\[4pt]
+\textbf{Applicant:} Kelvin Godwin Anaman, rising sophomore\\ \textbf{Major:} Quantitative Economics and Applied Mathematics, minor in Computer Science \quad \quad \textbf{Faculty mentor:} Professor Joseph Assan\\
+\textbf{Duration:} 9--10 weeks, Summer 2027 (7--8 weeks research, 2 weeks presentation preparation)
+\end{center}
+
+\section*{Summary}
+Large language models (LLMs) are now being sold as automated researchers that can discover profitable stock-trading signals. NVIDIA's Quantitative Signal Discovery Agent is one example. These systems report discoveries using evaluation methods that finance research has long recognized as producing false positives. The errors include testing on stocks that survived to today, ignoring trading costs, and selecting the best of hundreds of attempts without correcting for multiple testing.
+
+I built \emph{sieve}, an open-source research harness that runs such an agent under rigorous conditions:
+\begin{itemize}
+\item point-in-time data that includes delisted companies;
+\item realistic transaction costs;
+\item statistics that correct for overlapping returns and for every trial ever run;
+\item a sealed final test period that can be opened only once.
+\end{itemize}
+
+Preliminary results across 1,100+ logged trials on US stocks and cryptocurrency are striking. None of the agent's candidate signals survived out-of-sample validation. More surprisingly, a random formula generator given the same budget passed the in-sample screen at least as often as the LLM.
+
+This summer I will test whether these results hold over decades of data rather than a few years, compare LLMs of different sizes, and measure how much each safeguard matters. The output will be an arXiv preprint, a conference submission, and a presentation at the Brandeis URCC Symposium.
+
+\section*{Background and Significance}
+Academic finance has documented hundreds of ``anomalies'' that predict stock returns. Replication studies (Harvey, Liu \& Zhu 2016; Hou, Xue \& Zhang 2020) find that many are false discoveries produced by data mining. LLM agents automate that data mining at a scale no human team could reach, so the problem gets worse unless evaluation keeps up.
+
+My audit of NVIDIA's public blueprint found seven concrete flaws, including:
+\begin{itemize}
+\item survivorship bias;
+\item selecting signals on the same data used to score them;
+\item $t$-statistics overstated by about $2\times$ on overlapping returns;
+\item no trading costs;
+\item executing model-written code without restriction.
+\end{itemize}
+
+The project matters for two audiences. For researchers, it provides a rigorous, reusable benchmark for any claim that AI discovers alpha. For practitioners, it gives the field's first measured comparison of LLM search against a random baseline under identical controls.
+
+\section*{Preliminary Work (completed Fall 2026)}
+\begin{itemize}
+\item \textbf{Harness.}
+  \begin{itemize}
+  \item Signals are formulas in a small language that is parsed rather than executed, and every operator is tested to use only past data.
+  \item Statistics: Newey--West HAC $t$-statistics; Benjamini--Hochberg false-discovery control over all validation tests; the deflated Sharpe ratio; a holdout period sealed by the file system.
+  \item The LLM only ever sees rounded results from the development period.
+  \end{itemize}
+\item \textbf{Data.}
+  \begin{itemize}
+  \item US stocks (2017--2026) from free sources: Alpaca market data, SEC financial statements, and FINRA short-sale volume.
+  \item 713 cryptocurrencies, including delisted coins.
+  \item 930 crypto perpetual futures with funding payments.
+  \end{itemize}
+\item \textbf{Findings so far.}
+  \begin{enumerate}
+  \item 0 of 6 stock candidates survived validation on 2022--23.
+  \item Commonly used range-based spread estimators overstate large-cap trading costs about $40\times$: Apple in 2019 reads 40\,bp against roughly 1\,bp actual.
+  \item A two-year validation window can confirm only very strong signals (Sharpe $\gtrsim 1.5$).
+  \item Random formulas passed the in-sample screen at 6.5--10.2\%, against 5.9\% for the LLM.
+  \end{enumerate}
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lrcr}
+\toprule
+Generator & Trials & In-sample pass rate (95\% CI) & Best net Sharpe\\
+\midrule
+LLM (Nemotron) & 460 & 5.9\% [4.1, 8.4] & 0.67\\
+Random, uniform fields & 460 & 6.5\% [4.6, 9.2] & 0.70\\
+Random, LLM's field mix & 460 & 10.2\% [7.8, 13.3] & 0.80\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Research Aims}
+\begin{enumerate}
+\item \textbf{Long-horizon replication.} Rerun the study on CRSP data from 1963 onward via WRDS, with multi-decade development, validation and holdout periods. This tests whether the null result reflects a short sample or a real absence of discoverable signal.
+\item \textbf{Generator ablation.} Compare a large LLM (Nemotron Ultra, 550B), a small LLM (Nemotron Lightning, 30B), and two random baselines at equal trial budgets. Measure in-sample pass rate, out-of-sample survival, and net-of-cost Sharpe ratio.
+\item \textbf{Safeguard ablation.} Remove each control one at a time (costs, multiple-testing correction, point-in-time universe, novelty filter) and measure how many false ``discoveries'' each lets through.
+\item \textbf{Final holdout.} Open the sealed 2024--2026 holdout once, for the frozen best combination, and report the result whatever it shows.
+\end{enumerate}
+
+\section*{Methods}
+Every experiment runs through the existing harness on GitHub Actions at no cost. Every trial is logged permanently. Every methodology change is dated in a public decision log before its results are seen, which pre-registers the analysis. Statistical significance is judged by false-discovery rate across the full trial history, never by a single best result.
+
+\section*{Timeline}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Week & Work\\
+\midrule
+1 & CRSP data pipeline; freeze the experiment plan in the decision log\\
+2--3 & Aim 1: long-horizon discovery and validation runs\\
+4--5 & Aim 2: generator ablation (LLM sizes vs.\ random baselines)\\
+6 & Aim 3: safeguard ablation\\
+7 & Aim 4: one-shot holdout; write up the results\\
+8 & Full paper draft; arXiv submission with mentor endorsement\\
+9--10 & Presentation preparation: slides, figures, practice talks with the mentor,\\
+ & poster for the URCC Symposium\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Deliverables}
+\begin{itemize}
+\item An arXiv preprint (q-fin.ST, cross-listed to cs.LG).
+\item A submission to the FinNLP workshop at ACL 2027 or to ACM ICAIF 2027.
+\item A URCC Symposium presentation.
+\item Open-source code with a full trial log for reproducibility.
+\end{itemize}
+
+\end{document}
