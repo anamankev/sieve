@@ -1,0 +1,38 @@
+[
+  {
+    "formula": "(taker_buy_ratio + taker_buy_ratio)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Beta(EMA(Sign(funding), 21), funding, 63)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(funding + ((funding / funding) / Decay_Linear(funding, 63)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(Rank(basis) * (TS_Cov(basis, funding, 63) - funding))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Mean(Decay_Linear(taker_buy_ratio, 5), 10)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Log(Inv(TS_Mean(funding, 252)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "((Scale(basis) - TS_Rank(funding, 63)) * funding)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Power(Max(Inv(funding), (funding / funding)), 0.5)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(TS_Mean(If_Then_Else((funding > basis), funding, funding), 5) * -(Winsorize(funding, 2)))",
+    "hypothesis": "random baseline (matched)"
+  }
+]
