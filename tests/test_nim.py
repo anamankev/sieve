@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from sieve.agent.nim import NimClient
+from sieve.agent.nim import NimClient, strip_thoughts
 
 
 def test_google_models_fold_instructions_into_the_user_turn(
@@ -27,3 +27,11 @@ def test_missing_google_key_fails_clearly(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
         NimClient("gemini/gemma-4-31b-it")
+
+
+def test_thought_blocks_are_dropped() -> None:
+    assert strip_thoughts('<thought>try [1, 2]</thought>\n[{"formula": "close"}]') == (
+        '[{"formula": "close"}]'
+    )
+    assert strip_thoughts("[1]") == "[1]"
+    assert strip_thoughts("<thought>never closed [3]") == ""

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 
 import httpx
 
@@ -17,6 +18,15 @@ TIMEOUT_S = 120.0
 MAX_RETRIES = 5  # free-tier rate limits return 429; back off and retry
 BACKOFF_S = 4.0
 MAX_TOKENS = 4000  # five formulas with hypotheses need well under 2,000
+
+
+THOUGHT = re.compile(r"<thought>.*?(</thought>|$)", re.S)
+
+
+def strip_thoughts(text: str) -> str:
+    """Drop the <thought> block Gemma 4 writes before its answer (an unclosed one runs to the
+    end), so reasoning text can never be read as the answer."""
+    return THOUGHT.sub("", text).strip()
 
 
 GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -74,5 +84,5 @@ class NimClient:
                     continue
                 r.raise_for_status()
                 msg = r.json()["choices"][0]["message"]
-                return str(msg.get("content") or msg.get("reasoning_content") or "")
+                return strip_thoughts(str(msg.get("content") or msg.get("reasoning_content") or ""))
         raise RuntimeError("unreachable")  # pragma: no cover
