@@ -16,7 +16,12 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sieve import baseline, crypto, dsl, finra, novelty, panel, pipeline, report, sec, stocks, yahoo
+import polars as pl
+
+from sieve import (
+    baseline, crypto, dsl, filings, finra, novelty, panel, pipeline, report, sec, stocks, textread,
+    yahoo,
+)  # fmt: skip
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
 from sieve.registry import Period, Registry, Splits
@@ -77,6 +82,32 @@ def cmd_finra_download(a: argparse.Namespace) -> None:
     start = dt.date.fromisoformat(a.start)
     n = finra.download(Path(a.out), dt.date.fromisoformat(a.end), start)
     print(f"downloaded {n:,} new FINRA short-volume days into {a.out}")
+
+
+def cmd_filings_download(a: argparse.Namespace) -> None:
+    """Item 2.02 releases of every company that filed under a ticker in the stock bars."""
+    symbols = {
+        s.split("#")[0]
+        for f in Path(a.raw, "all").glob("*.parquet")
+        for s in pl.read_parquet(f, columns=["symbol"])["symbol"].unique().to_list()
+    }
+    links = sec.filings(Path(a.sec)).select("cik", "ticker").unique()
+    links = links.filter(pl.col("ticker").is_in(list(symbols)))
+    ciks: dict[int, list[str]] = {}
+    for cik, ticker in links.iter_rows():
+        ciks.setdefault(int(cik), []).append(str(ticker))
+    start, end = dt.date.fromisoformat(a.start), dt.date.fromisoformat(a.end)
+    n = filings.download(ciks, Path(a.out), start, end, a.budget_minutes * 60)
+    done = len(list(Path(a.out).glob("*.parquet")))
+    print(f"fetched {n:,} new earnings releases; {done:,} of {len(ciks):,} companies complete")
+
+
+def cmd_filings_read(a: argparse.Namespace) -> None:
+    texts = filings.read(Path(a.texts))
+    n = textread.read(texts, Path(a.out), a.model, a.rpm, a.budget_minutes * 60)
+    s = textread.scores(Path(a.out))
+    ok = int(s["ok"].sum()) if s.height else 0
+    print(f"read {n:,} releases; {ok:,} of {texts.height:,} scored, prompt {textread.PROMPT_SHA}")
 
 
 def cmd_stocks_build(a: argparse.Namespace) -> None:
@@ -291,6 +322,21 @@ def main(argv: list[str] | None = None) -> None:
     se.add_argument("--out", default="data/stocks/sec")
     se.add_argument("--last", default="2026q3", help="last quarter to fetch, e.g. 2026q3")
     se.set_defaults(fn=cmd_sec_download)
+    fl = sub.add_parser("filings-download", help="8-K Item 2.02 earnings releases from EDGAR")
+    fl.add_argument("--raw", default="data/stocks/raw")
+    fl.add_argument("--sec", default="data/stocks/sec")
+    fl.add_argument("--out", default="data/stocks/filings")
+    fl.add_argument("--start", default="2017-01-03")
+    fl.add_argument("--end", default="2026-11-30")
+    fl.add_argument("--budget-minutes", type=float, default=240)
+    fl.set_defaults(fn=cmd_filings_download)
+    fr = sub.add_parser("filings-read", help="score releases with the registered LLM reader")
+    fr.add_argument("--texts", default="data/stocks/filings")
+    fr.add_argument("--out", default="runs/stocks-text/scores")
+    fr.add_argument("--model", default=DEFAULT_MODEL)
+    fr.add_argument("--rpm", type=float, default=35.0)
+    fr.add_argument("--budget-minutes", type=float, default=280)
+    fr.set_defaults(fn=cmd_filings_read)
     sb.set_defaults(fn=cmd_stocks_build)
 
     yd = sub.add_parser(
