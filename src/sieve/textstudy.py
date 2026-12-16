@@ -10,19 +10,24 @@ weekly coefficients get a Newey-West t. Nothing here reads holdout rows without 
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
+import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import polars as pl
+from scipy.stats import binomtest
 
 from sieve import backtest
+from sieve.agent.nim import NimClient
 from sieve.metrics import forward_returns, hac_lags, newey_west_t
 from sieve.ops import Array
 from sieve.panel import Panel
 from sieve.stats import holm, one_sided_p
+from sieve.textread import OBJECT
 
 HORIZONS = (5, 21, 60)
 PRIMARY_HORIZON = 21
@@ -234,6 +239,59 @@ def lm_tone(text: str, positive: frozenset[str], negative: frozenset[str]) -> fl
     pos = sum(w in positive for w in words)
     neg = sum(w in negative for w in words)
     return (pos - neg) / len(words)
+
+
+PROBE_SYSTEM = """You are a financial historian. Answer from memory only.
+Return one JSON object and nothing else: {"direction": 1} if the stock beat the US stock
+market over the month after the given date, {"direction": -1} if it lagged, and
+{"direction": 0} if you do not know."""
+PROBE_PER_YEAR = 60
+
+
+def recall_probe(df: pl.DataFrame, model: str, seed: int = 0) -> list[dict[str, object]]:
+    """Decision 27's memorization check: given only a ticker and a release date, does the
+    model know whether the stock then beat the market? Accuracy well above one half on
+    answered questions before the training cutoff would mean recall, not reading."""
+    client = NimClient(model, temperature=0.0)
+    rng = np.random.default_rng(seed)
+    years = df["day"].dt.year().to_numpy()
+    picks = []
+    for y in np.unique(years):
+        idx = np.flatnonzero((years == y) & np.isfinite(df["xret_21"].to_numpy()))
+        picks.extend(rng.choice(idx, min(PROBE_PER_YEAR, idx.size), replace=False).tolist())
+    rows = df[sorted(picks)].to_dicts()
+
+    async def ask(r: dict[str, object]) -> int:
+        q = f"Ticker {r['ticker']}, quarterly results released on {r['day']}."
+        try:
+            reply = await client(PROBE_SYSTEM, q)
+            m = OBJECT.search(reply)
+            v = json.loads(m.group(0)).get("direction", 0) if m else 0
+            return int(v) if v in (-1, 0, 1) else 0
+        except Exception:  # an unanswered probe counts as "do not know"
+            return 0
+
+    async def run_all() -> list[int]:
+        out = []
+        for r in rows:  # sequential: the probe is small and the free tier is rate limited
+            out.append(await ask(r))
+            await asyncio.sleep(1.8)
+        return out
+
+    answers = asyncio.run(run_all())
+    res = []
+    days = [r["day"] for r in rows]
+    for y in sorted({d.year for d in days}):  # type: ignore[attr-defined]
+        mine = [i for i, d in enumerate(days) if d.year == y]  # type: ignore[attr-defined]
+        pairs = [(answers[i], 1 if rows[i]["xret_21"] > 0 else -1) for i in mine if answers[i]]  # type: ignore[operator]
+        n = len(pairs)
+        hits = sum(a == b for a, b in pairs)
+        p = float(binomtest(hits, n, 0.5, alternative="greater").pvalue) if n else 1.0
+        acc = hits / n if n else float("nan")
+        res.append(
+            {"year": y, "asked": len(mine), "answered": n, "accuracy": acc, "p_one_sided": p}
+        )
+    return res
 
 
 def load_lm(path: Path) -> tuple[frozenset[str], frozenset[str]]:

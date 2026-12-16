@@ -168,6 +168,7 @@ def cmd_text_eval(a: argparse.Namespace) -> None:
     }
     if period is Period.HOLDOUT:
         out["decisive"] = textstudy.evaluate(textstudy.in_window(df, *DECISIVE), win)
+    out["recall_probe"] = textstudy.recall_probe(df, a.model)
     _write(TEXT_RUNS / f"eval_{period.value}.json", out)
     print(json.dumps(out, indent=1, default=str))
 
@@ -406,6 +407,7 @@ def main(argv: list[str] | None = None) -> None:
     te.add_argument("--lm", default="data/lm/lm.csv")
     te.add_argument("--confirm", default="")
     te.add_argument("--note", default="")
+    te.add_argument("--model", default=DEFAULT_MODEL)
     te.set_defaults(fn=cmd_text_eval)
     sb.set_defaults(fn=cmd_stocks_build)
 
