@@ -50,10 +50,10 @@ SUFFIX = re.compile(
 )
 
 
-def earnings_events(sub: dict[str, object], start: dt.date, end: dt.date) -> list[dict[str, str]]:
+def earnings_events(sub: dict[str, Any], start: dt.date, end: dt.date) -> list[dict[str, str]]:
     """Original 8-Ks carrying Item 2.02, from one submissions page (the 'recent' block or a
     page of older filings: both are columns of equal-length lists)."""
-    cols: Any = sub["filings"]["recent"] if "filings" in sub else sub  # type: ignore[index]
+    cols = sub["filings"]["recent"] if "filings" in sub else sub
     keys = ("accessionNumber", "form", "items", "acceptanceDateTime", "primaryDocument")
     if not all(k in cols for k in keys):
         return []
@@ -67,9 +67,9 @@ def earnings_events(sub: dict[str, object], start: dt.date, end: dt.date) -> lis
     return out
 
 
-def older_pages(sub: dict[str, object], start: dt.date) -> list[str]:
+def older_pages(sub: dict[str, Any], start: dt.date) -> list[str]:
     """Names of the extra submissions pages that can hold filings on or after start."""
-    files = sub.get("filings", {}).get("files", [])  # type: ignore[union-attr]
+    files = sub.get("filings", {}).get("files", [])
     return [f["name"] for f in files if dt.date.fromisoformat(f["filingTo"]) >= start]
 
 

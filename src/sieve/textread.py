@@ -72,7 +72,9 @@ def user_message(row: dict[str, str]) -> str:
     return f"Press release:\n\n{text}"
 
 
-async def _read_all(rows: list[dict[str, str]], model: str, rpm: float, budget_s: float) -> list:
+async def _read_all(
+    rows: list[dict[str, str]], model: str, rpm: float, budget_s: float
+) -> list[dict[str, object]]:
     client = NimClient(model, temperature=0.0)
     deadline = time.monotonic() + budget_s
     gap = 60.0 / rpm
