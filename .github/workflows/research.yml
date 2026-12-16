@@ -16,7 +16,7 @@ on:
       stage:
         type: choice
         description: nvidia-eval reads the stocks run dirs (dataset is ignored) and writes runs/nvidia-eval
-        options: [discover, validate, rescore, nvidia-eval, holdout, build, filings, read]
+        options: [discover, validate, rescore, nvidia-eval, holdout, build, filings, read, text-eval]
         default: discover
       iterations:
         type: number
@@ -37,6 +37,14 @@ on:
       model:
         type: string
         default: nvidia/nemotron-3-ultra-550b-a55b
+      period:
+        description: text-eval period (decision 27); holdout opens once and needs confirm
+        type: choice
+        options: [dev, validation, holdout]
+        default: validation
+      confirm:
+        description: text-eval holdout only, the exact confirmation phrase
+        default: ""
       tag:
         description: replication tag (another seed or model); gets its own run dir and FDR family
         type: string
@@ -60,7 +68,7 @@ jobs:
       DATASET: ${{ inputs.stage == 'nvidia-eval' && 'stocks' || inputs.dataset }}
       STAGE: ${{ inputs.stage }}
       # false for the two side arms: no discovery, validation, anomaly check or trial-log push
-      HARNESS: ${{ inputs.stage != 'nvidia-eval' && inputs.stage != 'filings' && inputs.stage != 'read' && inputs.dataset != 'sp500yf' }}
+      HARNESS: ${{ inputs.stage != 'nvidia-eval' && inputs.stage != 'filings' && inputs.stage != 'read' && inputs.stage != 'text-eval' && inputs.dataset != 'sp500yf' }}
       # decision 27: earnings-release text (filings) and the registered LLM reader (read)
       TEXT: ${{ inputs.stage == 'filings' || inputs.stage == 'read' }}
       GENERATOR: ${{ inputs.generator }}
@@ -72,7 +80,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Set the run directory
         run: |
-          if [ "$TEXT" = true ]; then
+          if [ "$TEXT" = true ] || [ "$STAGE" = text-eval ]; then
             [ "$DATASET" = stocks ] || { echo "text stages need dataset stocks" >&2; exit 1; }
             echo "RUN_DIR=runs/stocks-text" >> "$GITHUB_ENV"; exit 0
           fi
@@ -218,11 +226,18 @@ jobs:
       - name: Read earnings releases (decision 27 reader; resumable)
         if: ${{ inputs.stage == 'read' }}
         run: uv run sieve --dataset stocks filings-read --budget-minutes 270 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Text tests (decision 27)
+        if: ${{ inputs.stage == 'text-eval' }}
+        run: |
+          mkdir -p data/lm runs/stocks-text
+          curl -sSfL -o data/lm/lm.csv "https://drive.usercontent.google.com/download?id=1iq2RUf8qGFEAk1g8wQntP3habOnR3fXF&export=download&confirm=t"
+          head -1 data/lm/lm.csv | grep -q '^Word,' || { echo "Loughran-McDonald download failed" >&2; exit 1; }
+          uv run sieve --dataset stocks text-eval --period "${{ inputs.period }}" --confirm "${{ inputs.confirm }}" --note "decision 27, GitHub run ${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summary
         if: ${{ !cancelled() && env.HARNESS == 'true' }}
         run: uv run python scripts/summarize_trials.py "$RUN_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push the trial log
-        if: ${{ !cancelled() && (env.HARNESS == 'true' || inputs.stage == 'read') }}
+        if: ${{ !cancelled() && (env.HARNESS == 'true' || inputs.stage == 'read' || inputs.stage == 'text-eval') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -233,7 +248,7 @@ jobs:
           for dir in "runs/$DATASET" "$RUN_DIR"; do
             [ -d "$dir" ] || continue
             mkdir -p "../log/$dir"
-            for f in scores registry candidates.json validation.json combination.json holdout.json validation_corrected.json combination_corrected.json; do
+            for f in scores eval_dev.json eval_validation.json eval_holdout.json registry candidates.json validation.json combination.json holdout.json validation_corrected.json combination_corrected.json; do
               [ -e "$dir/$f" ] && cp -r "$dir/$f" "../log/$dir/"
             done
           done

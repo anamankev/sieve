@@ -31,6 +31,7 @@ from sieve import (
     sec,
     stocks,
     textread,
+    textstudy,
     yahoo,
 )
 from sieve.agent import loop
@@ -119,6 +120,56 @@ def cmd_filings_read(a: argparse.Namespace) -> None:
     s = textread.scores(Path(a.out))
     ok = int(s["ok"].sum()) if s.height else 0
     print(f"read {n:,} releases; {ok:,} of {texts.height:,} scored, prompt {textread.PROMPT_SHA}")
+
+
+TEXT_RUNS = Path("runs/stocks-text")
+TEXT_CONFIRM = "the reader and the test are frozen"
+DECISIVE = (dt.date(2026, 6, 1), dt.date(2026, 11, 30))  # after both model cutoffs (decision 27)
+
+
+def cmd_text_eval(a: argparse.Namespace) -> None:
+    """Decision 27's tests on one period; the holdout opens once, on a frozen reader and test."""
+    period = Period(a.period)
+    token = None
+    if period is Period.HOLDOUT:
+        if a.confirm != TEXT_CONFIRM:
+            raise SystemExit(f'opening the text holdout needs --confirm "{TEXT_CONFIRM}"')
+        token = Registry(TEXT_RUNS / "registry").open_holdout("text-primary", a.note)
+    cache = Path(_read(Path("runs/stocks/config.json"))["panel_cache"])
+    symbols = _read(cache / "meta.json")["symbols"]
+    win = panel.load(cache).window(period, Splits.stocks(), token)
+    texts = filings.read(Path(a.texts))
+    sc = textread.scores(TEXT_RUNS / "scores").filter(pl.col("ok"))
+    pos, neg = textstudy.load_lm(Path(a.lm))
+    ev = (
+        texts.join(sc, on="accession")
+        .with_columns(
+            (pl.col("surprise") + pl.col("guidance") + pl.col("tone")).alias("primary"),
+            pl.struct("text", "ids")
+            .map_elements(
+                lambda r: textstudy.lm_tone(
+                    textread.user_message({"accession": "", **r}), pos, neg
+                ),
+                return_dtype=pl.Float64,
+            )
+            .alias("lm_tone"),
+        )
+        .drop("text")
+    )
+    links = sec.filings(Path(a.sec)).select("cik", "ticker", "filed")
+    linked = textstudy.link(ev, links, [symbols[i] for i in win.permnos], win)
+    linked = linked.filter(pl.col("row") >= win.first_scored)
+    df = textstudy.event_frame(linked, win)
+    out: dict[str, Any] = {
+        "period": period.value,
+        "releases_read": ev.height,
+        "prompt_sha": textread.PROMPT_SHA,
+        "all": textstudy.evaluate(df, win),
+    }
+    if period is Period.HOLDOUT:
+        out["decisive"] = textstudy.evaluate(textstudy.in_window(df, *DECISIVE), win)
+    _write(TEXT_RUNS / f"eval_{period.value}.json", out)
+    print(json.dumps(out, indent=1, default=str))
 
 
 def cmd_stocks_build(a: argparse.Namespace) -> None:
@@ -348,6 +399,14 @@ def main(argv: list[str] | None = None) -> None:
     fr.add_argument("--rpm", type=float, default=35.0)
     fr.add_argument("--budget-minutes", type=float, default=280)
     fr.set_defaults(fn=cmd_filings_read)
+    te = sub.add_parser("text-eval", help="decision 27 tests of the LLM release scores")
+    te.add_argument("--period", choices=("dev", "validation", "holdout"), required=True)
+    te.add_argument("--texts", default="data/stocks/filings")
+    te.add_argument("--sec", default="data/stocks/sec")
+    te.add_argument("--lm", default="data/lm/lm.csv")
+    te.add_argument("--confirm", default="")
+    te.add_argument("--note", default="")
+    te.set_defaults(fn=cmd_text_eval)
     sb.set_defaults(fn=cmd_stocks_build)
 
     yd = sub.add_parser(
