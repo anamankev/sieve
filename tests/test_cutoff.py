@@ -31,7 +31,7 @@ def test_formulas_are_unique_parsable_and_oriented(tmp_path: Path) -> None:
     rows = [
         _trial("a", "turnover", -0.01, t=-2.5),
         _trial("a", "turnover", -0.01),  # logged twice: counted once
-        _trial("b", "CS_Rank(close)", 0.02, t=2.4, sr=0.3),  # passes the dev gate
+        _trial("b", "CS_Zscore(close)", 0.02, t=2.4, sr=0.3),  # passes the dev gate
         _trial("c", "not a formula ((", 0.02),
         _trial("d", "close", 0.0),  # no direction
         {**_trial("e", "close", 0.01), "period": "validation"},

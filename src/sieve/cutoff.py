@@ -14,6 +14,7 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -122,7 +123,9 @@ def _mean_se(x: Array) -> tuple[float, float, int]:
     return mean, se, n
 
 
-def did(gap: Array, masks: dict[str, np.ndarray], treated: tuple[str, ...], control: str) -> dict:
+def did(
+    gap: Array, masks: dict[str, np.ndarray], treated: tuple[str, ...], control: str
+) -> dict[str, Any]:
     """Mean of a daily gap series over the treated windows minus its mean over the control
     window; windows do not overlap, so their Newey-West variances add."""
     tm = np.zeros(gap.size, dtype=bool)
@@ -160,7 +163,7 @@ def _twfe_beta(cell: np.ndarray, seen_cell: np.ndarray) -> float:
     return float(b[-1]) if keep[-1] == xm.shape[1] - 1 else float("nan")
 
 
-def twfe(ics: dict[str, Array], masks: dict[str, np.ndarray], seed: int = 0) -> dict:
+def twfe(ics: dict[str, Array], masks: dict[str, np.ndarray], seed: int = 0) -> dict[str, Any]:
     """Two-way fixed effects estimate of the seen-month premium with a stationary block
     bootstrap over days (all arms resampled on the same days)."""
     arms = list(ics)
@@ -198,7 +201,9 @@ def twfe(ics: dict[str, Array], masks: dict[str, np.ndarray], seed: int = 0) -> 
                       for a, row in zip(arms, cells(mat, lab), strict=True)}}  # fmt: skip
 
 
-def passer_sharpes(panel: Panel, forms: list[Formula], masks: dict[str, np.ndarray]) -> dict:
+def passer_sharpes(
+    panel: Panel, forms: list[Formula], masks: dict[str, np.ndarray]
+) -> dict[str, Any]:
     """Annualised net Sharpe per window of the equal-weighted, dev-oriented dev-gate passers."""
     chosen = [f for f in forms if f.passed]
     if not chosen:
