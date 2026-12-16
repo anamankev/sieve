@@ -14,16 +14,24 @@ SUB = {
             "form": ["8-K", "8-K", "8-K/A", "10-Q"],
             "items": ["2.02,9.01", "5.02", "2.02", ""],
             "acceptanceDateTime": [
-                "2024-05-01T20:05:00.000Z", "2024-05-02T12:00:00.000Z",
-                "2024-05-03T12:00:00.000Z", "2024-05-04T12:00:00.000Z",
+                "2024-05-01T20:05:00.000Z",
+                "2024-05-02T12:00:00.000Z",
+                "2024-05-03T12:00:00.000Z",
+                "2024-05-04T12:00:00.000Z",
             ],
             "primaryDocument": ["a.htm", "b.htm", "c.htm", "d.htm"],
         },
         "files": [
-            {"name": "CIK0000000001-submissions-001.json", "filingFrom": "2010-01-01",
-             "filingTo": "2016-12-31"},
-            {"name": "CIK0000000001-submissions-002.json", "filingFrom": "2017-01-01",
-             "filingTo": "2019-12-31"},
+            {
+                "name": "CIK0000000001-submissions-001.json",
+                "filingFrom": "2010-01-01",
+                "filingTo": "2016-12-31",
+            },
+            {
+                "name": "CIK0000000001-submissions-002.json",
+                "filingFrom": "2017-01-01",
+                "filingTo": "2019-12-31",
+            },
         ],
     },
 }
@@ -51,14 +59,18 @@ def test_exhibit_row_is_found_by_type() -> None:
 
 
 def test_clean_text_drops_markup_and_scripts() -> None:
-    raw = "<html><head><title>x</title></head><body><p>Revenue&nbsp;rose 12%</p>" \
-          "<script>var a=1;</script><div>EPS $1.10</div></body></html>"
+    raw = (
+        "<html><head><title>x</title></head><body><p>Revenue&nbsp;rose 12%</p>"
+        "<script>var a=1;</script><div>EPS $1.10</div></body></html>"
+    )
     assert filings.clean_text(raw) == "Revenue rose 12%\nEPS $1.10"
 
 
 def test_mask_hides_names_stems_tickers_and_urls() -> None:
-    text = "Acme Widgets Inc. (NASDAQ: ACME) said Acme's revenue rose; see www.acme.com. " \
-           "Acme Tools Corp was its old name. ACMEX is another fund. Costs were $ACME-free."
+    text = (
+        "Acme Widgets Inc. (NASDAQ: ACME) said Acme's revenue rose; see www.acme.com. "
+        "Acme Tools Corp was its old name. ACMEX is another fund. Costs were $ACME-free."
+    )
     out = filings.mask(text, ["Acme Widgets Inc.", "Acme Tools Corp"], ["acme"])
     assert "Acme" not in out and "acme.com" not in out
     assert "(NASDAQ: [ticker])" in out
@@ -92,7 +104,8 @@ def test_scores_parse_strictly() -> None:
 
 def test_reader_sees_masked_text_only() -> None:
     row = {
-        "accession": "x", "text": "Acme Widgets Inc. reported record revenue. Visit acme.com.",
+        "accession": "x",
+        "text": "Acme Widgets Inc. reported record revenue. Visit acme.com.",
         "ids": json.dumps({"names": ["Acme Widgets Inc."], "tickers": ["ACME"]}),
     }
     msg = textread.user_message(row)

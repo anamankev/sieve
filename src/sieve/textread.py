@@ -81,15 +81,18 @@ async def _read_all(rows: list[dict[str, str]], model: str, rpm: float, budget_s
     async def one(row: dict[str, str]) -> None:
         try:
             reply = await client(SYSTEM, user_message(row))
-        except Exception as e:  # noqa: BLE001 - a failed call is retried on the next run
+        except Exception as e:  # a failed call is retried on the next run
             log.warning("read failed for %s: %s", row["accession"], type(e).__name__)
             return
         s = parse_scores(reply)
         out.append(
             {
-                "accession": row["accession"], **(s or {}), "ok": s is not None,
-                "model": model, "prompt_sha": PROMPT_SHA,
-            }  # fmt: skip
+                "accession": row["accession"],
+                **(s or {}),
+                "ok": s is not None,
+                "model": model,
+                "prompt_sha": PROMPT_SHA,
+            }
         )
 
     tasks = []
@@ -106,6 +109,7 @@ async def _read_all(rows: list[dict[str, str]], model: str, rpm: float, budget_s
 def read(
     texts: pl.DataFrame,
     out_dir: Path,
+    *,
     model: str = DEFAULT_MODEL,
     rpm: float = 35.0,
     budget_s: float = 4 * 3600,

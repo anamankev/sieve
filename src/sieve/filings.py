@@ -99,8 +99,8 @@ def name_variants(names: Iterable[str]) -> list[str]:
     """Each name as filed and without its legal suffix ('Apple Inc.' and 'Apple'), longest
     first so a full name is masked before its stem; stems under four letters are dropped."""
     out: set[str] = set()
-    for n in names:
-        n = re.sub(r"\s+", " ", n.replace("/", " ")).strip(" ,.")
+    for raw in names:
+        n = re.sub(r"\s+", " ", raw.replace("/", " ")).strip(" ,.")
         if not n:
             continue
         out.add(n)
@@ -113,9 +113,39 @@ def name_variants(names: Iterable[str]) -> list[str]:
 
 
 COMMON_FIRST = frozenset(
-    "general american united first national international global new data applied advanced "
-    "southern northern western eastern pacific atlantic central royal standard universal "
-    "digital energy capital financial health medical premier select summit trans".split()
+    {
+        "general",
+        "american",
+        "united",
+        "first",
+        "national",
+        "international",
+        "global",
+        "new",
+        "data",
+        "applied",
+        "advanced",
+        "southern",
+        "northern",
+        "western",
+        "eastern",
+        "pacific",
+        "atlantic",
+        "central",
+        "royal",
+        "standard",
+        "universal",
+        "digital",
+        "energy",
+        "capital",
+        "financial",
+        "health",
+        "medical",
+        "premier",
+        "select",
+        "summit",
+        "trans",
+    }
 )
 
 
