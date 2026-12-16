@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
@@ -115,11 +116,18 @@ async def discover(
     theme: str = "any economically motivated price, volume or liquidity effect",
     state: DiscoveryState | None = None,
     max_trials: int | None = None,
+    deadline: float | None = None,
 ) -> DiscoveryState:
     """Run the loop with the LLM as the proposal source."""
     proposer = llm_proposer(llm, dev, registry, per_iteration=per_iteration, theme=theme)
     return await discover_with(
-        proposer, dev, registry, iterations=iterations, state=state, max_trials=max_trials
+        proposer,
+        dev,
+        registry,
+        iterations=iterations,
+        state=state,
+        max_trials=max_trials,
+        deadline=deadline,
     )
 
 
@@ -131,6 +139,7 @@ async def discover_with(
     iterations: int,
     state: DiscoveryState | None = None,
     max_trials: int | None = None,
+    deadline: float | None = None,
 ) -> DiscoveryState:
     """Run the loop on the dev panel. With max_trials, stop once the registry holds that many
     dev trials, so ablation arms get equal budgets. Every scored formula is logged as a dev trial.
@@ -143,6 +152,11 @@ async def discover_with(
     st.fingerprints.warm(novelty.registry_formulas(registry, Period.DEV), dev)
     for it in range(1, iterations + 1):
         if max_trials is not None and logged >= max_trials:
+            break
+        if deadline is not None and time.monotonic() >= deadline:
+            log.info(
+                "time budget reached after %d dev trials; a rerun resumes from the log", logged
+            )
             break
         proposals = await proposer(st, it)
         if not proposals:

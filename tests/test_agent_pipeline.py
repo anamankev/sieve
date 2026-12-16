@@ -202,3 +202,10 @@ async def test_persistent_outage_stops_the_run(
         await loop.discover(
             down, _panel().window(Period.DEV, SPLITS), Registry(tmp_path), iterations=10
         )
+
+
+async def test_spent_time_budget_stops_before_any_call(tmp_path: Path) -> None:
+    llm = Scripted()
+    reg = Registry(tmp_path)
+    await loop.discover(llm, _panel().window(Period.DEV, SPLITS), reg, iterations=3, deadline=0.0)
+    assert llm.prompts == [] and reg.n_trials(Period.DEV) == 0

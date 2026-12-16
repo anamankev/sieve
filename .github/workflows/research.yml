@@ -203,7 +203,7 @@ jobs:
       - name: Discover (fresh LLM run with a fixed trial budget, ablation arm)
         if: ${{ env.HARNESS == 'true' && inputs.stage == 'discover' && inputs.generator == 'llm-rerun' && inputs.trials > 0 }}
         run: >
-          uv run sieve --dataset "$DATASET" discover --generator llm-rerun
+          uv run sieve --dataset "$DATASET" discover --budget-minutes 270 --generator llm-rerun
           --trials "${{ inputs.trials }}" --iterations 400 --per-iteration 5
           --model "${{ inputs.model }}" --theme "${{ inputs.theme }}" --tag "${{ inputs.tag }}"
       - name: Discover (random baseline, same scoring and gate)

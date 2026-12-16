@@ -18,21 +18,29 @@ jobs:
         run: |
           curl -sS -H "Authorization: Bearer $GEMINI_API_KEY" https://generativelanguage.googleapis.com/v1beta/openai/models \
             | python3 -c "import json,sys; print(sorted(m['id'] for m in json.load(sys.stdin)['data'] if 'gemma' in m['id']))"
-      - name: One call per decision 28 model (prints model and reply length only)
+      - name: Gemma models on the NVIDIA key (ids only)
+        run: |
+          curl -sS -H "Authorization: Bearer $NVIDIA_API_KEY" https://integrate.api.nvidia.com/v1/models \
+            | python3 -c "import json,sys; print(sorted(m['id'] for m in json.load(sys.stdin)['data'] if 'gemma' in m['id']))"
+      - name: Availability, 8 paced calls per candidate (status counts only)
         run: |
           uv run python - <<'PY'
-          import asyncio
-          from sieve.agent.nim import NimClient
-          MODELS = ["gemini/gemma-3-27b-it", "gemini/gemma-4-31b-it", "nvidia/nemotron-3.5-lightning-30b-a3b"]
+          import asyncio, httpx
+          from sieve.agent import nim
+          nim.MAX_RETRIES = 1
+          CANDIDATES = ["gemini/gemma-4-31b-it", "gemini/gemma-4-26b-a4b-it", "google/gemma-4-31b-it"]
           async def main():
-              bad = 0
-              for m in MODELS:
-                  try:
-                      r = await NimClient(m, temperature=0.0)("Reply with JSON only.", 'Return {"ok": 1}.')
-                      print(m, "OK", len(r), "chars:", r.strip()[:40])
-                  except Exception as e:
-                      bad += 1
-                      print(m, "FAILED", type(e).__name__, str(e)[:160])
-              raise SystemExit(bad)
+              for m in CANDIDATES:
+                  ok, fail = 0, {}
+                  for _ in range(8):
+                      try:
+                          await nim.NimClient(m, temperature=0.0)("Reply with JSON only.", 'Return {"ok": 1}.')
+                          ok += 1
+                      except httpx.HTTPStatusError as e:
+                          fail[e.response.status_code] = fail.get(e.response.status_code, 0) + 1
+                      except Exception as e:
+                          fail[type(e).__name__] = fail.get(type(e).__name__, 0) + 1
+                      await asyncio.sleep(15)
+                  print(m, "ok", ok, "of 8", fail)
           asyncio.run(main())
           PY

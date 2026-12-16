@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -255,6 +256,7 @@ def cmd_discover(a: argparse.Namespace) -> None:
                 per_iteration=a.per_iteration,
                 theme=a.theme,
                 max_trials=a.trials if a.generator == "llm-rerun" else None,
+                deadline=time.monotonic() + 60 * a.budget_minutes if a.budget_minutes else None,
             )
         )
     else:
@@ -487,6 +489,9 @@ def main(argv: list[str] | None = None) -> None:
     )
     d.add_argument("--seed", type=int, default=0, help="random generators only")
     d.add_argument("--tag", default="", help="replication tag: own run dir and FDR family")
+    d.add_argument(
+        "--budget-minutes", type=float, default=0.0, help="stop cleanly after this long (0: none)"
+    )
     d.add_argument("--trials", type=int, default=100, help="random, llm-rerun: trials")
     d.set_defaults(fn=cmd_discover)
 
