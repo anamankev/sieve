@@ -155,3 +155,12 @@ def test_liquid_symbols_keep_every_possible_member() -> None:
     raw = pl.DataFrame(rows, schema=["symbol", "date", "close", "volume"], orient="row")
     keep = stocks.liquid_symbols(raw, size=10)
     assert keep == {f"S{j:02d}" for j in range(20, 30)}
+
+
+def test_overlapping_batch_files_fail_loudly(tmp_path: Path) -> None:
+    day = dt.date(2020, 1, 2)
+    bars = pl.DataFrame({"symbol": ["A", "B"], "date": [day, day], "close": [1.0, 2.0]})
+    bars.write_parquet(tmp_path / "one.parquet")
+    bars.head(1).write_parquet(tmp_path / "two.parquet")
+    with pytest.raises(ValueError, match="duplicate"):
+        stocks._read(tmp_path)

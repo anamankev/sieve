@@ -16,7 +16,7 @@ on:
       stage:
         type: choice
         description: nvidia-eval reads the stocks run dirs (dataset is ignored) and writes runs/nvidia-eval
-        options: [discover, validate, rescore, nvidia-eval, holdout]
+        options: [discover, validate, rescore, nvidia-eval, holdout, build]
         default: discover
       iterations:
         type: number
@@ -107,7 +107,17 @@ jobs:
         run: |
           case "$DATASET" in
             sp500yf) uv run sieve --dataset sp500yf yahoo-download ;;
-            stocks) { uv run sieve --dataset stocks stocks-download || { [ -d data/stocks/raw ] && echo "::warning::Alpaca unreachable; using cached bars"; }; } && uv run sieve --dataset stocks sec-download && uv run sieve --dataset stocks finra-download ;;
+            stocks)
+              # Study bars are frozen (decision 27): the 2026-12-15 re-download wrote overlapping
+              # batch files beside the snapshot; drop them and never re-fetch bars once present.
+              for d in data/stocks/raw/raw data/stocks/raw/all; do
+                [ -d "$d" ] || continue
+                echo "$d: $(find "$d" -name '*.parquet' -newermt '2026-12-15 20:00:00 UTC' | wc -l) files after the snapshot, $(find "$d" -name '*.parquet' | wc -l) total"
+                find "$d" -name '*.parquet' -newermt '2026-12-15 20:00:00 UTC' -delete
+              done
+              if [ -n "$(ls data/stocks/raw/raw 2>/dev/null)" ]; then echo "stock bars frozen at the study snapshot"
+              else uv run sieve --dataset stocks stocks-download; fi
+              uv run sieve --dataset stocks sec-download && uv run sieve --dataset stocks finra-download ;;
             crypto) uv run sieve --dataset crypto crypto-download ;;
             perp)   uv run sieve --dataset crypto crypto-download && uv run sieve --dataset perp crypto-download ;;
           esac

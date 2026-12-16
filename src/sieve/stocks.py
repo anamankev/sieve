@@ -278,6 +278,11 @@ async def download(raw_dir: Path, end: dt.date, feed: str = "sip") -> int:
 def _read(d: Path, symbols: set[str] | None = None) -> pl.DataFrame:
     frames = [pl.read_parquet(f) for f in sorted(d.glob("*.parquet"))]
     df = pl.concat([f for f in frames if not f.is_empty()])
+    dup = df.height - df.select("symbol", "date").n_unique()
+    if dup:
+        # Batch files are keyed by their symbol list; a changed asset list once re-fetched
+        # overlapping batches beside the old ones. Doubled bars must never reach a panel.
+        raise ValueError(f"{dup:,} duplicate (symbol, date) bars in {d}; prune newer batch files")
     return df.filter(pl.col("symbol").is_in(symbols)) if symbols is not None else df
 
 
