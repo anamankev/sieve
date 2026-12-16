@@ -1,0 +1,34 @@
+name: models-smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: One call per decision 28 model (prints model and reply length only)
+        run: |
+          uv run python - <<'PY'
+          import asyncio
+          from sieve.agent.nim import NimClient
+          MODELS = ["gemini/gemma-3-27b-it", "gemini/gemma-4-31b-it", "nvidia/nemotron-3.5-lightning-30b-a3b"]
+          async def main():
+              bad = 0
+              for m in MODELS:
+                  try:
+                      r = await NimClient(m, temperature=0.0)("Reply with JSON only.", 'Return {"ok": 1}.')
+                      print(m, "OK", len(r), "chars:", r.strip()[:40])
+                  except Exception as e:
+                      bad += 1
+                      print(m, "FAILED", type(e).__name__, str(e)[:160])
+              raise SystemExit(bad)
+          asyncio.run(main())
+          PY
