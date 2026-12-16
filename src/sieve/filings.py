@@ -189,16 +189,24 @@ def event_day(accepted: str, sessions: list[dt.date]) -> dt.date | None:
 
 
 def _get(client: httpx.Client, url: str) -> httpx.Response | None:
-    for attempt in range(5):
-        r = client.get(url)
+    """GET with backoff on throttling and server errors; None when the page is missing or
+    keeps failing (one lost release is logged, never a crashed run)."""
+    for attempt in range(6):
+        try:
+            r = client.get(url)
+        except httpx.TransportError:
+            time.sleep(2.0 * 2**attempt)
+            continue
         time.sleep(PAUSE)
         if r.status_code == 404:
             return None
-        if r.status_code in (403, 429, 500, 502, 503) and attempt < 4:
+        if r.status_code in (403, 429) or r.status_code >= 500:
             time.sleep(2.0 * 2**attempt)
             continue
-        r.raise_for_status()
-        return r
+        if r.is_success:
+            return r
+        break
+    log.warning("giving up on %s", url)
     return None
 
 

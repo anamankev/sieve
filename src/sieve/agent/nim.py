@@ -19,17 +19,38 @@ BACKOFF_S = 4.0
 MAX_TOKENS = 4000  # five formulas with hypotheses need well under 2,000
 
 
+GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+GOOGLE_PREFIX = "gemini/"  # models served by Google AI Studio's OpenAI-compatible endpoint
+
+
 class NimClient:
+    """Chat client for NVIDIA NIM models and, with a `gemini/` prefix, Google AI Studio ones
+    (decision 28's Gemma arms); both speak the OpenAI chat-completions shape."""
+
     def __init__(self, model: str = DEFAULT_MODEL, temperature: float = 0.8) -> None:
-        key = os.environ.get("NVIDIA_API_KEY", "")
-        if not key.startswith("nvapi-"):
-            raise RuntimeError("set NVIDIA_API_KEY (an nvapi- key from build.nvidia.com)")
+        self.google = model.startswith(GOOGLE_PREFIX)
+        if self.google:
+            key = os.environ.get("GEMINI_API_KEY", "")
+            if not key:
+                raise RuntimeError("set GEMINI_API_KEY (a Google AI Studio key)")
+        else:
+            key = os.environ.get("NVIDIA_API_KEY", "")
+            if not key.startswith("nvapi-"):
+                raise RuntimeError("set NVIDIA_API_KEY (an nvapi- key from build.nvidia.com)")
         self._headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
         self.model = model
         self.temperature = temperature
 
-    async def __call__(self, system: str, user: str) -> str:
-        body = {
+    def body(self, system: str, user: str) -> dict[str, object]:
+        if self.google:
+            # Gemma on the Gemini API takes no system role: the instructions lead the turn.
+            return {
+                "model": self.model.removeprefix(GOOGLE_PREFIX),
+                "messages": [{"role": "user", "content": f"{system}\n\n{user}"}],
+                "temperature": self.temperature,
+                "max_tokens": MAX_TOKENS,
+            }
+        return {
             "model": self.model,
             "messages": [
                 {"role": "system", "content": system},
@@ -41,7 +62,11 @@ class NimClient:
             # with thinking on, the reply can spend its whole budget before the JSON.
             "chat_template_kwargs": {"enable_thinking": False},
         }
-        async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT_S) as client:
+
+    async def __call__(self, system: str, user: str) -> str:
+        body = self.body(system, user)
+        base = GOOGLE_URL if self.google else BASE_URL
+        async with httpx.AsyncClient(base_url=base, timeout=TIMEOUT_S) as client:
             for attempt in range(MAX_RETRIES):
                 r = await client.post("/chat/completions", json=body, headers=self._headers)
                 if r.status_code in (429, 500, 502, 503, 504) and attempt < MAX_RETRIES - 1:

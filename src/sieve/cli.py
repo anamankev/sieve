@@ -21,6 +21,7 @@ import polars as pl
 from sieve import (
     baseline,
     crypto,
+    cutoff,
     dsl,
     filings,
     finra,
@@ -170,6 +171,30 @@ def cmd_text_eval(a: argparse.Namespace) -> None:
         out["decisive"] = textstudy.evaluate(textstudy.in_window(df, *DECISIVE), win)
     out["recall_probe"] = textstudy.recall_probe(df, a.model)
     _write(TEXT_RUNS / f"eval_{period.value}.json", out)
+    print(json.dumps(out, indent=1, default=str))
+
+
+CUTOFF_RUNS = Path("runs/stocks-cutoff")
+CUTOFF_CONFIRM = "the arms are complete and the test is frozen"
+
+
+def cmd_cutoff_eval(a: argparse.Namespace) -> None:
+    """Decision 28: validation dry run, or the one-shot holdout read across all arms."""
+    forms = {arm: cutoff.formulas(Path(d) / "registry") for arm, d in cutoff.ARM_DIRS.items()}
+    missing = [arm for arm, f in forms.items() if not f]
+    cache = Path(_read(Path("runs/stocks/config.json"))["panel_cache"])
+    full = panel.load(cache)
+    if a.period == "validation":
+        out = cutoff.dry_run(full.window(Period.VALIDATION, Splits.stocks()), forms)
+        out["missing_arms"] = missing
+    else:
+        if missing:
+            raise SystemExit(f"arms without formulas: {missing}; the holdout stays sealed")
+        if a.confirm != CUTOFF_CONFIRM:
+            raise SystemExit(f'opening the stock holdout needs --confirm "{CUTOFF_CONFIRM}"')
+        token = Registry(CUTOFF_RUNS / "registry").open_holdout("cutoff-did", a.note)
+        out = cutoff.evaluate(full.window(Period.HOLDOUT, Splits.stocks(), token), forms)
+    _write(CUTOFF_RUNS / f"cutoff_{a.period}.json", out)
     print(json.dumps(out, indent=1, default=str))
 
 
@@ -409,6 +434,11 @@ def main(argv: list[str] | None = None) -> None:
     te.add_argument("--note", default="")
     te.add_argument("--model", default=DEFAULT_MODEL)
     te.set_defaults(fn=cmd_text_eval)
+    ce = sub.add_parser("cutoff-eval", help="decision 28 training-cutoff tests")
+    ce.add_argument("--period", choices=("validation", "holdout"), required=True)
+    ce.add_argument("--confirm", default="")
+    ce.add_argument("--note", default="")
+    ce.set_defaults(fn=cmd_cutoff_eval)
     sb.set_defaults(fn=cmd_stocks_build)
 
     yd = sub.add_parser(
