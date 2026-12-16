@@ -6,6 +6,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pytest
 
@@ -167,3 +168,37 @@ def test_prompt_states_gate_and_leg_size() -> None:
     text = prompts.build_prompt(5, [], [], "any", quantile=0.2)
     prompts.assert_prompt_safe(text)
     assert "hac_t_5d >= 2.0" in text and "top 20%" in text
+
+
+class Flaky(Scripted):
+    """Fails like an overloaded provider on the first call, then answers."""
+
+    async def __call__(self, system: str, user: str) -> str:
+        if not self.prompts:
+            self.prompts.append(user)
+            raise httpx.ReadTimeout("overloaded")
+        return await super().__call__(system, user)
+
+
+async def test_provider_outage_pauses_instead_of_ending_the_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(loop, "OUTAGE_PAUSE_S", 0.0)
+    reg = Registry(tmp_path)
+    st = await loop.discover(Flaky(), _panel().window(Period.DEV, SPLITS), reg, iterations=2)
+    assert [a.score.formula for a in st.accepted] == ["Rank(turnover)"]
+    assert reg.n_trials(Period.DEV) == 3
+
+
+async def test_persistent_outage_stops_the_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(loop, "OUTAGE_PAUSE_S", 0.0)
+
+    async def down(system: str, user: str) -> str:
+        raise httpx.ConnectError("down")
+
+    with pytest.raises(httpx.ConnectError):
+        await loop.discover(
+            down, _panel().window(Period.DEV, SPLITS), Registry(tmp_path), iterations=10
+        )

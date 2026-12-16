@@ -9,15 +9,17 @@ from __future__ import annotations
 import asyncio
 import os
 import re
+import time
 
 import httpx
 
 BASE_URL = "https://integrate.api.nvidia.com/v1"
 DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"  # the blueprint's default model
 TIMEOUT_S = 120.0
-MAX_RETRIES = 8  # free tiers return 429/503 under load and sometimes stall; back off and retry
-BACKOFF_S = 4.0
-BACKOFF_CAP_S = 120.0
+MAX_RETRIES = 10  # free tiers return 429/503 under load and sometimes stall; back off and retry
+BACKOFF_S = 5.0
+BACKOFF_CAP_S = 300.0
+GOOGLE_MIN_GAP_S = 15.0  # pace the Google free tier: at most one request every 15 s
 MAX_TOKENS = 4000  # five formulas with hypotheses need well under 2,000
 
 
@@ -74,6 +76,15 @@ class NimClient:
             "chat_template_kwargs": {"enable_thinking": False},
         }
 
+    _last_call = 0.0
+
+    async def _pace(self) -> None:
+        gap = GOOGLE_MIN_GAP_S if self.google else 0.0
+        wait = NimClient._last_call + gap - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
+        NimClient._last_call = time.monotonic()
+
     async def __call__(self, system: str, user: str) -> str:
         body = self.body(system, user)
         base = GOOGLE_URL if self.google else BASE_URL
@@ -81,6 +92,7 @@ class NimClient:
             for attempt in range(MAX_RETRIES):
                 last = attempt == MAX_RETRIES - 1
                 wait = min(BACKOFF_S * 2**attempt, BACKOFF_CAP_S)
+                await self._pace()
                 try:
                     r = await client.post("/chat/completions", json=body, headers=self._headers)
                 except httpx.TransportError:

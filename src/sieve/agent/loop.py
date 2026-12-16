@@ -11,10 +11,12 @@ Agent Toolkit (sieve.agent.nat_workflow), a plain HTTP client, or a scripted fak
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
+import httpx
 import numpy as np
 
 from sieve import dsl, novelty, research
@@ -59,10 +61,17 @@ Proposer = Callable[[DiscoveryState, int], Awaitable[list[prompts.Proposal]]]
 """A proposal source: (state, iteration) -> proposals. An empty list skips the iteration."""
 
 
+OUTAGE_PAUSE_S = 600.0  # a provider outage that outlasts the client's retries: wait, then go on
+MAX_OUTAGES = 6  # consecutive outages (about an hour) before the run stops
+
+
 def llm_proposer(
     llm: LLM, dev: Panel, registry: Registry, *, per_iteration: int, theme: str
 ) -> Proposer:
+    outages = 0
+
     async def propose(st: DiscoveryState, it: int) -> list[prompts.Proposal]:
+        nonlocal outages
         prompt = prompts.build_prompt(
             per_iteration,
             _history(st),
@@ -76,7 +85,18 @@ def llm_proposer(
             ),
         )
         prompts.assert_prompt_safe(prompt)
-        reply = await llm(prompts.SYSTEM, prompt)
+        try:
+            reply = await llm(prompts.SYSTEM, prompt)
+        except httpx.HTTPError as e:
+            outages += 1
+            if outages >= MAX_OUTAGES:
+                raise
+            log.warning(
+                "provider unavailable (%s); pausing %.0f s", type(e).__name__, OUTAGE_PAUSE_S
+            )
+            await asyncio.sleep(OUTAGE_PAUSE_S)
+            return []
+        outages = 0
         proposals = prompts.parse_proposals(reply)
         if not proposals:
             st.rejected.append(("(reply)", "no JSON array of {name, formula, hypothesis} found"))
