@@ -14,9 +14,8 @@ def _days() -> np.ndarray:
 
 
 def test_seen_follows_each_models_cutoff() -> None:
-    assert [cutoff.seen("gemma3", w) for w in cutoff.TESTED] == [True, False, False, False]
-    assert [cutoff.seen("gemma4", w) for w in cutoff.TESTED] == [True, True, False, False]
-    assert [cutoff.seen("nemotron", w) for w in cutoff.TESTED] == [True, True, True, False]
+    assert [cutoff.seen("gemma4", w) for w in cutoff.TESTED] == [True, False, False]
+    assert [cutoff.seen("nemotron", w) for w in cutoff.TESTED] == [True, True, False]
     assert not any(cutoff.seen("random-uniform", w) for w in cutoff.TESTED)
 
 
@@ -54,10 +53,10 @@ def test_did_recovers_a_premium_confined_to_treated_windows() -> None:
     masks = cutoff.window_masks(days)
     rng = np.random.default_rng(0)
     gap = rng.normal(0, 0.02, days.size)
-    gap[masks["W2"] | masks["W3"]] += 0.03
-    r = cutoff.did(gap, masks, ("W2", "W3"), "W4")
+    gap[masks["W3"]] += 0.03
+    r = cutoff.did(gap, masks, ("W3",), "W4")
     assert abs(r["estimate"] - 0.03) < 0.01 and r["t"] > 3
-    flat = cutoff.did(rng.normal(0, 0.02, days.size), masks, ("W2", "W3"), "W4")
+    flat = cutoff.did(rng.normal(0, 0.02, days.size), masks, ("W3",), "W4")
     assert abs(flat["t"]) < 3
 
 
@@ -66,7 +65,7 @@ def test_twfe_finds_the_seen_premium_and_ignores_arm_levels(monkeypatch) -> None
     days = _days()
     masks = cutoff.window_masks(days)
     rng = np.random.default_rng(1)
-    level = {"gemma3": 0.01, "gemma4": -0.005, "nemotron": 0.02, "random-uniform": 0.0}
+    level = {"gemma4": -0.005, "nemotron": 0.02, "random-uniform": 0.0, "random-matched": 0.004}
     ics = {}
     for arm, lv in level.items():
         x = lv + rng.normal(0, 0.02, days.size)

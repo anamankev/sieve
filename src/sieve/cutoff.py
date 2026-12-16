@@ -26,25 +26,23 @@ from sieve.stats import one_sided_p, stationary_bootstrap_indices
 
 D = dt.date
 WINDOWS: dict[str, tuple[dt.date, dt.date]] = {
-    "W1": (D(2024, 2, 1), D(2024, 8, 31)),  # seen by all three models
-    "W2": (D(2024, 9, 1), D(2025, 1, 31)),  # Gemma 4 and Nemotron
+    "W1": (D(2024, 2, 1), D(2025, 1, 31)),  # seen by both models (decision 29)
     "W3": (D(2025, 2, 1), D(2025, 9, 30)),  # Nemotron only
     "gap": (D(2025, 10, 1), D(2026, 5, 31)),  # Nemotron post-training overlap: reported only
-    "W4": (D(2026, 6, 1), D(2026, 11, 30)),  # seen by none
+    "W4": (D(2026, 6, 1), D(2026, 11, 30)),  # seen by neither
 }
-TESTED = ("W1", "W2", "W3", "W4")
+TESTED = ("W1", "W3", "W4")
 CUTOFF: dict[str, dt.date] = {
-    "gemma3": D(2024, 8, 31),
     "gemma4": D(2025, 1, 31),
     "nemotron": D(2025, 9, 30),
 }
 ARM_DIRS: dict[str, str] = {
-    "gemma3": "runs/stocks-llm-rerun-cutoff-gemma3",
     "gemma4": "runs/stocks-llm-rerun-cutoff-gemma4",
     "nemotron": "runs/stocks-llm-rerun-cutoff-nemotron",
     "random-uniform": "runs/stocks-random-uniform",
     "random-matched": "runs/stocks-random-matched",
 }
+RANDOM_ARMS = ("random-uniform", "random-matched")
 HORIZON = 5
 BOOT = 2000
 BLOCK = 21  # mean stationary-bootstrap block, in sessions
@@ -236,12 +234,19 @@ def evaluate(panel: Panel, forms: dict[str, list[Formula]]) -> dict[str, object]
             a: {w: _mean_se(ic[m])[0] for w, m in masks.items()} for a, ic in ics.items()
         },
     }
-    if {"nemotron", "gemma3"} <= ics.keys():
-        gap = ics["nemotron"] - ics["gemma3"]
-        out["primary"] = did(gap, masks, ("W2", "W3"), "W4")
-        out["placebo_w1"] = did(gap, masks, ("W1",), "W4")
-    if {"gemma4", "gemma3"} <= ics.keys():
-        out["within_gemma"] = did(ics["gemma4"] - ics["gemma3"], masks, ("W2",), "W4")
+    if {"nemotron", "gemma4"} <= ics.keys():
+        gap = ics["nemotron"] - ics["gemma4"]
+        out["primary"] = did(gap, masks, ("W3",), "W4")
+        out["both_seen_w1"] = did(gap, masks, ("W1",), "W4")
+    rand = [ics[a] for a in RANDOM_ARMS if a in ics]
+    if rand:
+        with np.errstate(invalid="ignore"):
+            null = np.nanmean(np.vstack(rand), axis=0)
+        out["vs_random"] = {
+            a: did(ics[a] - null, masks, tuple(w for w in TESTED if seen(a, w)), "W4")
+            for a in CUTOFF
+            if a in ics
+        }
     if len(ics) >= 2:
         out["twfe"] = twfe(ics, masks)
     out["passers"] = {a: passer_sharpes(panel, f, masks) for a, f in forms.items() if f}

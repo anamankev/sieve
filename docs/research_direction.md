@@ -62,3 +62,7 @@ The study builds on sieve's existing results rather than discarding them. Sieve 
 [20] Google. Gemma 3 model card. https://ai.google.dev/gemma/docs/core/model_card_3
 [21] NVIDIA. Nemotron 3.5 Lightning 30B-A3B model card. https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b
 [22] Li, X., Zeng, Y., Xing, X., Xu, J. and Xu, X. (2025). Profit Mirage: revisiting information leakage in LLM-based financial agents. arXiv:2510.07920.
+
+## Amendment, 2026-12-16
+
+Google AI Studio no longer serves Gemma 3, and no other provider was added, so the study runs with two models, Gemma 4 31B (January 2025) and Nemotron 3.5 Lightning (September 2025), plus the random arms as a model-free control. Decision 29 in `docs/decisions.md` records the windows and tests, fixed before any Gemma output existed.
