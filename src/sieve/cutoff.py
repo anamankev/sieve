@@ -37,7 +37,7 @@ CUTOFF: dict[str, dt.date] = {
     "nemotron": D(2025, 9, 30),
 }
 ARM_DIRS: dict[str, str] = {
-    "gemma4": "runs/stocks-llm-rerun-cutoff-gemma4",
+    "gemma4": "runs/stocks-llm-rerun-cutoff-gemma4-26b",
     "nemotron": "runs/stocks-llm-rerun-cutoff-nemotron",
     "random-uniform": "runs/stocks-random-uniform",
     "random-matched": "runs/stocks-random-matched",
