@@ -1,0 +1,26 @@
+[
+  {
+    "formula": "(TS_Mean(gross_profitability, 126) * TS_Mean(asset_growth, 63))",
+    "hypothesis": "High gross profitability combined with accelerating asset growth identifies quality firms expanding their competitive moat. A 126-day (1.5-year) mean of profitability captures sustained operational strength, while a 63-day mean of asset growth filters for firms in a meaningful expansion phase. The p"
+  },
+  {
+    "formula": "(TS_Mean(gross_profitability, 63) * (1 - TS_Mean(spread, 5)))",
+    "hypothesis": "Profitable firms tend to have tighter spreads due to analyst coverage and institutional ownership. This signal goes long quality with low friction and short or avoids high-spread, low-quality names, net of transaction costs."
+  },
+  {
+    "formula": "(If_Then_Else((TS_Mean(accruals, 252) > 0), TS_Mean(book_to_market, 63), -(TS_Mean(book_to_market, 63))) * (1 - TS_Mean(spread, 5)))",
+    "hypothesis": "Positive accruals combined with high book-to-market (value stocks) often precede mean reversion, while negative accruals with low book-to-market (growth stocks) may signal overvaluation. Applying a sign filter and spread adjustment targets economically sound value anomalies."
+  },
+  {
+    "formula": "If_Then_Else((days_since_filing < 63), (TS_Mean(gross_profitability, 63) * (1 - TS_Mean(spread, 5))), 0)",
+    "hypothesis": "Newer filings contain the freshest information on firm quality. This signal captures the post-earnings announcement drift effect by weighting gross profitability by information recency, filtered by spread and turnover constraints."
+  },
+  {
+    "formula": "((1 - TS_Mean(sales_to_price, 126)) * TS_Mean(gross_profitability, 63))",
+    "hypothesis": "Sales-to-price is a revenue-based valuation metric. A low rolling mean (undervalued on a sales basis) combined with high profitability screens for distressed but fundamentally sound names. The profitability filter helps avoid value traps, and the mean reversion aspect targets rebound potential."
+  },
+  {
+    "formula": "((TS_Mean(adv, 63) * TS_Mean(gross_profitability, 63)) / (1 + TS_Mean(spread, 5)))",
+    "hypothesis": "High liquidity (adv) and quality (gross_profitability) are positive factors, but spread erodes returns. Dividing by spread normalizes for transaction cost exposure, effectively creating a liquidity-adjusted quality carry strategy."
+  }
+]
