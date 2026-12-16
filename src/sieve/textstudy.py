@@ -281,9 +281,9 @@ def recall_probe(df: pl.DataFrame, model: str, seed: int = 0) -> list[dict[str, 
     answers = asyncio.run(run_all())
     res = []
     days = [r["day"] for r in rows]
-    for y in sorted({d.year for d in days}):  # type: ignore[attr-defined]
-        mine = [i for i, d in enumerate(days) if d.year == y]  # type: ignore[attr-defined]
-        pairs = [(answers[i], 1 if rows[i]["xret_21"] > 0 else -1) for i in mine if answers[i]]  # type: ignore[operator]
+    for y in sorted({d.year for d in days}):
+        mine = [i for i, d in enumerate(days) if d.year == y]
+        pairs = [(answers[i], 1 if rows[i]["xret_21"] > 0 else -1) for i in mine if answers[i]]
         n = len(pairs)
         hits = sum(a == b for a, b in pairs)
         p = float(binomtest(hits, n, 0.5, alternative="greater").pvalue) if n else 1.0
