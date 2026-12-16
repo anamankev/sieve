@@ -15,8 +15,9 @@ import httpx
 BASE_URL = "https://integrate.api.nvidia.com/v1"
 DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"  # the blueprint's default model
 TIMEOUT_S = 120.0
-MAX_RETRIES = 5  # free-tier rate limits return 429; back off and retry
+MAX_RETRIES = 8  # free tiers return 429/503 under load and sometimes stall; back off and retry
 BACKOFF_S = 4.0
+BACKOFF_CAP_S = 120.0
 MAX_TOKENS = 4000  # five formulas with hypotheses need well under 2,000
 
 
@@ -78,9 +79,17 @@ class NimClient:
         base = GOOGLE_URL if self.google else BASE_URL
         async with httpx.AsyncClient(base_url=base, timeout=TIMEOUT_S) as client:
             for attempt in range(MAX_RETRIES):
-                r = await client.post("/chat/completions", json=body, headers=self._headers)
-                if r.status_code in (429, 500, 502, 503, 504) and attempt < MAX_RETRIES - 1:
-                    await asyncio.sleep(BACKOFF_S * 2**attempt)
+                last = attempt == MAX_RETRIES - 1
+                wait = min(BACKOFF_S * 2**attempt, BACKOFF_CAP_S)
+                try:
+                    r = await client.post("/chat/completions", json=body, headers=self._headers)
+                except httpx.TransportError:
+                    if last:
+                        raise
+                    await asyncio.sleep(wait)
+                    continue
+                if r.status_code in (429, 500, 502, 503, 504) and not last:
+                    await asyncio.sleep(wait)
                     continue
                 r.raise_for_status()
                 msg = r.json()["choices"][0]["message"]
