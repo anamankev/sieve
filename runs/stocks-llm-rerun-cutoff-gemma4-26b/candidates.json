@@ -1,0 +1,6 @@
+[
+  {
+    "formula": "(Rank(gross_profitability) - Rank(accruals))",
+    "hypothesis": "High-quality companies exhibit high gross margins and low accruals (where net income is backed by actual cash flow rather than accounting entries), which typically leads to superior long-term returns."
+  }
+]
