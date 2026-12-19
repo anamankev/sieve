@@ -18,6 +18,31 @@ jobs:
         run: |
           curl -sS -H "Authorization: Bearer $GEMINI_API_KEY" https://generativelanguage.googleapis.com/v1beta/openai/models \
             | python3 -c "import json,sys; print(sorted(m['id'] for m in json.load(sys.stdin)['data'] if 'gemma' in m['id']))"
+      - name: Gemma 4 26B reply shape under three settings (lengths and markers only)
+        run: |
+          uv run python - <<'PY'
+          import asyncio, httpx, os
+          from sieve.agent import nim, prompts
+          USER = ("Propose 5 new formula signals for US stocks using fields close, volume, turnover, "
+                  "gross_profitability, accruals. Answer with a JSON array of {name, formula, hypothesis}.")
+          VARIANTS = {"current": {}, "reasoning_none": {"reasoning_effort": "none"}, "max16k": {"max_tokens": 16000}}
+          async def main():
+              c = nim.NimClient("gemini/gemma-4-26b-a4b-it", temperature=0.8)
+              async with httpx.AsyncClient(base_url=nim.GOOGLE_URL, timeout=300) as h:
+                  for name, extra in VARIANTS.items():
+                      for _ in range(3):
+                          body = {**c.body(prompts.SYSTEM, USER), **extra}
+                          r = await h.post("/chat/completions", json=body, headers=c._headers)
+                          if r.status_code != 200:
+                              print(name, "HTTP", r.status_code, r.text[:120]); await asyncio.sleep(20); continue
+                          ch = r.json()["choices"][0]; t = ch["message"].get("content") or ""
+                          u = r.json().get("usage", {})
+                          print(name, "finish", ch.get("finish_reason"), "len", len(t), "<thought>", "<thought>" in t,
+                                "</thought>", "</thought>" in t, "stripped", len(nim.strip_thoughts(t)),
+                                "parsed", len(prompts.parse_proposals(nim.strip_thoughts(t))), "tokens", u.get("completion_tokens"))
+                          await asyncio.sleep(20)
+          asyncio.run(main())
+          PY
       - name: Gemma models on the NVIDIA key (ids only)
         run: |
           curl -sS -H "Authorization: Bearer $NVIDIA_API_KEY" https://integrate.api.nvidia.com/v1/models \
