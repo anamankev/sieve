@@ -2,5 +2,41 @@
   {
     "formula": "(Rank(gross_profitability) - Rank(accruals))",
     "hypothesis": "High-quality companies exhibit high gross margins and low accruals (where net income is backed by actual cash flow rather than accounting entries), which typically leads to superior long-term returns."
+  },
+  {
+    "formula": "(Rank(asset_growth) * Rank(gross_profitability))",
+    "hypothesis": "Asset growth is often a signal of expansion, but it can be value-destroying if growth is inefficient. Interacting asset growth with gross profitability filters for 'efficient growth'\u2014companies expanding their scale while maintaining high margins, which is a strong predictor of future returns."
+  },
+  {
+    "formula": "(Rank(asset_growth) - Rank(accruals))",
+    "hypothesis": "Growth driven by high accruals is often low-quality and prone to future reversals. This signal favors companies with high asset growth but low non-cash earnings components."
+  },
+  {
+    "formula": "((Rank(asset_growth) + Rank(roe)) - Rank(leverage))",
+    "hypothesis": "A growth factor that requires the growth to be efficient (high ROE) and not merely driven by excessive debt (low leverage)."
+  },
+  {
+    "formula": "((Rank(roe) * Rank(asset_growth)) * (1 - Rank(accruals)))",
+    "hypothesis": "The highest quality growth occurs when ROE and asset growth are high, but the growth is backed by cash flows rather than accounting accruals."
+  },
+  {
+    "formula": "((Rank(sue) + Rank(gross_profitability)) - Rank(accruals))",
+    "hypothesis": "Combining earnings surprises with high profitability and low accruals identifies companies with high-quality, sustainable earnings growth, which tends to persist."
+  },
+  {
+    "formula": "Rank((gross_profitability / Log(mktcap)))",
+    "hypothesis": "Smaller companies with high gross profitability are often under-followed and offer higher alpha potential, but scaling by log(mktcap) prevents the signal from being dominated by extreme micro-cap volatility."
+  },
+  {
+    "formula": "(Rank(TS_Return(close, 20)) * (Rank(roe) - Rank(accruals)))",
+    "hypothesis": "Combining price momentum with high quality (high ROE and low accruals) targets stocks in strong uptrends that are supported by fundamental earnings quality rather than accounting manipulation."
+  },
+  {
+    "formula": "(Rank((gross_profitability / (leverage + 0.1))) - Rank(sales_to_price))",
+    "hypothesis": "Seeks companies with high margin-to-debt efficiency (high gross profit relative to leverage) that are not yet overvalued by the market (low sales-to-price ratio)."
+  },
+  {
+    "formula": "(Rank((asset_growth / (leverage + 0.1))) + Rank((roe / (accruals + 0.1))))",
+    "hypothesis": "Targets efficient growth. It looks for companies growing assets without excessive debt (leverage) and generating high returns on equity through cash-flow-heavy (low accrual) operations rather than accounting tricks."
   }
 ]
