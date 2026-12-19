@@ -62,6 +62,9 @@ class NimClient:
                 "messages": [{"role": "user", "content": f"{system}\n\n{user}"}],
                 "temperature": self.temperature,
                 "max_tokens": MAX_TOKENS,
+                # Thinking off, as for Nemotron: with it on, Gemma 4 can spend the whole
+                # budget in a <thought> block and return no answer (finish_reason "length").
+                "reasoning_effort": "none",
             }
         return {
             "model": self.model,

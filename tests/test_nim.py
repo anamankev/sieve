@@ -35,3 +35,8 @@ def test_thought_blocks_are_dropped() -> None:
     )
     assert strip_thoughts("[1]") == "[1]"
     assert strip_thoughts("<thought>never closed [3]") == ""
+
+
+def test_google_requests_turn_thinking_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    assert NimClient("gemini/gemma-4-26b-a4b-it").body("s", "u")["reasoning_effort"] == "none"
