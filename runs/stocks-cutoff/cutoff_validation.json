@@ -1,0 +1,29 @@
+{
+  "formulas": {
+    "gemma4": 458,
+    "nemotron": 460,
+    "random-uniform": 457,
+    "random-matched": 456
+  },
+  "gemma4": {
+    "mean_ic": 0.007887143272804398,
+    "se": 0.006227231112619792,
+    "days": 475
+  },
+  "nemotron": {
+    "mean_ic": 0.0013859887175518574,
+    "se": 0.0036973539890011193,
+    "days": 475
+  },
+  "random-uniform": {
+    "mean_ic": 0.002923901285249387,
+    "se": 0.00305521295036241,
+    "days": 475
+  },
+  "random-matched": {
+    "mean_ic": 0.0027117764136717847,
+    "se": 0.003059065625605495,
+    "days": 475
+  },
+  "missing_arms": []
+}
