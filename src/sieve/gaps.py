@@ -116,6 +116,13 @@ def in_period(df: pl.DataFrame, period: str) -> pl.DataFrame:
     return df.filter(pl.col("date").is_between(a, b))
 
 
+def usable(frame: pl.DataFrame) -> pl.DataFrame:
+    """Rows with a finite signal and outcome (end-of-sample returns are NaN, not null)."""
+    return frame.drop_nulls(["z", "fwd"]).filter(
+        pl.col("z").is_finite() & pl.col("fwd").is_finite()
+    )
+
+
 @dataclass(frozen=True)
 class Test:
     mean: float
@@ -134,8 +141,7 @@ def _nw(x: np.ndarray) -> Test:
 def pooled_product(frames: dict[str, pl.DataFrame]) -> pl.DataFrame:
     """Daily cross-metal mean of z x forward return (the primary statistic's series)."""
     parts = [
-        f.select("date", (pl.col("z") * pl.col("fwd")).alias(m)).drop_nulls()
-        for m, f in frames.items()
+        usable(f).select("date", (pl.col("z") * pl.col("fwd")).alias(m)) for m, f in frames.items()
     ]
     out = parts[0]
     for p in parts[1:]:
@@ -152,7 +158,7 @@ def strategy(frame: pl.DataFrame) -> dict[str, float]:
     The sum of HORIZON-day log returns approximates the daily path, which is adequate at this
     horizon.
     """
-    f = frame.drop_nulls(["z", "fwd"])
+    f = usable(frame)
     if f.height < 50:
         return {"days": float(f.height)}
     pos = np.clip(f["z"].to_numpy(), -CLIP, CLIP) / CLIP
@@ -172,13 +178,15 @@ def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
     primary = _nw(pooled_product(win)["x"].to_numpy())
     out: dict[str, Any] = {"period": period, "primary": primary.__dict__, "metals": {}}
     for m, f in win.items():
-        g = f.drop_nulls(["z", "fwd"])
+        g = usable(f)
         z, r = g["z"].to_numpy(), g["fwd"].to_numpy()
         slope = float(np.polyfit(z, r, 1)[0]) if g.height > 10 else float("nan")
         out["metals"][m] = {
             "days": g.height,
-            "premium_mean": float(f["premium"].mean() or float("nan")),
-            "premium_sd": float(f["premium"].std() or float("nan")),
+            "premium_mean": float(np.nanmean(f["premium"].to_numpy())) if f.height else None,
+            "premium_sd": float(np.nanstd(f["premium"].to_numpy(), ddof=1))
+            if f.height > 1
+            else None,
             "product": _nw((g["z"] * g["fwd"]).to_numpy()).__dict__,
             "slope": slope,
             **strategy(g),
