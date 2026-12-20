@@ -62,6 +62,9 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
                 ["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]
             ].copy()
             df["date"] = pd.to_datetime(df["date"].astype(str), format="%Y%m%d").dt.date
+            for c in ("settle", "close", "volume", "open_interest"):
+                df[c] = pd.to_numeric(df[c], errors="coerce")  # the exchange sends '' for no trade
+            df[["symbol", "variety"]] = df[["symbol", "variety"]].astype(str)
             parts.append(df)
             print(f"{market} {day}..{stop}: {len(df)} rows", flush=True)
         time.sleep(2)
