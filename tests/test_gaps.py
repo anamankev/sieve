@@ -106,3 +106,23 @@ def test_crude_is_reported_but_kept_out_of_the_pooled_metals_test() -> None:
     assert "crude" in out["metals"]
     assert out["primary"] == alone["primary"]
     assert gaps.TO_COMEX_UNIT["crude"] == 1.0 and not gaps.VAT_INCLUSIVE["crude"]
+
+
+def test_event_windows_only_cover_events_inside_the_frame() -> None:
+    days = [dt.date(2016, 11, 1) + dt.timedelta(days=k) for k in range(60)]
+    f = pl.DataFrame({"date": days, "z": [0.0] * 30 + [2.0] * 30})
+    out = gaps.event_windows(f)
+    assert list(out) == ["China gold import quota tightened"]
+    ev = out["China gold import quota tightened"]
+    assert ev["z_before"] == 0.0 and ev["z_after"] == 2.0
+
+
+def test_by_year_reports_level_and_dispersion() -> None:
+    f = pl.DataFrame(
+        {
+            "date": [dt.date(2020, 1, 2), dt.date(2020, 6, 1), dt.date(2021, 1, 4)],
+            "premium": [0.01, 0.03, 0.05],
+        }
+    )
+    out = gaps.by_year(f)
+    assert abs(out["2020"]["mean"] - 0.02) < 1e-12 and abs(out["2021"]["mean"] - 0.05) < 1e-12

@@ -50,6 +50,22 @@ SPLITS = {
 }
 
 
+EVENTS = {  # dated policy events of decision 32; premium deviation is reported in [-5, +20] days
+    "China gold import quota tightened": dt.date(2016, 12, 1),
+    "China gold import quota halted": dt.date(2019, 5, 1),
+    "China gold import quota tightened again": dt.date(2024, 8, 1),
+    "China gold import quota expanded": dt.date(2025, 4, 1),
+    "EO 14220 copper Section 232 probe": dt.date(2025, 2, 25),
+    "Proclamation 10962 copper tariff": dt.date(2025, 7, 30),
+    "CBP ruling N351466 gold bars": dt.date(2025, 7, 31),
+    "Gold tariff exemption order": dt.date(2025, 9, 5),
+    "China gold VAT reform": dt.date(2025, 11, 1),
+    "China silver export licensing": dt.date(2026, 1, 1),
+    "Section 232 copper modification": dt.date(2026, 4, 6),
+}
+EVENT_SPAN = (-5, 20)  # Shanghai trading days around the event
+
+
 def vat_rate(day: dt.date) -> float:
     return next(rate for start, rate in VAT_STEPS if day >= start)
 
@@ -176,6 +192,34 @@ def strategy(frame: pl.DataFrame) -> dict[str, float]:
     return {"days": float(f.height), "sharpe_gross": sr(gross), "sharpe_net": sr(net)}
 
 
+def event_windows(frame: pl.DataFrame) -> dict[str, dict[str, float]]:
+    """Mean z before (days -5..-1) and after (0..+20) each event inside the frame's dates."""
+    days = frame["date"].to_list()
+    z = frame["z"].to_numpy()
+    out: dict[str, dict[str, float]] = {}
+    for name, when in EVENTS.items():
+        i = next((k for k, d in enumerate(days) if d >= when), None)
+        if i is None or i + EVENT_SPAN[0] < 0 or i + EVENT_SPAN[1] >= len(days):
+            continue
+        out[name] = {
+            "z_before": float(np.nanmean(z[i + EVENT_SPAN[0] : i])),
+            "z_after": float(np.nanmean(z[i : i + EVENT_SPAN[1] + 1])),
+            "z_max_abs_after": float(np.nanmax(np.abs(z[i : i + EVENT_SPAN[1] + 1]))),
+        }
+    return out
+
+
+def by_year(frame: pl.DataFrame) -> dict[str, dict[str, float]]:
+    """Premium level and dispersion per calendar year."""
+    g = frame.group_by(pl.col("date").dt.year().alias("y")).agg(
+        pl.col("premium").mean().alias("mean"), pl.col("premium").std().alias("sd")
+    )
+    return {
+        str(r["y"]): {"mean": float(r["mean"]), "sd": float(r["sd"] or float("nan"))}
+        for r in g.sort("y").iter_rows(named=True)
+    }
+
+
 def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
     win = {m: in_period(f, period) for m, f in frames.items()}
     pooled = {m: f for m, f in win.items() if m in METALS}
@@ -194,5 +238,7 @@ def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
             "product": _nw((g["z"] * g["fwd"]).to_numpy()).__dict__,
             "slope": slope,
             **strategy(g),
+            "by_year": by_year(f),
+            "events": event_windows(f),
         }
     return out
