@@ -1,0 +1,97 @@
+"""Shanghai-COMEX gaps: conversions, alignment without look-ahead, planted predictability."""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+
+import numpy as np
+import polars as pl
+
+from sieve import gaps
+
+
+def test_vat_steps() -> None:
+    assert gaps.vat_rate(dt.date(2017, 6, 1)) == 0.17
+    assert gaps.vat_rate(dt.date(2018, 5, 1)) == 0.16
+    assert gaps.vat_rate(dt.date(2019, 4, 1)) == 0.13
+
+
+def test_dominant_contract_is_highest_open_interest() -> None:
+    d = dt.date(2020, 1, 2)
+    shfe = pl.DataFrame(
+        {
+            "symbol": ["AU2002", "AU2006", "AG2006"],
+            "date": [d, d, d],
+            "variety": ["AU", "AU", "AG"],
+            "settle": [340.0, 342.0, 4300.0],
+            "open_interest": [100.0, 900.0, 50.0],
+        }
+    )
+    assert gaps.dominant(shfe, "AU")["settle"].to_list() == [342.0]
+
+
+def test_copper_conversion_strips_vat() -> None:
+    day = dt.date(2020, 6, 1)
+    usd_per_lb = 2.5
+    usdcny = 7.0
+    settle = usd_per_lb * gaps.LB_PER_TONNE * usdcny * 1.13
+    df = pl.DataFrame({"s": [settle], "fx": [usdcny], "d": [day]})
+    got = df.select(gaps.shanghai_usd("copper", pl.col("s"), pl.col("fx"), pl.col("d")))
+    assert math.isclose(got.item(), usd_per_lb, rel_tol=1e-9)
+
+
+def _market(
+    lead: bool, seed: int, n: int = 1600
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """Synthetic gold: COMEX random walk; Shanghai either leads COMEX by 3 days or is noise."""
+    rng = np.random.default_rng(seed)
+    days = [dt.date(2015, 1, 5) + dt.timedelta(days=k) for k in range(n)]
+    days = [d for d in days if d.weekday() < 5]
+    logp = np.cumsum(rng.normal(0, 0.01, len(days))) + math.log(1300)
+    comex = pl.DataFrame({"date": days, "close": np.exp(logp)})
+    usdcny = 6.8
+    noise = rng.normal(0, 0.004, len(days))
+    if lead:
+        ahead = np.concatenate([logp[3:], np.repeat(logp[-1], 3)])
+        sh_usd = np.exp(ahead + noise)
+    else:
+        sh_usd = np.exp(np.concatenate([[logp[0]], logp[:-1]]) + noise)
+    shfe = pl.DataFrame(
+        {
+            "symbol": ["AU0000"] * len(days),
+            "date": days,
+            "variety": ["AU"] * len(days),
+            "settle": sh_usd * usdcny / gaps.GRAMS_PER_OZ,
+            "open_interest": [1.0] * len(days),
+        }
+    )
+    fx = pl.DataFrame({"date": days, "usdcny": [usdcny] * len(days)})
+    return shfe, comex, fx
+
+
+def test_premium_uses_only_earlier_comex_and_fx() -> None:
+    shfe, comex, fx = _market(lead=False, seed=1)
+    f = gaps.gap_frame("gold", shfe, comex, fx)
+    row = f.row(300, named=True)
+    prev = comex.filter(pl.col("date") < row["date"]).sort("date")["close"][-1]
+    assert math.isclose(row["cx_prev"], prev)
+    assert row["entry_date"] >= row["date"]
+
+
+def test_planted_lead_is_found_and_noise_is_not() -> None:
+    lead = gaps.gap_frame("gold", *_market(lead=True, seed=2))
+    flat = gaps.gap_frame("gold", *_market(lead=False, seed=3))
+    t_lead = gaps._nw((lead["z"] * lead["fwd"]).to_numpy()).t
+    t_flat = gaps._nw((flat["z"] * flat["fwd"]).to_numpy()).t
+    assert t_lead > 4
+    assert abs(t_flat) < 3
+    assert gaps.strategy(lead)["sharpe_net"] > 1
+
+
+def test_evaluate_reports_every_metal_and_the_pooled_test() -> None:
+    shfe, comex, fx = _market(lead=True, seed=4)
+    f = gaps.gap_frame("gold", shfe, comex, fx)
+    out = gaps.evaluate({"gold": f, "silver": f}, "dev")
+    assert set(out["metals"]) == {"gold", "silver"}
+    assert out["primary"]["n"] > 100

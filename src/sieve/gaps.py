@@ -1,0 +1,186 @@
+"""Cross-market gaps: Shanghai against COMEX for gold, silver and copper (decision 32).
+
+Each Shanghai trading day t, the dominant SHFE contract's settlement is converted to US dollars
+per COMEX unit, stripped of China's VAT where the price carries it, and compared with the last
+COMEX close and USD/CNY rate known before the Shanghai close. The log premium's deviation from
+its trailing mean, scaled by its trailing standard deviation, is the signal. The test asks
+whether it predicts COMEX returns from the next COMEX close, which a US-only trader can capture.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import polars as pl
+
+from sieve import metrics, stats
+
+GRAMS_PER_OZ = 31.1034768
+LB_PER_TONNE = 2204.62262185
+
+# SHFE quote unit to COMEX unit: CNY/g and CNY/kg to USD/oz, CNY/t to USD/lb.
+TO_COMEX_UNIT = {
+    "gold": GRAMS_PER_OZ,
+    "silver": GRAMS_PER_OZ / 1000.0,
+    "copper": 1.0 / LB_PER_TONNE,
+}
+SHFE_VARIETY = {"gold": "AU", "silver": "AG", "copper": "CU"}
+COMEX_TICKER = {"gold": "GC=F", "silver": "SI=F", "copper": "HG=F"}
+METALS = ("gold", "silver", "copper")
+VAT_INCLUSIVE = {"gold": False, "silver": True, "copper": True}
+# China's standard VAT rate on goods: 17% to 16% on 1 May 2018, to 13% on 1 April 2019.
+VAT_STEPS = ((dt.date(2019, 4, 1), 0.13), (dt.date(2018, 5, 1), 0.16), (dt.date(1994, 1, 1), 0.17))
+
+HORIZON = 5  # COMEX trading days held after entry
+WINDOW = 250  # trailing Shanghai days for the premium's mean and standard deviation
+CLIP = 2.0  # |z| cap for the position
+COST_BPS = 2.0  # per unit of turnover; COMEX fees and half-spread are well under 1 bp
+
+SPLITS = {
+    "dev": (dt.date(2016, 1, 4), dt.date(2020, 12, 31)),
+    "validation": (dt.date(2021, 2, 1), dt.date(2022, 12, 30)),
+    "holdout": (dt.date(2023, 2, 1), dt.date(2026, 11, 30)),
+}
+
+
+def vat_rate(day: dt.date) -> float:
+    return next(rate for start, rate in VAT_STEPS if day >= start)
+
+
+def dominant(shfe: pl.DataFrame, variety: str) -> pl.DataFrame:
+    """The highest-open-interest contract of a variety each day (date, settle)."""
+    return (
+        shfe.filter(pl.col("variety") == variety)
+        .filter(pl.col("settle") > 0)
+        .sort(["date", "open_interest", "symbol"], descending=[False, True, False])
+        .group_by("date", maintain_order=True)
+        .first()
+        .select("date", "settle")
+    )
+
+
+def shanghai_usd(metal: str, settle: pl.Expr, usdcny: pl.Expr, day: pl.Expr) -> pl.Expr:
+    """SHFE settlement in USD per COMEX unit, VAT removed where the quote includes it."""
+    usd = settle / usdcny * TO_COMEX_UNIT[metal]
+    if not VAT_INCLUSIVE[metal]:
+        return usd
+    vat = day.map_elements(vat_rate, return_dtype=pl.Float64)
+    return usd / (1.0 + vat)
+
+
+def gap_frame(
+    metal: str, shfe: pl.DataFrame, comex: pl.DataFrame, fx: pl.DataFrame
+) -> pl.DataFrame:
+    """One row per Shanghai day: premium, its trailing z-score and the COMEX forward return.
+
+    comex: date, close (one metal); fx: date, usdcny. Only COMEX and FX values dated strictly
+    before the Shanghai day enter the premium; the forward return starts at the first COMEX
+    close on or after it, which is later in absolute time than the Shanghai close.
+    """
+    sh = dominant(shfe, SHFE_VARIETY[metal]).sort("date")
+    cx = comex.sort("date").with_row_index("i")
+    known = cx.select(pl.col("date").alias("cx_date"), pl.col("close").alias("cx_prev"))
+    fxk = fx.sort("date").select(pl.col("date").alias("fx_date"), "usdcny")
+    df = (
+        sh.with_columns((pl.col("date") - pl.duration(days=1)).alias("before"))
+        .join_asof(known, left_on="before", right_on="cx_date", strategy="backward")
+        .join_asof(fxk, left_on="before", right_on="fx_date", strategy="backward")
+        .drop_nulls(["cx_prev", "usdcny"])
+        .with_columns(
+            shanghai_usd(metal, pl.col("settle"), pl.col("usdcny"), pl.col("date")).alias("sh_usd")
+        )
+        .with_columns((pl.col("sh_usd") / pl.col("cx_prev")).log().alias("premium"))
+    )
+    roll = pl.col("premium").shift(1).rolling_mean(WINDOW, min_samples=WINDOW)
+    sd = pl.col("premium").shift(1).rolling_std(WINDOW, min_samples=WINDOW)
+    df = df.with_columns(((pl.col("premium") - roll) / sd).alias("z"))
+    entry = cx.select(pl.col("date").alias("entry_date"), pl.col("i").alias("entry_i"))
+    df = df.join_asof(entry, left_on="date", right_on="entry_date", strategy="forward")
+    close = cx["close"].to_numpy()
+    i = df["entry_i"].to_numpy(allow_copy=True).astype(float)
+    ok = np.isfinite(i) & (i + HORIZON < close.size)
+    fwd = np.full(i.size, np.nan)
+    j = i[ok].astype(int)
+    fwd[ok] = np.log(close[j + HORIZON] / close[j])
+    return df.with_columns(pl.Series("fwd", fwd)).select(
+        "date", "settle", "usdcny", "cx_prev", "sh_usd", "premium", "z", "entry_date", "fwd"
+    )
+
+
+def in_period(df: pl.DataFrame, period: str) -> pl.DataFrame:
+    a, b = SPLITS[period]
+    return df.filter(pl.col("date").is_between(a, b))
+
+
+@dataclass(frozen=True)
+class Test:
+    mean: float
+    t: float
+    p_one_sided: float
+    n: int
+
+
+def _nw(x: np.ndarray) -> Test:
+    n = int(np.isfinite(x).sum())
+    mean, t, n = metrics.newey_west_t(x, metrics.hac_lags(HORIZON, max(n, 1)))
+    p = stats.one_sided_p(t) if math.isfinite(t) else float("nan")
+    return Test(mean, t, p, n)
+
+
+def pooled_product(frames: dict[str, pl.DataFrame]) -> pl.DataFrame:
+    """Daily cross-metal mean of z x forward return (the primary statistic's series)."""
+    parts = [
+        f.select("date", (pl.col("z") * pl.col("fwd")).alias(m)).drop_nulls()
+        for m, f in frames.items()
+    ]
+    out = parts[0]
+    for p in parts[1:]:
+        out = out.join(p, on="date", how="full", coalesce=True)
+    cols = list(frames)
+    return out.sort("date").select("date", pl.mean_horizontal(cols).alias("x"))
+
+
+def strategy(frame: pl.DataFrame) -> dict[str, float]:
+    """Net annualised Sharpe of trading COMEX on the clipped z-score, staggered over the horizon.
+
+    Each day a new 1/HORIZON slice takes position clip(z)/CLIP for HORIZON days; daily P&L is the
+    average slice position times the next-day COMEX return, less COST_BPS per unit of turnover.
+    The sum of HORIZON-day log returns approximates the daily path, which is adequate at this
+    horizon.
+    """
+    f = frame.drop_nulls(["z", "fwd"])
+    if f.height < 50:
+        return {"days": float(f.height)}
+    pos = np.clip(f["z"].to_numpy(), -CLIP, CLIP) / CLIP
+    gross = pos * f["fwd"].to_numpy() / HORIZON
+    turnover = np.abs(np.diff(pos, prepend=0.0)) / HORIZON
+    net = gross - turnover * COST_BPS / 1e4
+
+    def sr(r: np.ndarray) -> float:
+        sd = float(r.std(ddof=1))
+        return float(r.mean()) / sd * math.sqrt(252.0) if sd > 0 else float("nan")
+
+    return {"days": float(f.height), "sharpe_gross": sr(gross), "sharpe_net": sr(net)}
+
+
+def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
+    win = {m: in_period(f, period) for m, f in frames.items()}
+    primary = _nw(pooled_product(win)["x"].to_numpy())
+    out: dict[str, Any] = {"period": period, "primary": primary.__dict__, "metals": {}}
+    for m, f in win.items():
+        g = f.drop_nulls(["z", "fwd"])
+        z, r = g["z"].to_numpy(), g["fwd"].to_numpy()
+        slope = float(np.polyfit(z, r, 1)[0]) if g.height > 10 else float("nan")
+        out["metals"][m] = {
+            "days": g.height,
+            "premium_mean": float(f["premium"].mean() or float("nan")),
+            "premium_sd": float(f["premium"].std() or float("nan")),
+            "product": _nw((g["z"] * g["fwd"]).to_numpy()).__dict__,
+            "slope": slope,
+            **strategy(g),
+        }
+    return out

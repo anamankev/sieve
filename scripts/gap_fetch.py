@@ -1,0 +1,86 @@
+"""Fetch free daily data for the Shanghai-COMEX gap study (decision 32) into data/gaps/raw.
+
+Run on GitHub Actions with `uv run --with akshare python scripts/gap_fetch.py`. SHFE per-contract
+daily data come from akshare (which reads the exchange's daily files), SGE spot from akshare,
+COMEX front-month closes and USD/CNY from Yahoo. Raw data stay in the Actions cache and are
+never committed. A rerun fetches only SHFE days not already on disk.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import sys
+import time
+from pathlib import Path
+
+import akshare as ak
+import pandas as pd
+import yfinance as yf
+
+OUT = Path("data/gaps/raw")
+START = dt.date(2015, 1, 5)
+VARIETIES = {"AU", "AG", "CU"}
+
+
+def shfe(end: dt.date, budget_s: float) -> None:
+    path = OUT / "shfe.parquet"
+    have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
+    done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
+    start = max(done) + dt.timedelta(days=1) if done else START
+    t0, parts, day = time.monotonic(), [have], start
+    while day <= end and time.monotonic() - t0 < budget_s:
+        stop = min(day + dt.timedelta(days=30), end)
+        try:
+            df = ak.futures_daily(
+                start_date=day.strftime("%Y%m%d"), end_date=stop.strftime("%Y%m%d"), market="SHFE"
+            )
+        except Exception as e:  # exchange or parser hiccup: log and move on to the next month
+            print(f"SHFE {day}..{stop}: {type(e).__name__}: {str(e)[:120]}", flush=True)
+            df = None
+        if df is not None and len(df):
+            df = df[df["variety"].astype(str).str.upper().isin(VARIETIES)]
+            parts.append(df[["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]])
+            print(f"SHFE {day}..{stop}: {len(df)} rows", flush=True)
+        day = stop + dt.timedelta(days=1)
+    out = pd.concat([p for p in parts if len(p)], ignore_index=True)
+    out["date"] = pd.to_datetime(out["date"].astype(str)).dt.date
+    out = out.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"])
+    out.to_parquet(path, index=False)
+    print(f"SHFE total {len(out)} rows, {out['date'].min()} to {out['date'].max()}")
+
+
+def sge() -> None:
+    frames = []
+    for sym in ("Au99.99", "Ag(T+D)"):
+        df = ak.spot_hist_sge(symbol=sym)
+        df["symbol"] = sym
+        frames.append(df)
+    out = pd.concat(frames, ignore_index=True)
+    out.to_parquet(OUT / "sge.parquet", index=False)
+    print(f"SGE {len(out)} rows")
+
+
+def yahoo() -> None:
+    rows = []
+    for t in ("GC=F", "SI=F", "HG=F", "CNY=X"):
+        df = yf.download(t, start=str(START - dt.timedelta(days=400)), progress=False, auto_adjust=False)
+        df.columns = [c[0] if isinstance(c, tuple) else c for c in df.columns]
+        df = df.reset_index()[["Date", "Close"]].rename(columns={"Date": "date", "Close": "close"})
+        df["ticker"] = t
+        rows.append(df.dropna())
+        print(f"Yahoo {t}: {len(df)} rows from {df['date'].min()}")
+    out = pd.concat(rows, ignore_index=True)
+    out["date"] = pd.to_datetime(out["date"]).dt.date
+    out.to_parquet(OUT / "yahoo.parquet", index=False)
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    budget = float(sys.argv[1]) * 60 if len(sys.argv) > 1 else 3 * 3600
+    yahoo()
+    sge()
+    shfe(dt.date.today(), budget)
+
+
+if __name__ == "__main__":
+    main()

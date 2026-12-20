@@ -1,0 +1,80 @@
+name: gaps
+run-name: gaps ${{ inputs.stage }} ${{ inputs.period }}
+# Decision 32: Shanghai-COMEX gap study. fetch downloads free SHFE, SGE, COMEX and USD/CNY data
+# into the Actions cache (raw data are never committed); eval runs the pre-registered tests for one
+# period and pushes the JSON result and the holdout seal to the research-runs branch.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [fetch, eval]
+        default: fetch
+      period:
+        type: choice
+        options: [dev, validation, holdout]
+        default: dev
+      confirm:
+        description: holdout only; the exact confirmation phrase
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: gaps
+jobs:
+  gaps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - name: Restore data
+        uses: actions/cache/restore@v4
+        with:
+          path: data/gaps
+          key: data-gaps-${{ github.run_id }}
+          restore-keys: data-gaps-
+      - name: Fetch (resumes from the cache)
+        if: ${{ inputs.stage == 'fetch' }}
+        run: uv run --with akshare python scripts/gap_fetch.py 240 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save data
+        if: ${{ !cancelled() && inputs.stage == 'fetch' }}
+        uses: actions/cache/save@v4
+        with:
+          path: data/gaps
+          key: data-gaps-${{ github.run_id }}
+      - name: Restore the seal
+        if: ${{ inputs.stage == 'eval' }}
+        run: |
+          if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
+            git worktree add ../log origin/research-runs
+            [ -d ../log/runs/gaps ] && mkdir -p runs && cp -r ../log/runs/gaps runs/
+          fi
+          true
+      - name: Evaluate
+        if: ${{ inputs.stage == 'eval' }}
+        run: |
+          uv run sieve gaps-eval --period "${{ inputs.period }}" --confirm "${{ inputs.confirm }}" --note "decision 32, GitHub run ${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push the result
+        if: ${{ !cancelled() && inputs.stage == 'eval' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d ../log ] || git worktree add --orphan -b research-runs ../log
+          mkdir -p ../log/runs/gaps
+          cp -r runs/gaps/. ../log/runs/gaps/
+          cd ../log
+          git add -A
+          git diff --cached --quiet || git commit -m "Gap study: ${{ inputs.period }} run ${{ github.run_id }}"
+          for attempt in 1 2 3 4 5; do
+            git push origin HEAD:research-runs && break
+            git pull --rebase origin research-runs || exit 1
+            sleep $((attempt * 5))
+          done

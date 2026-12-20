@@ -26,6 +26,7 @@ from sieve import (
     dsl,
     filings,
     finra,
+    gaps,
     novelty,
     panel,
     pipeline,
@@ -196,6 +197,42 @@ def cmd_cutoff_eval(a: argparse.Namespace) -> None:
         token = Registry(CUTOFF_RUNS / "registry").open_holdout("cutoff-did", a.note)
         out = cutoff.evaluate(full.window(Period.HOLDOUT, Splits.stocks(), token), forms)
     _write(CUTOFF_RUNS / f"cutoff_{a.period}.json", out)
+    print(json.dumps(out, indent=1, default=str))
+
+
+GAPS_DATA = Path("data/gaps/raw")
+GAPS_RUNS = Path("runs/gaps")
+GAPS_CONFIRM = "the gap test is frozen"
+
+
+def _gap_frames() -> dict[str, pl.DataFrame]:
+    shfe = pl.read_parquet(GAPS_DATA / "shfe.parquet").with_columns(
+        pl.col("variety").cast(pl.Utf8).str.to_uppercase(),
+        pl.col("settle").cast(pl.Float64),
+        pl.col("open_interest").cast(pl.Float64),
+    )
+    yahoo = pl.read_parquet(GAPS_DATA / "yahoo.parquet")
+    fx = yahoo.filter(pl.col("ticker") == "CNY=X").select("date", pl.col("close").alias("usdcny"))
+    return {
+        m: gaps.gap_frame(
+            m,
+            shfe,
+            yahoo.filter(pl.col("ticker") == gaps.COMEX_TICKER[m]).select("date", "close"),
+            fx,
+        )
+        for m in gaps.METALS
+    }
+
+
+def cmd_gaps_eval(a: argparse.Namespace) -> None:
+    """Decision 32: Shanghai-COMEX gap tests for one period; the holdout opens once."""
+    frames = _gap_frames()
+    if a.period == "holdout":
+        if a.confirm != GAPS_CONFIRM:
+            raise SystemExit(f'opening the gap holdout needs --confirm "{GAPS_CONFIRM}"')
+        Registry(GAPS_RUNS / "registry").open_holdout("gaps-shanghai-comex", a.note)
+    out = gaps.evaluate(frames, a.period)
+    _write(GAPS_RUNS / f"gaps_{a.period}.json", out)
     print(json.dumps(out, indent=1, default=str))
 
 
@@ -441,6 +478,11 @@ def main(argv: list[str] | None = None) -> None:
     ce.add_argument("--confirm", default="")
     ce.add_argument("--note", default="")
     ce.set_defaults(fn=cmd_cutoff_eval)
+    ge = sub.add_parser("gaps-eval", help="decision 32 Shanghai-COMEX gap tests")
+    ge.add_argument("--period", choices=("dev", "validation", "holdout"), required=True)
+    ge.add_argument("--confirm", default="")
+    ge.add_argument("--note", default="")
+    ge.set_defaults(fn=cmd_gaps_eval)
     sb.set_defaults(fn=cmd_stocks_build)
 
     yd = sub.add_parser(
