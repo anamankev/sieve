@@ -25,14 +25,17 @@ jobs:
               except Exception as e:
                   print(f"FAIL {name}: {type(e).__name__}: {str(e)[:150]}")
           import yfinance as yf
-          for t in ["GC=F", "SI=F", "HG=F", "NKD=F", "EWJ", "EWY", "EWT", "FXI"]:
-              show(f"yahoo {t}", lambda t=t: yf.download(t, start="1990-01-01", progress=False, auto_adjust=False))
           for s in ["DEXCHUS", "DEXJPUS", "DEXINUS", "NIKKEI225"]:
+              import time; time.sleep(3)
+              r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", timeout=60)
+              print(s, "status", r.status_code, "head", r.text[:60].replace(chr(10), " | "))
               show(f"fred {s}", lambda s=s: pd.read_csv(io.StringIO(requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", timeout=60).text)).rename(columns=lambda c: "date" if c.lower() in ("date", "observation_date") else c))
           import akshare as ak
           for mkt in ["SHFE", "INE", "DCE"]:
               for day in ["20150105", "20201015", "20261218"]:
-                  show(f"akshare {mkt} {day}", lambda m=mkt, d=day: ak.get_futures_daily(start_date=d, end_date=d, market=m))
+                  show(f"akshare {mkt} {day}", lambda m=mkt, d=day: ak.futures_daily(start_date=d, end_date=d, market=m))
+          df = ak.futures_daily(start_date="20261218", end_date="20261218", market="SHFE")
+          print("SHFE columns", list(df.columns)[:12], "symbols", sorted(set(df.iloc[:, 0].astype(str).str[:2]))[:30])
           show("akshare SGE Au99.99", lambda: ak.spot_hist_sge(symbol="Au99.99"))
           show("akshare SGE Ag(T+D)", lambda: ak.spot_hist_sge(symbol="Ag(T+D)"))
           r = requests.get("https://www.jpx.co.jp/english/markets/statistics-derivatives/daily/vk0khi000000lbs5-att/20260109_Quotations_OSE_Commodity_Futures_and_Options.pdf", timeout=60)
