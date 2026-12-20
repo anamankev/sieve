@@ -20,6 +20,7 @@ import yfinance as yf
 OUT = Path("data/gaps/raw")
 START = dt.date(2015, 1, 5)
 VARIETIES = {"SHFE": {"AU", "AG", "CU"}, "INE": {"SC"}}
+FIRST = {"SHFE": START, "INE": dt.date(2018, 3, 26)}  # INE crude listed 26 March 2018
 
 
 def exchange(market: str, end: dt.date, budget_s: float) -> None:
@@ -32,7 +33,7 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
     path = OUT / f"{market.lower()}.parquet"
     have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
-    t0, parts, day, failed = time.monotonic(), [have], START, 0
+    t0, parts, day, failed = time.monotonic(), [have], FIRST[market], 0
     while day <= end and time.monotonic() - t0 < budget_s:
         stop = min(day + dt.timedelta(days=9), end)
         if any(day <= d <= stop for d in done):
@@ -47,6 +48,9 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
                     market=market,
                 )
                 break
+            except IndexError:  # akshare raises this on a window with no trading days
+                df = pd.DataFrame()
+                break
             except Exception as e:  # connection resets and parser hiccups: back off and retry
                 print(f"{market} {day}..{stop} try {attempt + 1}: {type(e).__name__}", flush=True)
                 time.sleep(15 * (attempt + 1))
@@ -54,7 +58,11 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
             failed += 1
         elif len(df):
             df = df[df["variety"].astype(str).str.upper().isin(VARIETIES[market])]
-            parts.append(df[["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]])
+            df = df[
+                ["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]
+            ].copy()
+            df["date"] = pd.to_datetime(df["date"].astype(str), format="%Y%m%d").dt.date
+            parts.append(df)
             print(f"{market} {day}..{stop}: {len(df)} rows", flush=True)
         time.sleep(2)
         day = stop + dt.timedelta(days=1)
@@ -63,12 +71,14 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
         print(f"{market}: no rows fetched")
         return
     out = pd.concat(parts, ignore_index=True)
-    out["date"] = pd.to_datetime(out["date"].astype(str)).dt.date
+    out["date"] = pd.to_datetime(out["date"].astype(str), format="mixed").dt.date
     out = out.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"])
     out.to_parquet(path, index=False)
     days = out["date"].nunique()
-    print(f"{market} total {len(out)} rows, {days} days, {out['date'].min()} to {out['date'].max()}, "
-          f"{failed} windows still missing")
+    print(
+        f"{market} total {len(out)} rows, {days} days, {out['date'].min()} to {out['date'].max()}, "
+        f"{failed} windows still missing"
+    )
 
 
 def sge() -> None:
@@ -85,7 +95,9 @@ def sge() -> None:
 def yahoo() -> None:
     rows = []
     for t in ("GC=F", "SI=F", "HG=F", "CL=F", "CNY=X"):
-        df = yf.download(t, start=str(START - dt.timedelta(days=400)), progress=False, auto_adjust=False)
+        df = yf.download(
+            t, start=str(START - dt.timedelta(days=400)), progress=False, auto_adjust=False
+        )
         df.columns = [c[0] if isinstance(c, tuple) else c for c in df.columns]
         df = df.reset_index()[["Date", "Close"]].rename(columns={"Date": "date", "Close": "close"})
         df["ticker"] = t
