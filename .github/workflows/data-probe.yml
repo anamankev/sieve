@@ -1,0 +1,40 @@
+name: data-probe
+# Live check of free price sources for a cross-market commodity gap study (row counts and date ranges only).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance akshare pandas requests
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import io, requests, pandas as pd
+          def show(name, f):
+              try:
+                  df = f()
+                  d = pd.to_datetime(df.index if "date" not in df.columns else df["date"], errors="coerce")
+                  print(f"OK   {name}: {len(df)} rows, {d.min()} to {d.max()}")
+              except Exception as e:
+                  print(f"FAIL {name}: {type(e).__name__}: {str(e)[:150]}")
+          import yfinance as yf
+          for t in ["GC=F", "SI=F", "HG=F", "NKD=F", "EWJ", "EWY", "EWT", "FXI"]:
+              show(f"yahoo {t}", lambda t=t: yf.download(t, start="1990-01-01", progress=False, auto_adjust=False))
+          for s in ["DEXCHUS", "DEXJPUS", "DEXINUS", "NIKKEI225"]:
+              show(f"fred {s}", lambda s=s: pd.read_csv(io.StringIO(requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", timeout=60).text)).rename(columns=lambda c: "date" if c.lower() in ("date", "observation_date") else c))
+          import akshare as ak
+          for mkt in ["SHFE", "INE", "DCE"]:
+              for day in ["20150105", "20201015", "20261218"]:
+                  show(f"akshare {mkt} {day}", lambda m=mkt, d=day: ak.get_futures_daily(start_date=d, end_date=d, market=m))
+          show("akshare SGE Au99.99", lambda: ak.spot_hist_sge(symbol="Au99.99"))
+          show("akshare SGE Ag(T+D)", lambda: ak.spot_hist_sge(symbol="Ag(T+D)"))
+          r = requests.get("https://www.jpx.co.jp/english/markets/statistics-derivatives/daily/vk0khi000000lbs5-att/20260109_Quotations_OSE_Commodity_Futures_and_Options.pdf", timeout=60)
+          print("JPX PDF", r.status_code, len(r.content), "bytes")
+          PY
