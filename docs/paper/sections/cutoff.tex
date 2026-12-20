@@ -11,7 +11,7 @@ D = \bar g_{\mathrm{W3}} - \bar g_{\mathrm{W4}},
 which is positive if seeing a period in training raises the predictive power of the formulas a model proposes. Standard errors are Newey--West within each window, combined in quadrature, and the test is one-sided at the 5\% level. Three secondary analyses guard against the weaknesses of a single contrast. A placebo replaces W3 with W1, a window both models saw, where memorization predicts no difference. Each model is compared with the average of the two random arms, seen windows against W4, which removes any shift in market conditions common to all formulas. A two-way fixed-effects regression of the window mean information coefficient on a seen indicator, with arm and window effects and a stationary block bootstrap, pools all four arms. The windows, tests, and success rule were written into the decision log before any search ran and amended twice before any holdout data were read, once because Gemma~3 was withdrawn by its provider and once because the larger Gemma~4 model was unavailable on most requests (Appendix~\ref{app:decisions}).
 
 \subsection{Results}
-\begin{table}[t]
+\begin{wtable}
 \centering\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -29,19 +29,19 @@ Seen by & & both & Nemotron & neither & \\
 \end{tabular}
 \caption{Holdout information coefficients by training-cutoff window. Each formula is oriented by the sign of its development IC; the IC is the five-day rank IC averaged across an arm's formulas each day and then across days. The last column is the annualized net Sharpe ratio in W4 of the long-short quintile portfolio formed on the equal-weighted ranks of the arm's development-gate passers.}
 \label{tab:cutoff}
-\end{table}
+\end{wtable}
 
 \begin{table}[t]
 \centering\small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Contrast & Estimate ($\times 100$) & $t$ & $p$ \\
+Contrast & Est.\ ($\times 100$) & $t$ & $p$ \\
 \midrule
-Primary $D$: W3 against W4 & 2.68 & 1.66 & 0.049 \\
-Placebo: W1 against W4 & 2.05 & 1.49 & 0.068 \\
-Gemma 4 against random & $-1.99$ & $-2.08$ & 0.981 \\
-Nemotron 3.5 against random & $-0.08$ & $-0.16$ & 0.564 \\
-Fixed effects, seen premium & 0.09 & 0.17 & 0.433 \\
+Primary $D$, W3 vs W4 & 2.68 & 1.66 & 0.049 \\
+Placebo, W1 vs W4 & 2.05 & 1.49 & 0.068 \\
+Gemma 4 vs random & $-1.99$ & $-2.08$ & 0.981 \\
+Nemotron vs random & $-0.08$ & $-0.16$ & 0.564 \\
+Fixed effects, seen & 0.09 & 0.17 & 0.433 \\
 \bottomrule
 \end{tabular}
 \caption{Tests of a memorization premium. All $p$-values are one-sided for a positive premium. The random comparisons use each model's seen windows (W1 for Gemma, W1 and W3 for Nemotron) against W4.}
