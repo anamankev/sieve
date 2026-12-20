@@ -19,11 +19,11 @@ import yfinance as yf
 
 OUT = Path("data/gaps/raw")
 START = dt.date(2015, 1, 5)
-VARIETIES = {"AU", "AG", "CU"}
+VARIETIES = {"SHFE": {"AU", "AG", "CU"}, "INE": {"SC"}}
 
 
-def shfe(end: dt.date, budget_s: float) -> None:
-    path = OUT / "shfe.parquet"
+def exchange(market: str, end: dt.date, budget_s: float) -> None:
+    path = OUT / f"{market.lower()}.parquet"
     have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
     start = max(done) + dt.timedelta(days=1) if done else START
@@ -32,21 +32,25 @@ def shfe(end: dt.date, budget_s: float) -> None:
         stop = min(day + dt.timedelta(days=30), end)
         try:
             df = ak.futures_daily(
-                start_date=day.strftime("%Y%m%d"), end_date=stop.strftime("%Y%m%d"), market="SHFE"
+                start_date=day.strftime("%Y%m%d"), end_date=stop.strftime("%Y%m%d"), market=market
             )
         except Exception as e:  # exchange or parser hiccup: log and move on to the next month
-            print(f"SHFE {day}..{stop}: {type(e).__name__}: {str(e)[:120]}", flush=True)
+            print(f"{market} {day}..{stop}: {type(e).__name__}: {str(e)[:120]}", flush=True)
             df = None
         if df is not None and len(df):
-            df = df[df["variety"].astype(str).str.upper().isin(VARIETIES)]
+            df = df[df["variety"].astype(str).str.upper().isin(VARIETIES[market])]
             parts.append(df[["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]])
-            print(f"SHFE {day}..{stop}: {len(df)} rows", flush=True)
+            print(f"{market} {day}..{stop}: {len(df)} rows", flush=True)
         day = stop + dt.timedelta(days=1)
-    out = pd.concat([p for p in parts if len(p)], ignore_index=True)
+    parts = [p for p in parts if len(p)]
+    if not parts:
+        print(f"{market}: no rows fetched")
+        return
+    out = pd.concat(parts, ignore_index=True)
     out["date"] = pd.to_datetime(out["date"].astype(str)).dt.date
     out = out.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"])
     out.to_parquet(path, index=False)
-    print(f"SHFE total {len(out)} rows, {out['date'].min()} to {out['date'].max()}")
+    print(f"{market} total {len(out)} rows, {out['date'].min()} to {out['date'].max()}")
 
 
 def sge() -> None:
@@ -62,7 +66,7 @@ def sge() -> None:
 
 def yahoo() -> None:
     rows = []
-    for t in ("GC=F", "SI=F", "HG=F", "CNY=X"):
+    for t in ("GC=F", "SI=F", "HG=F", "CL=F", "CNY=X"):
         df = yf.download(t, start=str(START - dt.timedelta(days=400)), progress=False, auto_adjust=False)
         df.columns = [c[0] if isinstance(c, tuple) else c for c in df.columns]
         df = df.reset_index()[["Date", "Close"]].rename(columns={"Date": "date", "Close": "close"})
@@ -79,7 +83,8 @@ def main() -> None:
     budget = float(sys.argv[1]) * 60 if len(sys.argv) > 1 else 3 * 3600
     yahoo()
     sge()
-    shfe(dt.date.today(), budget)
+    exchange("INE", dt.date.today(), budget / 4)  # crude since March 2018: small
+    exchange("SHFE", dt.date.today(), budget)
 
 
 if __name__ == "__main__":

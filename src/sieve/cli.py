@@ -206,7 +206,12 @@ GAPS_CONFIRM = "the gap test is frozen"
 
 
 def _gap_frames() -> dict[str, pl.DataFrame]:
-    shfe = pl.read_parquet(GAPS_DATA / "shfe.parquet").with_columns(
+    files = [GAPS_DATA / f for f in ("shfe.parquet", "ine.parquet")]
+    parts = [pl.read_parquet(f) for f in files if f.exists()]
+    cols = ["symbol", "date", "variety", "settle", "open_interest"]
+    shfe = pl.concat(
+        [x.select(cols).with_columns(pl.col("symbol").cast(pl.Utf8)) for x in parts if x.height]
+    ).with_columns(
         pl.col("variety").cast(pl.Utf8).str.to_uppercase(),
         pl.col("settle").cast(pl.Float64),
         pl.col("open_interest").cast(pl.Float64),
@@ -220,7 +225,7 @@ def _gap_frames() -> dict[str, pl.DataFrame]:
             yahoo.filter(pl.col("ticker") == gaps.COMEX_TICKER[m]).select("date", "close"),
             fx,
         )
-        for m in gaps.METALS
+        for m in gaps.COMMODITIES
     }
 
 

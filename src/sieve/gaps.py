@@ -1,4 +1,4 @@
-"""Cross-market gaps: Shanghai against COMEX for gold, silver and copper (decision 32).
+"""Cross-market gaps: Shanghai against New York, gold, silver, copper (decision 32) and crude (33).
 
 Each Shanghai trading day t, the dominant SHFE contract's settlement is converted to US dollars
 per COMEX unit, stripped of China's VAT where the price carries it, and compared with the last
@@ -24,14 +24,17 @@ LB_PER_TONNE = 2204.62262185
 
 # SHFE quote unit to COMEX unit: CNY/g and CNY/kg to USD/oz, CNY/t to USD/lb.
 TO_COMEX_UNIT = {
+    "crude": 1.0,  # INE CNY/bbl to NYMEX USD/bbl
     "gold": GRAMS_PER_OZ,
     "silver": GRAMS_PER_OZ / 1000.0,
     "copper": 1.0 / LB_PER_TONNE,
 }
-SHFE_VARIETY = {"gold": "AU", "silver": "AG", "copper": "CU"}
-COMEX_TICKER = {"gold": "GC=F", "silver": "SI=F", "copper": "HG=F"}
-METALS = ("gold", "silver", "copper")
-VAT_INCLUSIVE = {"gold": False, "silver": True, "copper": True}
+SHFE_VARIETY = {"gold": "AU", "silver": "AG", "copper": "CU", "crude": "SC"}
+COMEX_TICKER = {"gold": "GC=F", "silver": "SI=F", "copper": "HG=F", "crude": "CL=F"}
+METALS = ("gold", "silver", "copper")  # the primary test pools these
+SECONDARY = ("crude",)  # INE medium sour against WTI: tested alone (decision 33)
+COMMODITIES = METALS + SECONDARY
+VAT_INCLUSIVE = {"gold": False, "silver": True, "copper": True, "crude": False}  # INE is bonded
 # China's standard VAT rate on goods: 17% to 16% on 1 May 2018, to 13% on 1 April 2019.
 VAT_STEPS = ((dt.date(2019, 4, 1), 0.13), (dt.date(2018, 5, 1), 0.16), (dt.date(1994, 1, 1), 0.17))
 
@@ -175,7 +178,8 @@ def strategy(frame: pl.DataFrame) -> dict[str, float]:
 
 def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
     win = {m: in_period(f, period) for m, f in frames.items()}
-    primary = _nw(pooled_product(win)["x"].to_numpy())
+    pooled = {m: f for m, f in win.items() if m in METALS}
+    primary = _nw(pooled_product(pooled)["x"].to_numpy())
     out: dict[str, Any] = {"period": period, "primary": primary.__dict__, "metals": {}}
     for m, f in win.items():
         g = usable(f)

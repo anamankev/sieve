@@ -95,3 +95,14 @@ def test_evaluate_reports_every_metal_and_the_pooled_test() -> None:
     out = gaps.evaluate({"gold": f, "silver": f}, "dev")
     assert set(out["metals"]) == {"gold", "silver"}
     assert out["primary"]["n"] > 100
+
+
+def test_crude_is_reported_but_kept_out_of_the_pooled_metals_test() -> None:
+    shfe, comex, fx = _market(lead=True, seed=5)
+    gold = gaps.gap_frame("gold", shfe, comex, fx)
+    noise = gaps.gap_frame("gold", *_market(lead=False, seed=6))
+    out = gaps.evaluate({"gold": gold, "crude": noise}, "dev")
+    alone = gaps.evaluate({"gold": gold}, "dev")
+    assert "crude" in out["metals"]
+    assert out["primary"] == alone["primary"]
+    assert gaps.TO_COMEX_UNIT["crude"] == 1.0 and not gaps.VAT_INCLUSIVE["crude"]
