@@ -23,24 +23,40 @@ VARIETIES = {"SHFE": {"AU", "AG", "CU"}, "INE": {"SC"}}
 
 
 def exchange(market: str, end: dt.date, budget_s: float) -> None:
+    """Fill every 10-day window from START that has no rows yet, retrying with back-off.
+
+    The exchange resets connections under load, so each window gets four attempts and calls are
+    spaced out; windows already on disk (from earlier runs) are skipped, so holes anywhere in the
+    range are filled on the next run.
+    """
     path = OUT / f"{market.lower()}.parquet"
     have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
-    start = max(done) + dt.timedelta(days=1) if done else START
-    t0, parts, day = time.monotonic(), [have], start
+    t0, parts, day, failed = time.monotonic(), [have], START, 0
     while day <= end and time.monotonic() - t0 < budget_s:
-        stop = min(day + dt.timedelta(days=30), end)
-        try:
-            df = ak.futures_daily(
-                start_date=day.strftime("%Y%m%d"), end_date=stop.strftime("%Y%m%d"), market=market
-            )
-        except Exception as e:  # exchange or parser hiccup: log and move on to the next month
-            print(f"{market} {day}..{stop}: {type(e).__name__}: {str(e)[:120]}", flush=True)
-            df = None
-        if df is not None and len(df):
+        stop = min(day + dt.timedelta(days=9), end)
+        if any(day <= d <= stop for d in done):
+            day = stop + dt.timedelta(days=1)
+            continue
+        df = None
+        for attempt in range(4):
+            try:
+                df = ak.futures_daily(
+                    start_date=day.strftime("%Y%m%d"),
+                    end_date=stop.strftime("%Y%m%d"),
+                    market=market,
+                )
+                break
+            except Exception as e:  # connection resets and parser hiccups: back off and retry
+                print(f"{market} {day}..{stop} try {attempt + 1}: {type(e).__name__}", flush=True)
+                time.sleep(15 * (attempt + 1))
+        if df is None:
+            failed += 1
+        elif len(df):
             df = df[df["variety"].astype(str).str.upper().isin(VARIETIES[market])]
             parts.append(df[["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]])
             print(f"{market} {day}..{stop}: {len(df)} rows", flush=True)
+        time.sleep(2)
         day = stop + dt.timedelta(days=1)
     parts = [p for p in parts if len(p)]
     if not parts:
@@ -50,7 +66,9 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
     out["date"] = pd.to_datetime(out["date"].astype(str)).dt.date
     out = out.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"])
     out.to_parquet(path, index=False)
-    print(f"{market} total {len(out)} rows, {out['date'].min()} to {out['date'].max()}")
+    days = out["date"].nunique()
+    print(f"{market} total {len(out)} rows, {days} days, {out['date'].min()} to {out['date'].max()}, "
+          f"{failed} windows still missing")
 
 
 def sge() -> None:
