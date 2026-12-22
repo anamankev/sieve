@@ -1,0 +1,327 @@
+{
+  "period": "holdout",
+  "primary": {
+    "mean": 0.00045884155345031773,
+    "t": 0.13971702270285674,
+    "p_one_sided": 0.44444178808087953,
+    "n": 930
+  },
+  "metals": {
+    "gold": {
+      "days": 930.0,
+      "premium_mean": 0.0051227237876346,
+      "premium_sd": 0.012448976748356296,
+      "product": {
+        "mean": -0.0008004529407143314,
+        "t": -0.48645830693555353,
+        "p_one_sided": 0.6866788704288389,
+        "n": 930
+      },
+      "slope": -0.0005225486853158101,
+      "sharpe_gross": -0.4185734753520285,
+      "sharpe_net": -0.47773845443065666,
+      "by_year": {
+        "2023": {
+          "mean": 0.012518011444228231,
+          "sd": 0.011090280148501075
+        },
+        "2024": {
+          "mean": 0.00756362448582166,
+          "sd": 0.015114188468035982
+        },
+        "2025": {
+          "mean": -0.0004079127229246619,
+          "sd": 0.008965375207428208
+        },
+        "2026": {
+          "mean": 0.0009305397361025054,
+          "sd": 0.008755402125367646
+        }
+      },
+      "events": {
+        "China gold import quota tightened again": {
+          "z_before": -1.1628263810091917,
+          "z_after": -2.5550410562487396,
+          "z_max_abs_after": 3.790239618082259
+        },
+        "China gold import quota expanded": {
+          "z_before": 0.19729094099196912,
+          "z_after": 0.7637425917440522,
+          "z_max_abs_after": 2.3240313415614464
+        },
+        "EO 14220 copper Section 232 probe": {
+          "z_before": -0.5021165081225804,
+          "z_after": -0.2522102374202032,
+          "z_max_abs_after": 0.7452014623909927
+        },
+        "Proclamation 10962 copper tariff": {
+          "z_before": 0.4559624837732292,
+          "z_after": -0.703475677120772,
+          "z_max_abs_after": 2.8477494822233527
+        },
+        "CBP ruling N351466 gold bars": {
+          "z_before": 0.7185178005997179,
+          "z_after": -0.7960873413323284,
+          "z_max_abs_after": 2.8477494822233527
+        },
+        "Gold tariff exemption order": {
+          "z_before": -1.2968035424405158,
+          "z_after": -1.2089643305270144,
+          "z_max_abs_after": 2.122043354737385
+        },
+        "China gold VAT reform": {
+          "z_before": -0.37992688063541147,
+          "z_after": 0.23185573878969284,
+          "z_max_abs_after": 1.0819220886750591
+        },
+        "China silver export licensing": {
+          "z_before": -0.4926899773187009,
+          "z_after": 0.9096433654876213,
+          "z_max_abs_after": 2.9847344056221017
+        },
+        "Section 232 copper modification": {
+          "z_before": -0.003058032256592691,
+          "z_after": 0.06044767888032656,
+          "z_max_abs_after": 1.87002738105025
+        }
+      }
+    },
+    "silver": {
+      "days": 930.0,
+      "premium_mean": -0.04178393820484273,
+      "premium_sd": 0.04005017300910534,
+      "product": {
+        "mean": -0.005020053582146016,
+        "t": -0.7814886507052335,
+        "p_one_sided": 0.7827424253816926,
+        "n": 930
+      },
+      "slope": -0.002671950746308979,
+      "sharpe_gross": -0.7916911246390693,
+      "sharpe_net": -0.8026534783097421,
+      "by_year": {
+        "2023": {
+          "mean": -0.07358808360608389,
+          "sd": 0.03075236219930387
+        },
+        "2024": {
+          "mean": -0.020440946644716892,
+          "sd": 0.022951517937871136
+        },
+        "2025": {
+          "mean": -0.07053977065023355,
+          "sd": 0.018993630839440535
+        },
+        "2026": {
+          "mean": -0.0006405583538837834,
+          "sd": 0.026457551373091213
+        }
+      },
+      "events": {
+        "China gold import quota tightened again": {
+          "z_before": 0.4670624193312283,
+          "z_after": 0.45034482549225185,
+          "z_max_abs_after": 0.9523745843915302
+        },
+        "China gold import quota expanded": {
+          "z_before": -1.5024498596991565,
+          "z_after": -0.6300969440226427,
+          "z_max_abs_after": 1.8601400538281248
+        },
+        "EO 14220 copper Section 232 probe": {
+          "z_before": -2.0159613544530997,
+          "z_after": -1.4574258246750016,
+          "z_max_abs_after": 1.9232327140122476
+        },
+        "Proclamation 10962 copper tariff": {
+          "z_before": -1.2168594055059427,
+          "z_after": -0.9279155608307822,
+          "z_max_abs_after": 1.5524024529318583
+        },
+        "CBP ruling N351466 gold bars": {
+          "z_before": -1.172227787957747,
+          "z_after": -0.9252737921974867,
+          "z_max_abs_after": 1.5524024529318583
+        },
+        "Gold tariff exemption order": {
+          "z_before": -1.1151939642281299,
+          "z_after": -1.612822801746832,
+          "z_max_abs_after": 3.224764788586777
+        },
+        "China gold VAT reform": {
+          "z_before": -1.2406108151986488,
+          "z_after": -1.1995408172019968,
+          "z_max_abs_after": 2.3456804130747155
+        },
+        "China silver export licensing": {
+          "z_before": 1.8678783911446861,
+          "z_after": 3.447332189017354,
+          "z_max_abs_after": 12.14022240389312
+        },
+        "Section 232 copper modification": {
+          "z_before": 1.0439995606377317,
+          "z_after": 1.0917277150741107,
+          "z_max_abs_after": 1.6152209511083893
+        }
+      }
+    },
+    "copper": {
+      "days": 930.0,
+      "premium_mean": -0.019095570055565125,
+      "premium_sd": 0.04491065741084273,
+      "product": {
+        "mean": 0.0071970311832113,
+        "t": 1.331736409856719,
+        "p_one_sided": 0.0914734101861519,
+        "n": 930
+      },
+      "slope": 0.004262021019650359,
+      "sharpe_gross": 1.2500000375380658,
+      "sharpe_net": 1.2320695364038017,
+      "by_year": {
+        "2023": {
+          "mean": 0.004402451889136977,
+          "sd": 0.012597645511125004
+        },
+        "2024": {
+          "mean": -0.006283624226886358,
+          "sd": 0.018611575906455066
+        },
+        "2025": {
+          "mean": -0.06606964441239699,
+          "sd": 0.06274898709614707
+        },
+        "2026": {
+          "mean": -0.005380244856171495,
+          "sd": 0.016564219245798338
+        }
+      },
+      "events": {
+        "China gold import quota tightened again": {
+          "z_before": 0.038092102006056686,
+          "z_after": 0.16108783112633077,
+          "z_max_abs_after": 0.621358323424672
+        },
+        "China gold import quota expanded": {
+          "z_before": -3.396225834149061,
+          "z_after": -1.969650041640362,
+          "z_max_abs_after": 3.190711639863496
+        },
+        "EO 14220 copper Section 232 probe": {
+          "z_before": -2.5553693211764754,
+          "z_after": -2.590821064511434,
+          "z_max_abs_after": 3.4934104957604344
+        },
+        "Proclamation 10962 copper tariff": {
+          "z_before": -3.1764947558892263,
+          "z_after": 0.41077320196719846,
+          "z_max_abs_after": 2.728844121598654
+        },
+        "CBP ruling N351466 gold bars": {
+          "z_before": -3.082775671935583,
+          "z_after": 0.5820843669030634,
+          "z_max_abs_after": 2.704610939881456
+        },
+        "Gold tariff exemption order": {
+          "z_before": 0.70334465802039,
+          "z_after": 0.6393272069853358,
+          "z_max_abs_after": 0.8583082333968393
+        },
+        "China gold VAT reform": {
+          "z_before": 0.385567152882648,
+          "z_after": 0.5248333168757914,
+          "z_max_abs_after": 0.7228199162979795
+        },
+        "China silver export licensing": {
+          "z_before": 1.0307006661391145,
+          "z_after": 1.084427833720546,
+          "z_max_abs_after": 1.6813732765456
+        },
+        "Section 232 copper modification": {
+          "z_before": 0.8533541053882754,
+          "z_after": 0.6595799945663592,
+          "z_max_abs_after": 1.0540955737533062
+        }
+      }
+    },
+    "crude": {
+      "days": 930.0,
+      "premium_mean": 0.0566875434651389,
+      "premium_sd": 0.042268078813612775,
+      "product": {
+        "mean": 0.015285242681648686,
+        "t": 2.0952226061727073,
+        "p_one_sided": 0.01807560430341264,
+        "n": 930
+      },
+      "slope": 0.009611645033434642,
+      "sharpe_gross": 2.1781184024006377,
+      "sharpe_net": 2.1625030877191063,
+      "by_year": {
+        "2023": {
+          "mean": 0.058772823097737445,
+          "sd": 0.021414203627464913
+        },
+        "2024": {
+          "mean": 0.06092343589101613,
+          "sd": 0.01756936826079826
+        },
+        "2025": {
+          "mean": 0.06780093174893545,
+          "sd": 0.023136347097014166
+        },
+        "2026": {
+          "mean": 0.03752355936928444,
+          "sd": 0.07532392242062874
+        }
+      },
+      "events": {
+        "China gold import quota tightened again": {
+          "z_before": -1.3793616187181035,
+          "z_after": -1.7700105377867121,
+          "z_max_abs_after": 3.6738947688247126
+        },
+        "China gold import quota expanded": {
+          "z_before": 0.2901289620682557,
+          "z_after": -0.06568131991811764,
+          "z_max_abs_after": 2.7794505594482164
+        },
+        "EO 14220 copper Section 232 probe": {
+          "z_before": 0.578983207565902,
+          "z_after": 0.12883539849090822,
+          "z_max_abs_after": 1.1474707086831293
+        },
+        "Proclamation 10962 copper tariff": {
+          "z_before": 0.5636671431732636,
+          "z_after": 0.397774298427555,
+          "z_max_abs_after": 1.1136861961636038
+        },
+        "CBP ruling N351466 gold bars": {
+          "z_before": 0.5105849732988469,
+          "z_after": 0.3804031022772107,
+          "z_max_abs_after": 1.1136861961636038
+        },
+        "Gold tariff exemption order": {
+          "z_before": -0.2860360687487044,
+          "z_after": 0.3856506381197287,
+          "z_max_abs_after": 1.1703400516039102
+        },
+        "China gold VAT reform": {
+          "z_before": 0.18605901178868908,
+          "z_after": 0.5178431107964514,
+          "z_max_abs_after": 1.281191431096586
+        },
+        "China silver export licensing": {
+          "z_before": 0.4410701775185852,
+          "z_after": -0.48037349500640836,
+          "z_max_abs_after": 1.0588652455410685
+        },
+        "Section 232 copper modification": {
+          "z_before": -1.6445326591170768,
+          "z_after": -2.21928442105823,
+          "z_max_abs_after": 6.293362248061883
+        }
+      }
+    }
+  }
+}
