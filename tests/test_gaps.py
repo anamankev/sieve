@@ -126,3 +126,35 @@ def test_by_year_reports_level_and_dispersion() -> None:
     )
     out = gaps.by_year(f)
     assert abs(out["2020"]["mean"] - 0.02) < 1e-12 and abs(out["2021"]["mean"] - 0.05) < 1e-12
+
+
+def test_forward_logs_each_day_once_and_scores_the_logged_signal() -> None:
+    days = [gaps.FORWARD_START + dt.timedelta(days=k) for k in range(-2, 40)]
+    n = len(days)
+    frame = pl.DataFrame(
+        {"date": days, "z": [1.0] * n, "premium": [0.0] * n, "fwd": [0.01] * (n - 5) + [None] * 5}
+    )
+    first = gaps.forward_signals(frame, set())
+    assert first[0]["date"] == gaps.FORWARD_START.isoformat() and len(first) == 40
+    assert gaps.forward_signals(frame, {r["date"] for r in first}) == []
+    revised = frame.with_columns(pl.col("z") + 0.5)
+    out = gaps.forward_status(revised, first)
+    assert out["signals"] == 40 and out["scored"] == 35
+    assert math.isclose(out["max_z_revision"], 0.5)
+    assert math.isclose(out["running"]["mean"], 0.01)
+    assert out["status"].startswith("tracking")
+    assert gaps.forward_status(frame, [])["scored"] == 0
+
+
+def test_forward_verdict_is_read_only_at_the_registered_counts() -> None:
+    rng = np.random.default_rng(11)
+    n = gaps.FORWARD_FINAL + 20
+    days = [gaps.FORWARD_START + dt.timedelta(days=k) for k in range(n)]
+    up = pl.DataFrame({"date": days, "z": [1.0] * n, "fwd": rng.normal(0.01, 0.01, n)})
+    log = [{"date": d.isoformat(), "z": 1.0} for d in days]
+    assert gaps.forward_status(up, log)["status"] == "passed"
+    assert gaps.forward_status(up, log[:300])["status"].startswith("tracking")
+    down = up.with_columns(-pl.col("fwd"))
+    assert gaps.forward_status(down, log)["status"] == "failed"
+    assert gaps.forward_status(down, log[:300])["status"] == "stopped for futility"
+    assert gaps.forward_status(down, log[:200])["status"].startswith("tracking")

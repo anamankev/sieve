@@ -205,7 +205,7 @@ GAPS_RUNS = Path("runs/gaps")
 GAPS_CONFIRM = "the gap test is frozen"
 
 
-def _gap_frames() -> dict[str, pl.DataFrame]:
+def _gap_frames(which: tuple[str, ...] = gaps.COMMODITIES) -> dict[str, pl.DataFrame]:
     files = [GAPS_DATA / f for f in ("shfe.parquet", "ine.parquet")]
     parts = [pl.read_parquet(f) for f in files if f.exists()]
     cols = ["symbol", "date", "variety", "settle", "open_interest"]
@@ -225,8 +225,19 @@ def _gap_frames() -> dict[str, pl.DataFrame]:
             yahoo.filter(pl.col("ticker") == gaps.COMEX_TICKER[m]).select("date", "close"),
             fx,
         )
-        for m in gaps.COMMODITIES
+        for m in which
     }
+
+
+def cmd_gaps_forward(a: argparse.Namespace) -> None:
+    """Decision 37: log new crude signals (append-only) and score the ones whose outcome is in."""
+    crude = _gap_frames(("crude",))["crude"]
+    log = Registry(GAPS_RUNS / "forward")
+    for row in gaps.forward_signals(crude, {t["date"] for t in log.trials()}):
+        log.log_trial(row)
+    out = gaps.forward_status(crude, list(log.trials()))
+    _write(GAPS_RUNS / "forward" / "status.json", out)
+    print(json.dumps(out, indent=1, default=str))
 
 
 def cmd_gaps_eval(a: argparse.Namespace) -> None:
@@ -488,6 +499,8 @@ def main(argv: list[str] | None = None) -> None:
     ge.add_argument("--confirm", default="")
     ge.add_argument("--note", default="")
     ge.set_defaults(fn=cmd_gaps_eval)
+    gf = sub.add_parser("gaps-forward", help="decision 37 crude forward tracking")
+    gf.set_defaults(fn=cmd_gaps_forward)
     sb.set_defaults(fn=cmd_stocks_build)
 
     yd = sub.add_parser(

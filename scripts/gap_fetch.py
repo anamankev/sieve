@@ -1,6 +1,6 @@
 """Fetch free daily data for the Shanghai-COMEX gap study (decision 32) into data/gaps/raw.
 
-Run with `uv run --with akshare python scripts/gap_fetch.py [minutes] [spot,INE,SHFE]`.
+Run with `uv run --with akshare python scripts/gap_fetch.py [minutes] [spot,yahoo,INE,SHFE] [days]`.
 SHFE per-contract daily data come from akshare (which reads the exchange's daily files), SGE
 spot from akshare, COMEX front-month closes and USD/CNY from Yahoo. Raw data stay in the
 Actions cache or the gitignored data folder and are never committed. A rerun fetches only the
@@ -39,7 +39,7 @@ def save(parts: list[pd.DataFrame], path: Path) -> pd.DataFrame | None:
     return out
 
 
-def exchange(market: str, end: dt.date, budget_s: float) -> None:
+def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START) -> None:
     """Fill every 10-day window from START that has no rows yet, retrying with back-off.
 
     The exchange resets connections under load, so each window gets four attempts and calls are
@@ -49,7 +49,7 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
     path = OUT / f"{market.lower()}.parquet"
     have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
-    t0, parts, day, failed = time.monotonic(), [have], FIRST[market], 0
+    t0, parts, day, failed = time.monotonic(), [have], max(first, FIRST[market]), 0
     while day <= end and time.monotonic() - t0 < budget_s:
         stop = min(day + dt.timedelta(days=9), end)
         if any(day <= d <= stop for d in done):
@@ -129,13 +129,15 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     budget = float(sys.argv[1]) * 60 if len(sys.argv) > 1 else 3 * 3600
     only = sys.argv[2].split(",") if len(sys.argv) > 2 else ["spot", "INE", "SHFE"]
-    if "spot" in only:
+    first = dt.date.today() - dt.timedelta(days=int(sys.argv[3])) if len(sys.argv) > 3 else START
+    if "yahoo" in only or "spot" in only:
         yahoo()
+    if "spot" in only:
         sge()
     if "INE" in only:  # crude since March 2018: small
-        exchange("INE", dt.date.today(), budget if len(only) == 1 else budget / 4)
+        exchange("INE", dt.date.today(), budget / 4 if "SHFE" in only else budget, first)
     if "SHFE" in only:
-        exchange("SHFE", dt.date.today(), budget)
+        exchange("SHFE", dt.date.today(), budget, first)
 
 
 if __name__ == "__main__":

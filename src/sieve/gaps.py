@@ -50,6 +50,12 @@ SPLITS = {
 }
 
 
+# Decision 37: the crude rule, frozen after the holdout, is followed on Shanghai days from here on.
+FORWARD_START = dt.date(2026, 12, 23)
+FORWARD_FUTILITY = 250  # usable days: stop if the running t is negative
+FORWARD_FINAL = 500  # usable days: the only day count at which the forward test is read
+
+
 EVENTS = {  # dated policy events of decision 32; premium deviation is reported in [-5, +20] days
     "China gold import quota tightened": dt.date(2016, 12, 1),
     "China gold import quota halted": dt.date(2019, 5, 1),
@@ -242,3 +248,42 @@ def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
             "events": event_windows(f),
         }
     return out
+
+
+def forward_signals(frame: pl.DataFrame, logged: set[str]) -> list[dict[str, Any]]:
+    """Signals dated on or after FORWARD_START that are not in the log yet."""
+    f = frame.filter(pl.col("date") >= FORWARD_START).drop_nulls("z")
+    return [
+        {"date": r["date"].isoformat(), "z": r["z"], "premium": r["premium"]}
+        for r in f.filter(pl.col("z").is_finite()).iter_rows(named=True)
+        if r["date"].isoformat() not in logged
+    ]
+
+
+def forward_status(frame: pl.DataFrame, log: list[dict[str, Any]]) -> dict[str, Any]:
+    """Score the logged signals; the logged z is used, so later data revisions cannot alter it."""
+    if not log:
+        return {"signals": 0, "scored": 0, "status": "waiting for the first signal"}
+    sig = pl.DataFrame(
+        {
+            "date": [dt.date.fromisoformat(r["date"]) for r in log],
+            "z_logged": [float(r["z"]) for r in log],
+        }
+    )
+    f = sig.join(frame.select("date", "z", "fwd"), on="date", how="left").sort("date")
+    drift = (f["z"] - f["z_logged"]).abs().max()
+    g = f.filter(pl.col("fwd").is_not_null() & pl.col("fwd").is_finite())
+    test = _nw((g["z_logged"] * g["fwd"]).to_numpy()[:FORWARD_FINAL])
+    if g.height >= FORWARD_FINAL:
+        status = "passed" if test.p_one_sided < 0.05 else "failed"
+    elif g.height >= FORWARD_FUTILITY and test.t < 0:
+        status = "stopped for futility"
+    else:
+        status = "tracking: the running numbers are descriptive"
+    return {
+        "signals": sig.height,
+        "scored": g.height,
+        "max_z_revision": drift,
+        "running": test.__dict__,
+        "status": status,
+    }
