@@ -25,7 +25,7 @@ I built \emph{sieve}, a research harness that runs such an agent under rigorous 
 \item a sealed final test period that can be opened only once.
 \end{itemize}
 
-Across more than 8,800 logged trials on US stocks and cryptocurrency, the model added little. On stocks nothing survived validation, whether proposed by a model or drawn at random. In crypto, four frozen combinations passed a sealed final test, but the only one with significant excess return came from a random generator.
+Across more than 8,800 logged trials on US stocks and cryptocurrency, I found no evidence that the model beats random search. On stocks nothing survived validation, whether proposed by a model or drawn at random. In crypto, four frozen combinations passed a sealed final test, but the only one with significant excess return came from a random generator.
 
 These results rest on ten years of stock data, and that data's final test period has now been used. This summer I will repeat the study on decades of older US data with a new sealed test period, use more than one family of models, and measure how much each safeguard matters. The output will be an extended paper, a conference submission, and a presentation at the Brandeis URCC Symposium.
 
@@ -60,7 +60,7 @@ The project matters for two audiences. For researchers, it provides a rigorous, 
 \item \textbf{Findings so far.}
   \begin{enumerate}
   \item \textbf{US stocks.} No signal from any generator survived validation on 2022--23. Pass rates on the in-sample screen say little: two runs of the same model passed 1.5\% and 8.7\% of the time, two thirds of its proposals nearly repeated one it had already tried, and without those repeats it cannot be told apart from random search. A smaller model passed more often, but none of its candidates survived.
-  \item \textbf{Crypto.} Four combinations of signals were frozen and each was tested once on a sealed holdout. All four passed the rule written beforehand, but only one had significant excess return over the market and stayed profitable at \$20 million, and it came from random search. It holds up when tokens that track stocks and commodities are removed. None of the four passes the strictest correction for the number of trials.
+  \item \textbf{Crypto.} Four combinations of signals were frozen and each was tested once on a sealed holdout. All four passed the rule written beforehand, but only one had significant excess return over the market and stayed profitable at \$20 million, and it came from random search that used the model's own mix of data fields, in one of three random seeds. It holds up when tokens that track stocks and commodities are removed. None of the four passes the strictest correction for the number of trials.
   \item \textbf{NVIDIA's evaluator.} Its significance test accepts 71\% of the 280 price-and-volume formulas I ran through it, including most of the random ones.
   \item \textbf{Memorized history.} The 2024--26 stock holdout was opened once, in December 2026, to test whether models profit from history they saw in training. The main test narrowly passed ($p=0.049$), but the control tests point to one model's results in one six-month window and not to memory.
   \item \textbf{Statistical power.} With two years of validation data and six candidates, a signal needs a Sharpe ratio near 2.1 to be confirmed reliably. Published anomalies earn about 0.3 to 0.6 after costs, so the stock result is weak evidence against small true effects.
