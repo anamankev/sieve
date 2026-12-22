@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Contrast & Est.\ ($\times 100$) & $t$ & $p$ \\
+\midrule
+Primary $D$, W3 vs W4 & 2.68 & 1.66 & 0.049 \\
+Placebo, W1 vs W4 & 2.05 & 1.49 & 0.068 \\
+Gemma 4 vs random & $-1.99$ & $-2.08$ & 0.981 \\
+Nemotron vs random & $-0.08$ & $-0.16$ & 0.564 \\
+Fixed effects, seen & 0.09 & 0.17 & 0.433 \\
+\bottomrule
+\end{tabular}
+\caption{Tests of a memorization premium. All $p$-values are one-sided for a positive premium. The random comparisons use each model's seen windows (W1 for Gemma, W1 and W3 for Nemotron) against W4.}
+\label{tab:cutoff_tests}
+\end{table}

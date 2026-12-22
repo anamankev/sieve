@@ -1,0 +1,19 @@
+\begin{wtable}
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Mean daily IC ($\times 100$)} & Gate passers' \\
+\cmidrule(lr){3-5}
+Arm & Formulas & W1 & W3 & W4 & net SR, W4 \\
+\midrule
+Gemma 4 (Jan 2025) & 458 & 0.95 & $-0.74$ & 3.06 & 1.56 \\
+Nemotron 3.5 (Sep 2025) & 460 & 0.70 & $-0.36$ & 0.77 & 1.96 \\
+Random, uniform & 457 & 0.77 & 0.05 & 0.60 & $-0.13$ \\
+Random, matched & 456 & 0.52 & $-0.15$ & 0.95 & 1.43 \\
+\midrule
+Seen by & & both & Nemotron & neither & \\
+\bottomrule
+\end{tabular}
+\caption{Holdout information coefficients by training-cutoff window. Each formula is oriented by the sign of its development IC; the IC is the five-day rank IC averaged across an arm's formulas each day and then across days. The last column is the annualized net Sharpe ratio in W4 of the long-short quintile portfolio formed on the equal-weighted ranks of the arm's development-gate passers.}
+\label{tab:cutoff}
+\end{wtable}

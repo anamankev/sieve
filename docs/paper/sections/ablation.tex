@@ -1,32 +1,14 @@
 \subsection{Generator ablation}
 Each generator received the same trial budget and passed through the same development gate, duplicate control, and validation test, with its own false-discovery family. The random generator draws formulas of nesting depth up to three from the same grammar, either with all fields equally likely or with field frequencies matched to those in the language model's log, so that the matched arm isolates what the model contributes beyond its taste in data. The LLM arm uses the final configuration of the agent and a fresh trial log. We replicate each random arm with three seeds and the LLM arm with two independent runs, pool the replicates, and compare pooled pass rates with two-sided Fisher exact tests; a second model, NVIDIA's smaller Nemotron Lightning, which is the blueprint's default, forms a separate arm with one run per market. On equities that run is the one made for the training-cutoff test of Section~\ref{sec:cutoff}. Because repeated variants of one idea pass or fail together, we compare pass rates twice, on all trials and on trials that are not near-duplicates of an earlier one, and on equities we say that one generator passes more often than another only if both comparisons are significant at the 5\% level in the same direction. That rule was logged before the equity replications ran but after the first equity runs were known. The Fisher tests treat trials as independent, which formulas proposed within one run are not, so their $p$-values are descriptive. Development trials do not log the skewness and kurtosis of their returns, so their deflated Sharpe ratios set $\hat\gamma_3=0$ and $\hat\gamma_4=3$. Table~\ref{tab:ablation-stocks} reports the results for US equities with Wilson \citep{wilson1927} 95\% intervals, and Figure~\ref{fig:ict} shows the full distribution of development $t$-statistics. On equities 24\% of random formulas reach $t\geq 2$, against 17\% for the larger model and 28\% for the smaller one, and in every arm but the smaller model's more than half of these formulas then fail the requirement of a positive Sharpe ratio after costs.
 
-\begin{wtable}
-\centering\small
-\begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_stocks}\end{adjustbox}
-\caption{Generator ablation on US equities, 460 development trials per run. Per-run rates are percentages. The column without duplicates gives the pass rate among trials not flagged as duplicates. Duplicates are proposals with absolute mean rank correlation of at least 0.9 with an earlier trial. Survivors are validation candidates that are Benjamini--Hochberg discoveries with positive net Sharpe ratios. The deflated Sharpe ratio of every run's best development trial is 0.00.}
-\label{tab:ablation-stocks}
-\end{wtable}
+\input{sections/floats/tab-ablation-stocks}
 
-\IfFileExists{generated/fig_ic_t.pdf}{%
-\begin{wfigure}
-\centering
-\includegraphics[width=\textwidth]{generated/fig_ic_t.pdf}
-\caption{Distribution of the development IC $t$-statistic for each language model (blue outline) against random search (grey, both random generators pooled), over all replicates. The dashed line marks the gate at $t=2$, and each panel gives the share of trials at or above it. A trial must also earn a positive net Sharpe ratio to pass, so the pass rates in Tables~\ref{tab:ablation-stocks} and~\ref{tab:ablation-crypto} are lower. The outermost bars include all values beyond $\pm 5$, and the 1.5\% of random trials with an undefined $t$-statistic are not drawn.}
-\label{fig:ict}
-\end{wfigure}}{}
+\input{sections/floats/fig-ict}
 
 No candidate from any arm survives validation, whether proposed by a model (0 of 10) or drawn at random (0 of 54). The pass rates that precede validation say much less than they appear to. Counting every trial, the larger model passes 5.1\% of the time against 6.5\% and 9.9\% for the uniform and matched generators ($p=0.18$ and $p<0.001$), but its two runs, which differ only in sampling, pass at 1.5\% and 8.7\%, and two thirds of its proposals fall within an absolute rank correlation of 0.9 of a signal it has already tried. With duplicates set aside the three rates are 1.6\%, 3.3\% and 3.8\% and neither difference is significant ($p=0.17$ and $p=0.07$), so we do not conclude that random search passes more often. The smaller model points the other way. It passes 16.3\% of all trials and 6.9\% without duplicates, which exceeds the uniform generator on both counts and so meets our rule ($p<0.001$ and $p=0.030$) and the matched generator only when duplicates are included ($p<0.001$ and $p=0.068$). This is one run, and one nominally significant comparison among several, and none of its six candidates survives. Repetition explains much of what passes: 55 of the smaller model's 75 passes use gross profitability, as do all 40 passes in the larger model's second run, and that well-known anomaly clears the gate by itself. A high pass rate can therefore reflect one familiar idea counted many times.
 
 The equity replications use a separately downloaded copy of the same price history, because the original snapshot was no longer accessible. Re-scoring all 1,380 trials of the first runs on the new copy changes one gate decision, and the conclusions are the same when the replications are analysed alone or when every run is scored on the new copy. Table~\ref{tab:ablation-crypto} repeats the experiment with 200 trials per run in crypto.
 
-\begin{wtable}
-\centering\small
-\begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_crypto}\end{adjustbox}
-\vspace{4pt}
-\begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_perp}\end{adjustbox}
-\caption{Generator ablation in crypto spot (top) and perpetual futures (bottom), 200 development trials per run. Perpetual survivor counts use the corrected cost model of Section~\ref{sec:holdout}.}
-\label{tab:ablation-crypto}
-\end{wtable}
+\input{sections/floats/tab-ablation-crypto}
 
 Unlike equities, crypto produces validation survivors, and most of them come from the random generators. The two markets give different answers about the language model. On spot it passes the gate significantly less often than random search: none of its 400 proposals pass, against 7 and 10 of 600 for the uniform and matched generators ($p=0.046$ and $p=0.007$). On perpetual futures the pass rates cannot be told apart. The model passes 7.2\% of the time, against 5.5\% and 7.5\% for the random arms ($p=0.29$ and $p=0.90$), and its two runs, which differ only in sampling, pass at 3.0\% and 11.5\%, so a single run of such an agent says little about its quality. Fewer of its candidates survive validation, 6 of 19 against 12 of 24 and 17 of 24. The perpetual survivors rely mainly on the taker-buy ratio, a measure of order-flow imbalance, and on funding and basis, while the spot survivors include a 63-day worst-return effect. On both crypto markets these conclusions are the same with duplicates set aside. In every market with survivors, the matched random generator yields more of them per trial than either model.

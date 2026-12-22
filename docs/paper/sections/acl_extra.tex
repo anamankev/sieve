@@ -1,0 +1,45 @@
+% Small tables sit in the text here instead of floating to near-empty pages.
+\begingroup
+\makeatletter
+\renewenvironment{table}[1][]{\par\medskip\noindent\begin{minipage}{\columnwidth}\def\@captype{table}}{\end{minipage}\par\medskip}
+\makeatother
+\section{Supplementary Details}\label{app:extra}
+For a frozen combination, and for the best development trial of each generator, the deflated Sharpe ratio is
+\begin{equation}
+\mathrm{DSR} = \Phi\!\left(\frac{(\widehat{\mathrm{SR}}-\mathrm{SR}_0)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{\mathrm{SR}}+\tfrac{\hat\gamma_4-1}{4}\widehat{\mathrm{SR}}^2}}\right),
+\end{equation}
+\begin{equation}
+\mathrm{SR}_0=\sqrt{V}\big[(1-\gamma)\Phi^{-1}(1-\tfrac{1}{N})+\gamma\Phi^{-1}(1-\tfrac{1}{Ne})\big],
+\end{equation}
+where $\widehat{\mathrm{SR}}$ is the daily Sharpe ratio over $T$ days, $\hat\gamma_3$ and $\hat\gamma_4$ are the skewness and kurtosis of daily returns, $N$ is the number of development trials, $V$ is the cross-trial variance of their daily Sharpe ratios, and $\gamma$ is the Euler--Mascheroni constant. $\mathrm{SR}_0$ is the Sharpe ratio the best of $N$ independent noise trials would be expected to reach. Development trials do not log the skewness and kurtosis of their returns, so their deflated Sharpe ratios set $\hat\gamma_3=0$ and $\hat\gamma_4=3$. In crypto the expected maximum of 200 trials of pure noise is about 5.1 on an annual basis for spot and between 2.8 and 3.7 for the perpetual arms, above every holdout Sharpe ratio.
+
+A trade of $|\Delta w_{i,t}|$ of capital $A$ in asset $i$ costs the fraction
+\begin{equation}
+c_{i,t} = \min\{1,\ \tilde c_{i,t}\},
+\end{equation}
+\begin{equation}
+\tilde c_{i,t} = \tfrac12 S_{i,t} + Y\sigma_{i,t}\sqrt{\frac{|\Delta w_{i,t}|\,A}{\mathrm{ADV}_{i,t}}} + f_{i,t} + \kappa,
+\end{equation}
+of the traded notional. Here $\tfrac12 S$ is the half-spread, the second term is square-root market impact \citep{almgren2005direct} with $Y=1$, daily volatility $\sigma$, and 30-day average dollar volume ADV, $f$ is the SEC fee on equity sales, and $\kappa$ is the exchange commission (10 basis points on Binance spot, 5 on USDT-margined futures). The equity half-spread falls with liquidity, $\tfrac12 S = 5\,\mathrm{bp}\times\sqrt{10^8/\mathrm{ADV}}$ clipped to between 1 and 25 basis points, and the crypto half-spread is a fixed 5 basis points. Crypto spot shorts pay 10\% a year in financing, and perpetual positions earn or pay funding through their returns. The bound at one was added during this study (Section~\ref{sec:holdout}).
+
+The power calculation behind Table~\ref{tab:power} is as follows. If a signal's true annualized Sharpe ratio is SR, its validation $t$-statistic over $Y$ years is approximately $\mathrm{SR}\sqrt{Y}$. With $m$ candidates under Benjamini--Hochberg control at level $q$, a single discovery requires $p\le q/m$, so detecting it with 80\% probability requires
+\begin{equation}
+\mathrm{SR}\ \ge\ \frac{z_{1-q/m}+z_{0.8}}{\sqrt{Y}} .
+\end{equation}
+
+\input{sections/floats/tab-power}
+
+The equity replications use a separately downloaded copy of the same price history, because the original snapshot was no longer accessible. Re-scoring all 1,380 trials of the first runs on the new copy changes one gate decision, and the conclusions are the same when the replications are analysed alone or when every run is scored on the new copy.
+
+Table~\ref{tab:cryptoonly} reports the crypto-only robustness check of Section~\ref{sec:holdout}. The exclusion rule drops recent listings whose typical weekend move is below 55\% of their weekday move, since stocks and commodities go quiet at weekends and coins do not, together with a short list of named instruments; the next most liquid coins take the vacated places.
+
+\input{sections/floats/tab-cryptoonly}
+
+\input{sections/floats/tab-nvidia}
+
+Table~\ref{tab:cutoff} gives the values plotted in Figure~\ref{fig:cutoff}(a), and Table~\ref{tab:cutoff_tests} the tests plotted in Figure~\ref{fig:cutoff}(b). Net of trading costs, the portfolios of development-gate passers lose money in W1 and W3 in all four arms, and three of the four, including one built from random formulas, earn Sharpe ratios between 1.4 and 2.0 in W4.
+
+\input{sections/floats/tab-cutoff}
+
+\input{sections/floats/tab-cutoff-tests}
+\endgroup

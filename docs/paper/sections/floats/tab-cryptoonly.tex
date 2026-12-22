@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Net Sharpe} & \multicolumn{2}{c}{Alpha $t$} \\
+Combination & Original & Crypto only & Original & Crypto only \\
+\midrule
+Spot, matched & 2.16 & 2.21 & 2.57 & 2.66 \\
+Perp., LLM & 0.97 & 0.50 & 1.46 & 0.73 \\
+Perp., uniform & 0.18 & 0.12 & 0.18 & 0.15 \\
+Perp., matched & 0.72 & 0.45 & 1.12 & 0.75 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Frozen crypto combinations on the original holdout universe and on a crypto-only universe. The second reading is a robustness check on data already read once.}
+\label{tab:cryptoonly}
+\end{table}

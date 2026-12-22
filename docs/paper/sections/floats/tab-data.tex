@@ -1,0 +1,16 @@
+\begin{wtable}
+\centering\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Dataset & Source & Development & Validation / Holdout \\
+\midrule
+Crypto spot & Binance spot klines & 2018--2022H1 & 2022H2--2024H1 / 2024H2--2026 \\
+Crypto perpetual & Binance USDT-M futures & 2020Q4--2023H1 & 2023H2--2024 / 2025--2026 \\
+US equities & Alpaca SIP, SEC FSDS, FINRA & 2017--2021 & 2022--2023 / 2024--2026 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Datasets and sample splits.}
+\label{tab:data}
+\end{wtable}

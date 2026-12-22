@@ -56,26 +56,11 @@ The last period of each dataset is sealed by a registry until a combination has 
 \section{Data}\label{sec:data}
 Table~\ref{tab:data} summarizes the three datasets. The crypto spot panel covers 713 Binance coins, including delisted ones, and the perpetual panel covers 930 Binance USDT-margined contracts with their funding history; in both, the tradable universe on each day is the 100 most liquid instruments by trailing dollar volume among those with at least 90 days of history. The US equity panel combines consolidated-tape daily bars, accounting data from the SEC Financial Statement Data Sets, and FINRA short-sale volume. Its universe on each day is the 1,000 most liquid filers priced above \$5, and an SEC filing becomes usable on the trading day after it is filed.
 
-\begin{wtable}
-\centering\small
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}llll@{}}
-\toprule
-Dataset & Source & Development & Validation / Holdout \\
-\midrule
-Crypto spot & Binance spot klines & 2018--2022H1 & 2022H2--2024H1 / 2024H2--2026 \\
-Crypto perpetual & Binance USDT-M futures & 2020Q4--2023H1 & 2023H2--2024 / 2025--2026 \\
-US equities & Alpaca SIP, SEC FSDS, FINRA & 2017--2021 & 2022--2023 / 2024--2026 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\caption{Datasets and sample splits.}
-\label{tab:data}
-\end{wtable}
+\input{sections/floats/tab-data}
 
 \section{Results}\label{sec:results}
 \subsection{US equities}
-Of the 460 signals the language model proposed on US equities during development, six passed both the development gate and the novelty checks, and none survived validation. Well-known anomalies behave in the same way. Gross profitability has an IC $t$-statistic of 2.32 but a net Sharpe ratio of only 0.27, standardized unexpected earnings has a $t$-statistic of 2.17 and a net Sharpe ratio of $-0.57$, and the FINRA short-volume ratio has a $t$-statistic of 2.47 and a gross Sharpe ratio of 0.70 that costs turn into $-3.51$. Predictability in the cross-section of ranks does not by itself imply a portfolio that is profitable after costs.
+Of the 460 signals the language model proposed on US equities during development, before the configuration used in the ablation below was fixed, six passed both the development gate and the novelty checks, and none survived validation. Well-known anomalies behave in the same way. Gross profitability has an IC $t$-statistic of 2.32 but a net Sharpe ratio of only 0.27, standardized unexpected earnings has a $t$-statistic of 2.17 and a net Sharpe ratio of $-0.57$, and the FINRA short-volume ratio has a $t$-statistic of 2.47 and a gross Sharpe ratio of 0.70 that costs turn into $-3.51$. Predictability in the cross-section of ranks does not by itself imply a portfolio that is profitable after costs.
 
 The choice of validation years explains part of this result. The fundamental signals the agent favors load on the value and investment factors, and 2022--23 was a sharp reversal for both. In the daily factor returns of \citet{famafrench2015five}, HML earned $-8.5\%$ per year over 2017--21, $+27\%$ in 2022, and $-11\%$ in 2023, while CMA earned $-2.3\%$, $+26\%$, and $-17\%$ over the same periods. Profitability, which earned about 5\% per year throughout, is the one fundamental factor whose behavior did not change.
 
@@ -85,21 +70,7 @@ Statistical power explains the rest. If a signal's true annualized Sharpe ratio 
 \end{equation}
 Table~\ref{tab:power} shows that two years of validation data with six candidates require a Sharpe ratio of about 2.1, whereas published anomalies, which typically earn between 0.3 and 0.6 after costs, become detectable only with several decades of data. The best equity candidate illustrates the problem: its development $t$-statistic of 2.8 implies an expected validation $t$-statistic of about 1.8 if its IC were unchanged, and it realized 0.45.
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}rccc@{}}
-\toprule
-Validation years & $m=1$ & $m=6$ & $m=25$ \\
-\midrule
-2 & 1.50 & 2.10 & 2.47 \\
-5 & 0.95 & 1.33 & 1.56 \\
-10 & 0.67 & 0.94 & 1.10 \\
-30 & 0.39 & 0.54 & 0.64 \\
-\bottomrule
-\end{tabular}
-\caption{Minimum annualized Sharpe ratio detectable with 80\% power under Benjamini--Hochberg control at $q=0.10$ with $m$ validation candidates.}
-\label{tab:power}
-\end{table}
+\input{sections/floats/tab-power}
 
 Cost measurement turned out to matter as much as signal quality. In 2019 the estimators of \citet{corwin2012simple} and \citet{abdi2017simple} put the spread of Apple stock near 40 basis points when the quoted spread was about one basis point. When spreads are small these estimators measure volatility rather than spread, and using them inflated large-cap costs roughly fortyfold. We replaced them with the liquidity-scaled half-spread above. Because this change was made after we had seen development results, we return to it among the limitations.
 
@@ -108,31 +79,9 @@ Cost measurement turned out to matter as much as signal quality. In 2019 the est
 \subsection{The crypto holdout}\label{sec:holdout}
 Before opening any crypto holdout we recorded the decision rule in the decision log. A frozen combination passes if its holdout five-day IC is significant at a one-sided level of 0.0125, a Bonferroni correction across the four combinations, and its holdout Sharpe ratio after costs is positive. Each holdout was then opened exactly once. Table~\ref{tab:holdout} reports the results, with alpha measured against an equal-weighted crypto market factor and Bitcoin, and Figure~\ref{fig:capacity} shows how each combination's net Sharpe ratio declines with capital.
 
-\begin{wtable}
-\centering\small
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Combination & IC $t$ & Net SR & DSR & Alpha, annual ($t$) & Net SR at \$20M \\
-\midrule
-Spot, random matched (3 signals) & 9.78 & 2.16 & 0.00 & 65.5\% (2.57) & 1.15 \\
-Perpetual, LLM (1 signal) & 7.95 & 0.97 & 0.01 & 58.5\% (1.46) & 0.21 \\
-Perpetual, random uniform (5 signals) & 6.25 & 0.18 & 0.00 & 5.8\% (0.18) & $-0.65$ \\
-Perpetual, random matched (3 signals) & 5.45 & 0.72 & 0.00 & 28.8\% (1.12) & $-1.10$ \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\caption{Crypto holdout results. The spot holdout runs from August 2024 to November 2026 and the perpetual holdout from February 2025 to November 2026.}
-\label{tab:holdout}
-\end{wtable}
+\input{sections/floats/tab-holdout}
 
-\IfFileExists{generated/fig_capacity.pdf}{%
-\begin{figure}[t]
-\centering
-\includegraphics{generated/fig_capacity.pdf}
-\caption{Holdout net Sharpe ratio of each frozen crypto combination as deployed capital grows from \$0.2 million to \$20 million. The language-model combination is blue; the combinations found by random search are black and grey.}
-\label{fig:capacity}
-\end{figure}}{}
+\input{sections/floats/fig-capacity}
 
 All four combinations pass the pre-specified rule, but they differ sharply once one asks whether the returns are new. Only the spot combination retains significant alpha after controlling for the crypto market and Bitcoin, and only it keeps a substantial net Sharpe ratio at \$20 million, 1.15 against 0.21 for the perpetual LLM combination. The alphas of the perpetual combinations are statistically insignificant, and the two built from random formulas lose money at \$20 million, the uniform one already at \$5 million. The deflated Sharpe ratio is close to zero for all four. Development Sharpe ratios in crypto are widely dispersed, so the expected maximum of 200 trials of pure noise is about 5.1 on an annual basis for spot and between 2.8 and 3.7 for the perpetual arms, above every holdout Sharpe ratio, including the spot combination's 2.16. Because many crypto trials load on genuine common factors rather than being independent draws of noise, this benchmark is conservative, but we report the result as a failure under the strictest standard rather than explain it away. The one combination that satisfies the decision rule, the alpha test, and the capacity test was produced by the random generator, and its three formulas, listed in Appendix~\ref{app:combos}, have no evident economic interpretation beyond a 63-day worst-return effect.
 
@@ -140,43 +89,12 @@ The perpetual results carry an additional caveat. After the holdouts were opened
 
 A second problem concerns the universe itself. From March 2026, tokens and perpetual contracts on US stocks, funds, metals, and oil, which Binance had begun to list in December 2025, traded enough to enter the crypto universes, and we noticed this only after the holdouts had been read. They make up 1.5\% of the member-days of the spot holdout and 7.1\% of the perpetual holdout, and on the busiest day 46 of the 100 perpetual members were not crypto. As a robustness check we scored the four frozen combinations once more on a crypto-only universe, with formulas, weights, and costs unchanged. The exclusion rule was written into the decision log before any re-scored result was seen. It drops recent listings whose typical weekend move is below 55\% of their weekday move, since stocks and commodities go quiet at weekends and coins do not, together with a short list of named instruments; the next most liquid coins take the vacated places. Table~\ref{tab:cryptoonly} shows that the spot result is unaffected. All four combinations still satisfy the original decision rule, but the perpetual ones weaken. The LLM combination loses about half of its net Sharpe ratio, which falls from 0.97 to 0.50, and it no longer earns a positive net return at \$20 million, so part of its original performance came from instruments that are not crypto.
 
-\begin{table}[t]
-\centering\small
-\begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-& \multicolumn{2}{c}{Net Sharpe} & \multicolumn{2}{c}{Alpha $t$} \\
-Combination & Original & Crypto only & Original & Crypto only \\
-\midrule
-Spot, matched & 2.16 & 2.21 & 2.57 & 2.66 \\
-Perp., LLM & 0.97 & 0.50 & 1.46 & 0.73 \\
-Perp., uniform & 0.18 & 0.12 & 0.18 & 0.15 \\
-Perp., matched & 0.72 & 0.45 & 1.12 & 0.75 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\caption{Frozen crypto combinations on the original holdout universe and on a crypto-only universe. The second reading is a robustness check on data already read once.}
-\label{tab:cryptoonly}
-\end{table}
+\input{sections/floats/tab-cryptoonly}
 
 \subsection{Reproducing NVIDIA's evaluator}
 NVIDIA's agent ranks proposals with an evaluator that we ported line by line. It computes the daily Spearman correlation between a signal and the return $P_{t+5}/P_t-1$, forms the statistic $\overline{\mathrm{IC}}/(\hat\sigma_{\mathrm{IC}}/\sqrt{n})$ on these overlapping observations, converts it into a two-sided $p$-value, and labels a signal good when $|\overline{\mathrm{IC}}|\ge 0.02$ and $p\le 0.05$. We applied it to the 280 logged formulas that use only prices and volume, on the agent's own Yahoo Finance panel of current S\&P 500 constituents from 2012 to 2025, without costs. Of the 500 tickers, 379 returned data.
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lc@{}}
-\toprule
-Evaluation & Formulas passing \\
-\midrule
-NVIDIA $t$-test alone & 198 of 280 \\
-NVIDIA acceptance rule & 0 of 280 \\
-sieve development gate & 18 of 280 \\
-Survive sieve validation & 0 of 280 \\
-\bottomrule
-\end{tabular}
-\caption{The same formulas under NVIDIA's evaluator and under sieve. NVIDIA's acceptance rule adds $|\overline{\mathrm{IC}}|\ge 0.02$ to its $t$-test; sieve's gate is evaluated on its point-in-time universe.}
-\label{tab:nvidia}
-\end{table}
+\input{sections/floats/tab-nvidia}
 
 As Table~\ref{tab:nvidia} shows, the significance test alone accepts 71\% of formulas, including 81 of the 133 produced at random. Treating overlapping five-day returns as independent observations understates the standard error by roughly the square root of the horizon, about a factor of two, so the test has almost no ability to reject. Only the threshold on the magnitude of the IC screens these formulas out, and on a large-capitalization universe it binds for every one of them, since the largest absolute IC is 0.017. Two caveats apply: the formulas come from our generators rather than NVIDIA's own loop, and 121 of the agent's tickers returned no data.
 

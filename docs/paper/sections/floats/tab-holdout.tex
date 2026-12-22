@@ -1,0 +1,17 @@
+\begin{wtable}
+\centering\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Combination & IC $t$ & Net SR & DSR & Alpha, annual ($t$) & Net SR at \$20M \\
+\midrule
+Spot, random matched (3 signals) & 9.78 & 2.16 & 0.00 & 65.5\% (2.57) & 1.15 \\
+Perpetual, LLM (1 signal) & 7.95 & 0.97 & 0.01 & 58.5\% (1.46) & 0.21 \\
+Perpetual, random uniform (5 signals) & 6.25 & 0.18 & 0.00 & 5.8\% (0.18) & $-0.65$ \\
+Perpetual, random matched (3 signals) & 5.45 & 0.72 & 0.00 & 28.8\% (1.12) & $-1.10$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Crypto holdout results. The spot holdout runs from August 2024 to November 2026 and the perpetual holdout from February 2025 to November 2026.}
+\label{tab:holdout}
+\end{wtable}

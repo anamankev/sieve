@@ -4,13 +4,7 @@ A language model trained on text that describes market history may propose formu
 \subsection{Design}
 The test uses two models whose training cutoffs differ by eight months and which see identical data. Gemma~4 26B-A4B has a training cutoff of January 2025 \citep{google2026gemma4}. Nemotron~3.5 Lightning 30B-A3B was pretrained on data through September 2025 \citep{nvidia2026nemotron35}. Both are mixtures of experts with three to four billion active parameters, so they differ mainly in what they were trained on. Each model ran the same agentic search on the 2017--2021 development panel, with the same prompt, the same 460-trial budget, dev-only feedback, and reasoning disabled for all but the first five Gemma proposals. The two random generators of Section~\ref{sec:results} provide arms that have no training data at all. Every parsable formula an arm proposed, whether or not it passed the in-sample gate, is oriented by the sign of its development information coefficient and then scored on the holdout, so the measurement covers each arm's whole proposal distribution rather than a few survivors.
 
-\IfFileExists{generated/fig_cutoff.pdf}{%
-\begin{wfigure}
-\centering
-\includegraphics[width=\textwidth]{generated/fig_cutoff.pdf}
-\caption{The training-cutoff test. Panel (a) shows the mean daily IC of each arm's formulas in each holdout window. Panel (b) shows the estimated memorization premium of each contrast in Table~\ref{tab:cutoff_tests} with a 90\% confidence interval, which lies entirely above zero exactly when the one-sided 5\% test rejects. The primary contrast is blue.}
-\label{fig:cutoff}
-\end{wfigure}}{}
+\input{sections/floats/fig-cutoff}
 
 The holdout, February 2024 to November 2026, divides into windows by what each model could have seen. Window~W1 (February 2024 to January 2025) precedes both cutoffs, window~W3 (February to September 2025) was seen by Nemotron alone, and window~W4 (June to November 2026) was seen by neither. The months from October 2025 to May 2026 overlap Nemotron's post-training data and are reported but not tested. Let $g_t$ be the daily mean five-day rank information coefficient of Nemotron's formulas minus that of Gemma's. The primary estimate is the difference in differences
 \begin{equation}
@@ -19,42 +13,9 @@ D = \bar g_{\mathrm{W3}} - \bar g_{\mathrm{W4}},
 which is positive if seeing a period in training raises the predictive power of the formulas a model proposes. Standard errors are Newey--West within each window, combined in quadrature, and the test is one-sided at the 5\% level. Three secondary analyses guard against the weaknesses of a single contrast. A placebo replaces W3 with W1, a window both models saw, where memorization predicts no difference. Each model is compared with the average of the two random arms, seen windows against W4, which removes any shift in market conditions common to all formulas. A two-way fixed-effects regression of the window mean information coefficient on a seen indicator, with arm and window effects and a stationary block bootstrap, pools all four arms. The windows, tests, and success rule were written into the decision log before any search ran and amended twice before any holdout data were read, once because Gemma~3 was withdrawn by its provider and once because the larger Gemma~4 model was unavailable on most requests (Appendix~\ref{app:decisions}).
 
 \subsection{Results}
-\begin{wtable}
-\centering\small
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
- & & \multicolumn{3}{c}{Mean daily IC ($\times 100$)} & Gate passers' \\
-\cmidrule(lr){3-5}
-Arm & Formulas & W1 & W3 & W4 & net SR, W4 \\
-\midrule
-Gemma 4 (Jan 2025) & 458 & 0.95 & $-0.74$ & 3.06 & 1.56 \\
-Nemotron 3.5 (Sep 2025) & 460 & 0.70 & $-0.36$ & 0.77 & 1.96 \\
-Random, uniform & 457 & 0.77 & 0.05 & 0.60 & $-0.13$ \\
-Random, matched & 456 & 0.52 & $-0.15$ & 0.95 & 1.43 \\
-\midrule
-Seen by & & both & Nemotron & neither & \\
-\bottomrule
-\end{tabular}
-\caption{Holdout information coefficients by training-cutoff window. Each formula is oriented by the sign of its development IC; the IC is the five-day rank IC averaged across an arm's formulas each day and then across days. The last column is the annualized net Sharpe ratio in W4 of the long-short quintile portfolio formed on the equal-weighted ranks of the arm's development-gate passers.}
-\label{tab:cutoff}
-\end{wtable}
+\input{sections/floats/tab-cutoff}
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Contrast & Est.\ ($\times 100$) & $t$ & $p$ \\
-\midrule
-Primary $D$, W3 vs W4 & 2.68 & 1.66 & 0.049 \\
-Placebo, W1 vs W4 & 2.05 & 1.49 & 0.068 \\
-Gemma 4 vs random & $-1.99$ & $-2.08$ & 0.981 \\
-Nemotron vs random & $-0.08$ & $-0.16$ & 0.564 \\
-Fixed effects, seen & 0.09 & 0.17 & 0.433 \\
-\bottomrule
-\end{tabular}
-\caption{Tests of a memorization premium. All $p$-values are one-sided for a positive premium. The random comparisons use each model's seen windows (W1 for Gemma, W1 and W3 for Nemotron) against W4.}
-\label{tab:cutoff_tests}
-\end{table}
+\input{sections/floats/tab-cutoff-tests}
 
 The primary estimate is $D = 0.0268$ with a standard error of 0.0162, a one-sided $p$-value of 0.049, which meets the pre-specified threshold. Table~\ref{tab:cutoff} and Figure~\ref{fig:cutoff} show where it comes from. The gap between the models is small in W3, where only Nemotron could have known the outcome ($\bar g = 0.0038$), and large and negative in W4, where neither could ($\bar g = -0.0230$). The estimate is therefore produced by Gemma's formulas performing unusually well in the final window, with a mean information coefficient of 0.031 against 0.006 to 0.010 for the other three arms, and not by Nemotron gaining in the period only it had seen. The placebo confirms this reading. In W1 both models were in the same state of knowledge, so memorization implies a zero contrast, yet the placebo estimate of 0.0205 is three quarters the size of $D$ and nearly as significant.
 
