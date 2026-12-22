@@ -1,0 +1,10 @@
+[
+  {
+    "formula": "CS_Zscore(gross_profitability)",
+    "hypothesis": "High gross profitability (revenues minus COGS scaled by assets) predicts higher returns (Novy-Marx 2013). It is a cleaner measure of true economic profitability than net income, less susceptible to accounting manipulation. Updated quarterly with low turnover. Cross-sectional z-score goes long profit"
+  },
+  {
+    "formula": "CS_Zscore((-(accruals) * gross_profitability))",
+    "hypothesis": "The accrual anomaly (low accruals outperforming) is concentrated in profitable firms where earnings persistence is high and accruals better reflect managerial discretion rather than distress. Multiplying by gross profitability tilts the signal toward high-quality compounders with conservative accoun"
+  }
+]
