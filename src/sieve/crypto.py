@@ -94,6 +94,13 @@ EXCLUDED_BASES = frozenset(
         "BFUSD",
     ]
 )
+# Decision 41: instruments that follow a stock, fund, commodity or currency. Binance listed the
+# first in December 2025. Their prices barely move at weekends, which real coins do not show.
+OUTSIDE_FROM = dt.date(2025, 12, 1)
+OUTSIDE_WEEKEND = 0.55  # median |return| on weekend days over that on weekdays
+OUTSIDE_NAMED = frozenset(  # pegged coins, and funds or shares the weekend test cannot settle
+    ["U", "RWUSD", "KGST", "IBITB", "IBIT", "AMDL", "JNJ", "HK1888", "EWZ", "XLE", "MOONSHOT"]
+)
 LEVERAGED = re.compile(r"(UP|DOWN|BULL|BEAR)$")
 PERP_PREFIX = "data/futures/um/monthly/klines/"
 FUNDING_PREFIX = "data/futures/um/monthly/fundingRate/"
@@ -399,18 +406,42 @@ def _perp_columns(df: pl.DataFrame, funding_dir: Path, spot_dir: Path | None) ->
     )
 
 
+def outside_assets(raw: pl.DataFrame) -> frozenset[str]:
+    """Symbols that are not crypto: named ones, or recent listings that go quiet at weekends."""
+    r = (pl.col("close") / pl.col("close").shift(1)).log().abs()
+    weekend = pl.col("date").dt.weekday() >= 6
+    g = (
+        raw.sort("symbol", "date")
+        .with_columns(r.over("symbol").alias("_r"))
+        .group_by("symbol")
+        .agg(
+            pl.col("date").min().alias("first"),
+            pl.col("_r").filter(weekend).median().alias("we"),
+            pl.col("_r").filter(~weekend).median().alias("wd"),
+        )
+        .with_columns(pl.col("symbol").str.strip_suffix(QUOTE).alias("base"))
+    )
+    quiet = (pl.col("first") >= OUTSIDE_FROM) & (pl.col("we") < OUTSIDE_WEEKEND * pl.col("wd"))
+    hit = g.filter(quiet | pl.col("base").is_in(list(OUTSIDE_NAMED)))
+    return frozenset(hit["symbol"].to_list())
+
+
 def build_panel(
     raw_dir: Path,
     cache_dir: Path,
     market: Market = SPOT,
     funding_dir: Path | None = None,
     spot_dir: Path | None = None,
+    *,
+    crypto_only: bool = False,
 ) -> Path:
     """Wide panel in the same cache format as the equity panel, plus meta.json."""
     files = sorted(raw_dir.glob("*.parquet"))
     if not files:
         raise FileNotFoundError(f"no klines under {raw_dir}; run `sieve crypto-download` first")
     raw = pl.concat([pl.read_parquet(f) for f in files]).filter(pl.col("close") > 0)
+    if crypto_only:
+        raw = raw.filter(~pl.col("symbol").is_in(list(outside_assets(raw))))
     first, last = raw["date"].min(), raw["date"].max()
     if not isinstance(first, dt.date) or not isinstance(last, dt.date):
         raise ValueError("kline dates did not parse")

@@ -140,3 +140,24 @@ def test_perp_returns_net_out_funding(tmp_path: Path) -> None:
     assert {"funding", "basis"} <= perp.available_fields
     basis = np.asarray(perp.fields["basis"], dtype=float)
     assert np.nanmax(np.abs(basis)) < 1e-6  # fixture perp and spot closes are identical
+
+
+def test_outside_assets_are_recent_listings_that_go_quiet_at_weekends() -> None:
+    rng = np.random.default_rng(5)
+
+    def coin(name: str, first: dt.date, weekend: float) -> pl.DataFrame:
+        days = [first + dt.timedelta(days=k) for k in range(200)]
+        step = [weekend if d.weekday() >= 5 else 1.0 for d in days]
+        close = 10 * np.exp(np.cumsum(rng.normal(0, 0.02, 200) * step))
+        return pl.DataFrame({"date": days, "symbol": [name] * 200, "close": close})
+
+    new, old = dt.date(2026, 2, 1), dt.date(2023, 2, 1)
+    raw = pl.concat(
+        [
+            coin("STOCKUSDT", new, 0.1),
+            coin("COINUSDT", new, 0.9),
+            coin("OLDUSDT", old, 0.1),
+            coin("UUSDT", new, 1.0),
+        ]
+    )
+    assert crypto.outside_assets(raw) == {"STOCKUSDT", "UUSDT"}
