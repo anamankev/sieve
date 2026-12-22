@@ -1,9 +1,10 @@
 """Fetch free daily data for the Shanghai-COMEX gap study (decision 32) into data/gaps/raw.
 
-Run on GitHub Actions with `uv run --with akshare python scripts/gap_fetch.py`. SHFE per-contract
-daily data come from akshare (which reads the exchange's daily files), SGE spot from akshare,
-COMEX front-month closes and USD/CNY from Yahoo. Raw data stay in the Actions cache and are
-never committed. A rerun fetches only SHFE days not already on disk.
+Run with `uv run --with akshare python scripts/gap_fetch.py [minutes] [spot,INE,SHFE]`.
+SHFE per-contract daily data come from akshare (which reads the exchange's daily files), SGE
+spot from akshare, COMEX front-month closes and USD/CNY from Yahoo. Raw data stay in the
+Actions cache or the gitignored data folder and are never committed. A rerun fetches only the
+windows not already on disk.
 """
 
 from __future__ import annotations
@@ -19,8 +20,23 @@ import yfinance as yf
 
 OUT = Path("data/gaps/raw")
 START = dt.date(2015, 1, 5)
+SAVE_EVERY = 10  # windows between checkpoints
 VARIETIES = {"SHFE": {"AU", "AG", "CU"}, "INE": {"SC"}}
 FIRST = {"SHFE": START, "INE": dt.date(2018, 3, 26)}  # INE crude listed 26 March 2018
+
+
+def save(parts: list[pd.DataFrame], path: Path) -> pd.DataFrame | None:
+    """Merge the pieces and replace the file in one step, so a stop never leaves half a file."""
+    parts = [p for p in parts if len(p)]
+    if not parts:
+        return None
+    out = pd.concat(parts, ignore_index=True)
+    out["date"] = pd.to_datetime(out["date"].astype(str), format="mixed").dt.date
+    out = out.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"])
+    tmp = path.with_suffix(".tmp")
+    out.to_parquet(tmp, index=False)
+    tmp.replace(path)
+    return out
 
 
 def exchange(market: str, end: dt.date, budget_s: float) -> None:
@@ -66,17 +82,15 @@ def exchange(market: str, end: dt.date, budget_s: float) -> None:
                 df[c] = pd.to_numeric(df[c], errors="coerce")  # the exchange sends '' for no trade
             df[["symbol", "variety"]] = df[["symbol", "variety"]].astype(str)
             parts.append(df)
+            if len(parts) % SAVE_EVERY == 0:
+                save(parts, path)
             print(f"{market} {day}..{stop}: {len(df)} rows", flush=True)
         time.sleep(2)
         day = stop + dt.timedelta(days=1)
-    parts = [p for p in parts if len(p)]
-    if not parts:
+    out = save(parts, path)
+    if out is None:
         print(f"{market}: no rows fetched")
         return
-    out = pd.concat(parts, ignore_index=True)
-    out["date"] = pd.to_datetime(out["date"].astype(str), format="mixed").dt.date
-    out = out.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"])
-    out.to_parquet(path, index=False)
     days = out["date"].nunique()
     print(
         f"{market} total {len(out)} rows, {days} days, {out['date'].min()} to {out['date'].max()}, "
@@ -114,10 +128,14 @@ def yahoo() -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     budget = float(sys.argv[1]) * 60 if len(sys.argv) > 1 else 3 * 3600
-    yahoo()
-    sge()
-    exchange("INE", dt.date.today(), budget / 4)  # crude since March 2018: small
-    exchange("SHFE", dt.date.today(), budget)
+    only = sys.argv[2].split(",") if len(sys.argv) > 2 else ["spot", "INE", "SHFE"]
+    if "spot" in only:
+        yahoo()
+        sge()
+    if "INE" in only:  # crude since March 2018: small
+        exchange("INE", dt.date.today(), budget if len(only) == 1 else budget / 4)
+    if "SHFE" in only:
+        exchange("SHFE", dt.date.today(), budget)
 
 
 if __name__ == "__main__":
