@@ -39,7 +39,7 @@ def save(parts: list[pd.DataFrame], path: Path) -> pd.DataFrame | None:
     return out
 
 
-def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START) -> None:
+def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START) -> bool:
     """Fill every 10-day window from START that has no rows yet, retrying with back-off.
 
     The exchange resets connections under load, so each window gets four attempts and calls are
@@ -49,10 +49,15 @@ def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START)
     path = OUT / f"{market.lower()}.parquet"
     have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
-    t0, parts, day, failed = time.monotonic(), [have], max(first, FIRST[market]), 0
+    # Windows sit on one fixed grid, and the newest stored window is always fetched again;
+    # otherwise a window that an earlier run had only partly filled would pass as complete.
+    skip = max((first - FIRST[market]).days, 0) // 10 * 10
+    latest = max(done) if done else FIRST[market]
+    t0, parts, failed = time.monotonic(), [have], 0
+    day = FIRST[market] + dt.timedelta(days=skip)
     while day <= end and time.monotonic() - t0 < budget_s:
         stop = min(day + dt.timedelta(days=9), end)
-        if any(day <= d <= stop for d in done):
+        if stop < latest and any(day <= d <= stop for d in done):
             day = stop + dt.timedelta(days=1)
             continue
         df = None
@@ -90,12 +95,13 @@ def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START)
     out = save(parts, path)
     if out is None:
         print(f"{market}: no rows fetched")
-        return
+        return False
     days = out["date"].nunique()
     print(
         f"{market} total {len(out)} rows, {days} days, {out['date'].min()} to {out['date'].max()}, "
         f"{failed} windows still missing"
     )
+    return failed == 0 and day > end
 
 
 def sge() -> None:
@@ -135,7 +141,10 @@ def main() -> None:
     if "spot" in only:
         sge()
     if "INE" in only:  # crude since March 2018: small
-        exchange("INE", dt.date.today(), budget / 4 if "SHFE" in only else budget, first)
+        share = budget / 4 if "SHFE" in only else budget
+        whole = exchange("INE", dt.date.today(), share, first)
+        if len(sys.argv) > 3 and not whole:  # tracking logs signals for good: refuse holes
+            raise SystemExit("INE: windows are missing, so no signal may be logged")
     if "SHFE" in only:
         exchange("SHFE", dt.date.today(), budget, first)
 

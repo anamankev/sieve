@@ -1,14 +1,17 @@
 name: gaps
-run-name: gaps ${{ inputs.stage }} ${{ inputs.period }}
+run-name: gaps ${{ inputs.stage || 'track' }} ${{ inputs.period }}
 # Decision 32: Shanghai-COMEX gap study. fetch downloads free SHFE, SGE, COMEX and USD/CNY data
 # into the Actions cache (raw data are never committed); eval runs the pre-registered tests for one
-# period and pushes the JSON result and the holdout seal to the research-runs branch.
+# period and pushes the JSON result and the holdout seal to the research-runs branch. track runs
+# weekly (decision 37): it logs new crude signals and scores the ones whose outcome is known.
 on:
+  schedule:
+    - cron: "0 12 * * 6"
   workflow_dispatch:
     inputs:
       stage:
         type: choice
-        options: [fetch, eval]
+        options: [fetch, eval, track]
         default: fetch
       period:
         type: choice
@@ -35,7 +38,8 @@ jobs:
           enable-cache: true
       - run: uv python install 3.12
       - run: uv sync --locked
-      - name: Restore data
+      - name: Restore data (tracking always downloads afresh, so no stale holes)
+        if: ${{ inputs.stage == 'fetch' || inputs.stage == 'eval' }}
         uses: actions/cache/restore@v4
         with:
           path: data/gaps
@@ -50,8 +54,11 @@ jobs:
         with:
           path: data/gaps
           key: data-gaps-${{ github.run_id }}
+      - name: Fetch recent crude
+        if: ${{ github.event_name == 'schedule' || inputs.stage == 'track' }}
+        run: uv run --with akshare python scripts/gap_fetch.py 25 yahoo,INE 460 | tail -20
       - name: Restore the seal
-        if: ${{ inputs.stage == 'eval' }}
+        if: ${{ inputs.stage != 'fetch' }}
         run: |
           if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
             git worktree add ../log origin/research-runs
@@ -62,8 +69,11 @@ jobs:
         if: ${{ inputs.stage == 'eval' }}
         run: |
           uv run sieve gaps-eval --period "${{ inputs.period }}" --confirm "${{ inputs.confirm }}" --note "decision 32, GitHub run ${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Track crude
+        if: ${{ github.event_name == 'schedule' || inputs.stage == 'track' }}
+        run: uv run sieve gaps-forward | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push the result
-        if: ${{ !cancelled() && inputs.stage == 'eval' }}
+        if: ${{ !cancelled() && inputs.stage != 'fetch' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,7 +82,7 @@ jobs:
           cp -r runs/gaps/. ../log/runs/gaps/
           cd ../log
           git add -A
-          git diff --cached --quiet || git commit -m "Gap study: ${{ inputs.period }} run ${{ github.run_id }}"
+          git diff --cached --quiet || git commit -m "Gap study: ${{ inputs.stage || 'track' }} ${{ inputs.period }} run ${{ github.run_id }}"
           for attempt in 1 2 3 4 5; do
             git push origin HEAD:research-runs && break
             git pull --rebase origin research-runs || exit 1
