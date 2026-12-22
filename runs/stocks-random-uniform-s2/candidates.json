@@ -1,0 +1,34 @@
+[
+  {
+    "formula": "Power(Abs(gross_profitability), 0.5)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "If_Then_Else((CS_Demean(Winsorize(leverage, 2)) < turnover), (Winsorize(asset_growth, 2) * (close - accruals)), TS_Beta(TS_Mean(volatility, 5), Winsorize(mktcap, 2), 126))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Rank(Log(Delay(asset_growth, 10)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "EMA((Rank(days_since_filing) / EMA(book_to_market, 21)), 10)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Inv(TS_Min(TS_Cov(high, spread, 10), 63))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Winsorize(TS_Sum((adv * high), 252), 2)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "-(TS_Std(book_to_market, 21))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Std(open, 21)",
+    "hypothesis": "random baseline (uniform)"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "formula": "Rank(gross_profitability)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Decay_Linear(CS_Zscore(TS_Min(close, 21)), 63)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Rank(Log(Delay(asset_growth, 10)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "EMA((Rank(close) / EMA(book_to_market, 21)), 10)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(Abs(EMA(accruals, 126)) * gross_profitability)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(((open * volatility) - Min(close, turnover)) * EMA(gross_profitability, 5))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "-(TS_Std(book_to_market, 21))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "CS_Demean((Delay(spread, 10) - If_Then_Else((sales_to_price > gross_profitability), close, gross_profitability)))",
+    "hypothesis": "random baseline (matched)"
+  }
+]

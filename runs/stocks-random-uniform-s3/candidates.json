@@ -1,0 +1,42 @@
+[
+  {
+    "formula": "((TS_Max(high, 21) / TS_Mean(volatility, 63)) - (Winsorize(roe, 2) / Sign(low)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Power(Delay((volatility * close), 10), 0.5)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Sum((Power(leverage, 2) - TS_Argmax(mktcap, 63)), 252)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "(Scale(Sign(volatility)) * TS_Max(EMA(asset_growth, 63), 126))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Winsorize((Power(returns, 2) + Power(gross_profitability, 0.5)), 3)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Sqrt(If_Then_Else(((accruals * adv) > TS_Mean(turnover, 10)), (close - turnover), If_Then_Else((asset_growth < mktcap), adv, book_to_market)))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Mean(-((book_to_market + sales_to_price)), 21)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Sum(If_Then_Else((asset_growth > (low / asset_growth)), Max(asset_growth, sue), Min(asset_growth, asset_growth)), 126)",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "Max((TS_Return(leverage, 126) + (dollar_volume + turnover)), Winsorize(Winsorize(earnings_yield, 2), 2))",
+    "hypothesis": "random baseline (uniform)"
+  },
+  {
+    "formula": "TS_Cov(turnover, TS_Std(Scale(book_to_market), 63), 63)",
+    "hypothesis": "random baseline (uniform)"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "formula": "Winsorize(Sqrt(Sqrt(gross_profitability)), 3)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Power(Delay((volatility * close), 10), 0.5)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "If_Then_Else((TS_Beta(Rank(open), Log(asset_growth), 5) < returns), TS_Beta(If_Then_Else((leverage > book_to_market), spread, adv), Delay(accruals, 126), 252), If_Then_Else((short_volume_ratio > gross_profitability), (leverage / gross_profitability), TS_Mean(book_to_market, 63)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "(Scale(Sign(volatility)) * TS_Max(EMA(asset_growth, 63), 126))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "((EMA(dollar_volume, 63) * (gross_profitability * volatility)) - (leverage * Sign(gross_profitability)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Max((Power(leverage, 2) - book_to_market), 21)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "Inv(Min(Inv(leverage), If_Then_Else((days_since_filing < close), sales_to_price, book_to_market)))",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Std(Winsorize(EMA(gross_profitability, 21), 3), 21)",
+    "hypothesis": "random baseline (matched)"
+  },
+  {
+    "formula": "TS_Cov(turnover, TS_Std(Scale(book_to_market), 63), 63)",
+    "hypothesis": "random baseline (matched)"
+  }
+]
