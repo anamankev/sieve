@@ -239,7 +239,10 @@ def cmd_gaps_forward(a: argparse.Namespace) -> None:
     log = Registry(GAPS_RUNS / "forward")
     for row in gaps.forward_signals(crude, {t["date"] for t in log.trials()}):
         log.log_trial(row)
-    out = gaps.forward_status(crude, list(log.trials()))
+    wti = pl.read_parquet(GAPS_DATA / "yahoo.parquet").filter(
+        pl.col("ticker") == gaps.COMEX_TICKER["crude"]
+    )
+    out = gaps.forward_status(wti.select("date", "close"), crude, list(log.trials()))
     _write(GAPS_RUNS / "forward" / "status.json", out)
     print(json.dumps(out, indent=1, default=str))
 

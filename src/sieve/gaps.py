@@ -107,7 +107,7 @@ def gap_frame(
     close on or after it, which is later in absolute time than the Shanghai close.
     """
     sh = dominant(shfe, SHFE_VARIETY[metal]).sort("date")
-    cx = comex.sort("date").with_row_index("i")
+    cx = comex.sort("date")
     known = cx.select(pl.col("date").alias("cx_date"), pl.col("close").alias("cx_prev"))
     fxk = fx.sort("date").select(pl.col("date").alias("fx_date"), "usdcny")
     df = (
@@ -123,17 +123,38 @@ def gap_frame(
     roll = pl.col("premium").shift(1).rolling_mean(WINDOW, min_samples=WINDOW)
     sd = pl.col("premium").shift(1).rolling_std(WINDOW, min_samples=WINDOW)
     df = df.with_columns(((pl.col("premium") - roll) / sd).alias("z"))
-    entry = cx.select(pl.col("date").alias("entry_date"), pl.col("i").alias("entry_i"))
-    df = df.join_asof(entry, left_on="date", right_on="entry_date", strategy="forward")
-    close = cx["close"].to_numpy()
-    i = df["entry_i"].to_numpy(allow_copy=True).astype(float)
-    ok = np.isfinite(i) & (i + HORIZON < close.size)
-    fwd = np.full(i.size, np.nan)
-    j = i[ok].astype(int)
-    fwd[ok] = np.log(close[j + HORIZON] / close[j])
-    return df.with_columns(pl.Series("fwd", fwd)).select(
-        "date", "settle", "usdcny", "cx_prev", "sh_usd", "premium", "z", "entry_date", "fwd"
+    out = outcomes(df["date"].to_list(), cx)
+    return pl.concat([df, out.drop("date")], how="horizontal").select(
+        "date", "settle", "usdcny", "cx_prev", "sh_usd", "premium", "z", *out.columns[1:]
     )
+
+
+DAILY = [f"r{k}" for k in range(1, HORIZON + 1)]
+
+
+def outcomes(days: list[dt.date], comex: pl.DataFrame) -> pl.DataFrame:
+    """For each Shanghai day: the first COMEX close on or after it and the returns that follow.
+
+    `fwd` is the HORIZON-day log return after entry; r1..r5 are the simple one-day returns inside
+    it. Days around a non-positive price have no return (WTI, April 2020).
+    """
+    cx = comex.sort("date").with_row_index("i")
+    entry = cx.select(pl.col("date").alias("entry_date"), pl.col("i").cast(pl.Int64).alias("ei"))
+    df = pl.DataFrame({"date": days}, schema={"date": pl.Date}).join_asof(
+        entry, left_on="date", right_on="entry_date", strategy="forward"
+    )
+    close = cx["close"].to_numpy().astype(float)
+    close = np.where(close > 0, close, np.nan)
+    i = df["ei"].to_numpy().astype(float)
+    ok = np.isfinite(i) & (i + HORIZON < close.size)
+    j = i[ok].astype(int)
+    fwd = np.full(i.size, np.nan)
+    fwd[ok] = np.log(close[j + HORIZON] / close[j])
+    cols = {"fwd": fwd}
+    for k, name in enumerate(DAILY, start=1):
+        cols[name] = np.full(i.size, np.nan)
+        cols[name][ok] = close[j + k] / close[j + k - 1] - 1.0
+    return df.rename({"ei": "entry_i"}).with_columns(**{k: pl.Series(v) for k, v in cols.items()})
 
 
 def in_period(df: pl.DataFrame, period: str) -> pl.DataFrame:
@@ -176,22 +197,29 @@ def pooled_product(frames: dict[str, pl.DataFrame]) -> pl.DataFrame:
 
 
 def strategy(frame: pl.DataFrame) -> dict[str, float]:
-    """Net annualised Sharpe of trading COMEX on the clipped z-score, staggered over the horizon.
+    """Annualised Sharpe of trading COMEX on the clipped z-score, staggered over the horizon.
 
-    Each day a new 1/HORIZON slice takes position clip(z)/CLIP for HORIZON days; daily P&L is the
-    average slice position times the next-day COMEX return, less COST_BPS per unit of turnover.
-    The sum of HORIZON-day log returns approximates the daily path, which is adequate at this
-    horizon.
+    Each signal adds a 1/HORIZON slice at clip(z)/CLIP, held for the HORIZON COMEX days after its
+    entry close. Daily P&L is the summed position times that day's COMEX return, less COST_BPS
+    per unit of position change. (Until decision 40 this scored each signal as a fifth of its
+    five-day return, whose overlap hides volatility and roughly doubled the Sharpe.)
     """
     f = usable(frame)
     if f.height < 50:
         return {"days": float(f.height)}
-    pos = np.clip(f["z"].to_numpy(), -CLIP, CLIP) / CLIP
-    gross = pos * f["fwd"].to_numpy() / HORIZON
-    turnover = np.abs(np.diff(pos, prepend=0.0)) / HORIZON
-    net = gross - turnover * COST_BPS / 1e4
+    size = np.clip(f["z"].to_numpy(), -CLIP, CLIP) / CLIP / HORIZON
+    first = f["entry_i"].to_numpy().astype(int)
+    base = int(first.min()) + 1
+    pos = np.zeros(int(first.max()) + HORIZON + 1 - base)
+    ret = np.full(pos.size, np.nan)
+    for k, name in enumerate(DAILY):
+        np.add.at(pos, first + 1 + k - base, size)
+        ret[first + 1 + k - base] = f[name].to_numpy()
+    gross = pos * ret
+    net = gross - np.abs(np.diff(pos, prepend=0.0)) * COST_BPS / 1e4
 
     def sr(r: np.ndarray) -> float:
+        r = r[np.isfinite(r)]
         sd = float(r.std(ddof=1))
         return float(r.mean()) / sd * math.sqrt(252.0) if sd > 0 else float("nan")
 
@@ -260,8 +288,15 @@ def forward_signals(frame: pl.DataFrame, logged: set[str]) -> list[dict[str, Any
     ]
 
 
-def forward_status(frame: pl.DataFrame, log: list[dict[str, Any]]) -> dict[str, Any]:
-    """Score the logged signals; the logged z is used, so later data revisions cannot alter it."""
+def forward_status(
+    comex: pl.DataFrame, frame: pl.DataFrame, log: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Score every logged signal against the full COMEX series.
+
+    The logged z is used, so later data revisions cannot alter it, and `frame` (recent Shanghai
+    days only) serves just to measure such revisions. The futility rule looks at every count
+    from FORWARD_FUTILITY up, so a stop, once reached, stays reached.
+    """
     if not log:
         return {"signals": 0, "scored": 0, "status": "waiting for the first signal"}
     sig = pl.DataFrame(
@@ -269,21 +304,25 @@ def forward_status(frame: pl.DataFrame, log: list[dict[str, Any]]) -> dict[str, 
             "date": [dt.date.fromisoformat(r["date"]) for r in log],
             "z_logged": [float(r["z"]) for r in log],
         }
-    )
-    f = sig.join(frame.select("date", "z", "fwd"), on="date", how="left").sort("date")
-    drift = (f["z"] - f["z_logged"]).abs().max()
-    g = f.filter(pl.col("fwd").is_not_null() & pl.col("fwd").is_finite())
-    test = _nw((g["z_logged"] * g["fwd"]).to_numpy()[:FORWARD_FINAL])
-    if g.height >= FORWARD_FINAL:
+    ).sort("date")
+    out = outcomes(sig["date"].to_list(), comex)
+    x = sig["z_logged"].to_numpy() * out["fwd"].to_numpy()
+    x = x[np.isfinite(x)]
+    used = x[:FORWARD_FINAL]
+    counts = range(FORWARD_FUTILITY, min(used.size, FORWARD_FINAL - 1) + 1)
+    stop = next((n for n in counts if float(used[:n].mean()) < 0), None)
+    test = _nw(used)
+    if stop is not None:
+        status = f"stopped for futility at {stop} scored days"
+    elif used.size >= FORWARD_FINAL:
         status = "passed" if test.p_one_sided < 0.05 else "failed"
-    elif g.height >= FORWARD_FUTILITY and test.t < 0:
-        status = "stopped for futility"
     else:
         status = "tracking: the running numbers are descriptive"
+    now = sig.join(frame.select("date", "z"), on="date", how="inner")
     return {
         "signals": sig.height,
-        "scored": g.height,
-        "max_z_revision": drift,
+        "scored": int(x.size),
+        "max_z_revision": (now["z"] - now["z_logged"]).abs().max(),
         "running": test.__dict__,
         "status": status,
     }
