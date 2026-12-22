@@ -24,6 +24,7 @@ from sieve import (
     crypto,
     cutoff,
     dsl,
+    etfgap,
     filings,
     finra,
     gaps,
@@ -203,6 +204,9 @@ def cmd_cutoff_eval(a: argparse.Namespace) -> None:
 GAPS_DATA = Path("data/gaps/raw")
 GAPS_RUNS = Path("runs/gaps")
 GAPS_CONFIRM = "the gap test is frozen"
+ETF_DATA = Path("data/etfgap/raw")
+ETF_RUNS = Path("runs/etfgap")
+ETF_CONFIRM = "the EWJ test is frozen"
 
 
 def _gap_frames(which: tuple[str, ...] = gaps.COMMODITIES) -> dict[str, pl.DataFrame]:
@@ -249,6 +253,18 @@ def cmd_gaps_eval(a: argparse.Namespace) -> None:
         Registry(GAPS_RUNS / "registry").open_holdout("gaps-shanghai-comex", a.note)
     out = gaps.evaluate(frames, a.period)
     _write(GAPS_RUNS / f"gaps_{a.period}.json", out)
+    print(json.dumps(out, indent=1, default=str))
+
+
+def cmd_etf_eval(a: argparse.Namespace) -> None:
+    """Decision 38: EWJ against Nikkei futures for one period; the holdout opens once."""
+    bars = pl.read_parquet(ETF_DATA / "yahoo.parquet")
+    if a.period == "holdout":
+        if a.confirm != ETF_CONFIRM:
+            raise SystemExit(f'opening the EWJ holdout needs --confirm "{ETF_CONFIRM}"')
+        Registry(ETF_RUNS / "registry").open_holdout("etfgap-ewj", a.note)
+    out = etfgap.evaluate(bars, a.period)
+    _write(ETF_RUNS / f"etfgap_{a.period}.json", out)
     print(json.dumps(out, indent=1, default=str))
 
 
@@ -499,6 +515,11 @@ def main(argv: list[str] | None = None) -> None:
     ge.add_argument("--confirm", default="")
     ge.add_argument("--note", default="")
     ge.set_defaults(fn=cmd_gaps_eval)
+    ee = sub.add_parser("etf-eval", help="decision 38 EWJ against Nikkei futures")
+    ee.add_argument("--period", choices=("dev", "validation", "holdout"), required=True)
+    ee.add_argument("--confirm", default="")
+    ee.add_argument("--note", default="")
+    ee.set_defaults(fn=cmd_etf_eval)
     gf = sub.add_parser("gaps-forward", help="decision 37 crude forward tracking")
     gf.set_defaults(fn=cmd_gaps_forward)
     sb.set_defaults(fn=cmd_stocks_build)
