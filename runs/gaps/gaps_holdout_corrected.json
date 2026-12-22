@@ -1,0 +1,21 @@
+{
+ "note": "decision 40: Sharpe ratios of gaps_holdout.json recomputed on daily returns; all tests unchanged",
+ "metals": {
+  "gold": {
+   "sharpe_gross": -0.19905502486772825,
+   "sharpe_net": -0.24252228358642014
+  },
+  "silver": {
+   "sharpe_gross": -0.2134683546606126,
+   "sharpe_net": -0.22271417605192204
+  },
+  "copper": {
+   "sharpe_gross": 0.5273033846130024,
+   "sharpe_net": 0.5124200258556906
+  },
+  "crude": {
+   "sharpe_gross": 0.9590216529090657,
+   "sharpe_net": 0.9464313509046478
+  }
+ }
+}
