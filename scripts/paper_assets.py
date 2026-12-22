@@ -142,83 +142,145 @@ def ablation_table(ds: str, res: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# One entity, one colour, in every figure: language models are blue, random search is grey.
+BLUE, NAVY, BLACK = "#2f6db5", "#12355b", "#111111"
+GREY, DARK_GREY, LIGHT_GREY = "#a3a3a3", "#6b6b6b", "#c9c9c9"
+CLIP = 6.0  # end bins of the t-statistic histograms collect everything beyond this
+
+
+def pooled_t(arms: list[dict]) -> tuple[np.ndarray, int]:
+    """Finite t-statistics of several arms and their total number of trials."""
+    return (np.concatenate([np.asarray(r["t"]) for a in arms for r in a["reps"]]),
+            sum(a["n"] for a in arms))
+
+
+def fig_t_distribution(plt, out: Path, allres: dict) -> None:
+    models = [("llm-rerun", "Nemotron Ultra"), ("llm-rerun-lightning", "Nemotron Lightning")]
+    bins = np.arange(-CLIP, CLIP + 1)
+    fig, axes = plt.subplots(2, 3, figsize=(6.3, 3.7), sharex=True, sharey=True)
+    for col, (ds, name) in enumerate(DATASETS.items()):
+        rand, n_rand = pooled_t([allres[ds]["random-uniform"], allres[ds]["random-matched"]])
+        for row, (arm, label) in enumerate(models):
+            ax = axes[row, col]
+            t, n = pooled_t([allres[ds][arm]])
+            for x, m, style in (
+                (rand, n_rand, {"color": LIGHT_GREY, "label": "Random search"}),
+                (t, n, {"histtype": "step", "color": BLUE, "lw": 1.4, "label": "Language model"}),
+            ):
+                ax.hist(np.clip(x, -CLIP, CLIP - 1e-9), bins=bins,
+                        weights=np.full(x.size, 100 / m), **style)
+            gate = research.DEV_MIN_T
+            ax.axvline(gate, ymax=0.62, color=BLACK, lw=0.9, ls="--")
+            ax.text(0.98, 0.95, f"Share with $t\\geq 2$\nModel {100 * (t >= gate).sum() / n:.0f}%\n"
+                    f"Random {100 * (rand >= gate).sum() / n_rand:.0f}%",
+                    transform=ax.transAxes, ha="right", va="top", fontsize=7.5, linespacing=1.25)
+            if row == 0:
+                ax.set_title(name, fontsize=9)
+            else:
+                ax.set_xlabel("Development IC $t$-statistic")
+            if col == 0:
+                ax.set_ylabel(f"{label}\n% of trials")
+    axes[0, 0].set_xlim(-CLIP, CLIP)
+    axes[0, 0].set_xticks([-4, -2, 0, 2, 4])
+    axes[0, 0].set_ylim(0, 1.3 * axes[0, 0].get_ylim()[1])
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=2, loc="upper center", frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.95), w_pad=0.8, h_pad=0.8)
+    fig.savefig(out / "fig_ic_t.pdf")
+    plt.close(fig)
+
+
+def fig_capacity(plt, root: Path, out: Path) -> None:
+    combos = [("crypto-random-matched", "Spot,\nrandom matched", BLACK, "o", "-"),
+              ("perp-llm-rerun", "Perpetual,\nlanguage model", BLUE, "s", "-"),
+              ("perp-random-uniform", "Perpetual,\nrandom uniform", GREY, "^", "-"),
+              ("perp-random-matched", "Perpetual,\nrandom matched", DARK_GREY, "D", "--")]
+    fig, ax = plt.subplots(figsize=(3.03, 2.35))
+    for d, label, color, marker, ls in combos:
+        f = root / d / "holdout.json"
+        if not f.exists():
+            continue
+        cap = json.loads(f.read_text())["capacity_net_sharpe"]
+        xs = sorted(cap, key=float)
+        ys = [cap[x] for x in xs]
+        ax.plot([float(x) / 1e6 for x in xs], ys, color=color, marker=marker, ls=ls, ms=4, lw=1.4)
+        dy = 3 if d == "perp-random-uniform" else 0
+        ax.annotate(label, (float(xs[-1]) / 1e6, ys[-1]), xytext=(9, dy), va="center",
+                    textcoords="offset points", fontsize=7, linespacing=1.0,
+                    annotation_clip=False)
+    ax.axhline(0, color=BLACK, lw=0.7)
+    ax.set_xscale("log")
+    ax.set_xticks([0.2, 1, 5, 20], ["0.2", "1", "5", "20"])
+    ax.minorticks_off()
+    ax.set_xlabel("Capital ($ million, log scale)".replace("$", "\\$"))
+    ax.set_ylabel("Holdout net Sharpe ratio")
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out / "fig_capacity.pdf")
+    plt.close(fig)
+
+
+def fig_cutoff(plt, root: Path, out: Path) -> None:
+    f = root / "stocks-cutoff" / "cutoff_holdout.json"
+    if not f.exists():
+        return
+    res = json.loads(f.read_text())
+    arms = [("gemma4", "Gemma 4", BLUE), ("nemotron", "Nemotron 3.5", NAVY),
+            ("random-uniform", "Random, uniform", LIGHT_GREY),
+            ("random-matched", "Random, matched", DARK_GREY)]
+    windows = [("W1", "W1\nboth models\nsaw it"), ("W3", "W3\nonly Nemotron\nsaw it"),
+               ("W4", "W4\nneither model\nsaw it")]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.3, 2.45), width_ratios=(1.25, 1))
+    for i, (arm, label, color) in enumerate(arms):
+        left.bar(np.arange(3) + (i - 1.5) * 0.2,
+                 [100 * res["window_means"][arm][w] for w, _ in windows], 0.18, color=color,
+                 label=label)
+    left.axhline(0, color=BLACK, lw=0.7)
+    left.set_xticks(range(3), [label for _, label in windows])
+    left.tick_params(axis="x", length=0)
+    left.grid(visible=False, axis="x")
+    left.set_ylabel(r"Mean daily IC ($\times$100)")
+    left.set_title("(a) Holdout IC by window", fontsize=9)
+    left.legend(loc="upper left", fontsize=7)
+    twfe = res["twfe"]
+    tests = [("Primary: W3 vs W4", res["primary"]["estimate"], res["primary"]["se"]),
+             ("Placebo: W1 vs W4", res["both_seen_w1"]["estimate"], res["both_seen_w1"]["se"]),
+             ("Gemma vs random", res["vs_random"]["gemma4"]["estimate"],
+              res["vs_random"]["gemma4"]["se"]),
+             ("Nemotron vs random", res["vs_random"]["nemotron"]["estimate"],
+              res["vs_random"]["nemotron"]["se"]),
+             ("Pooled fixed effects", twfe["beta_seen"], twfe["se"])]
+    for y, (_, est, se) in enumerate(tests):
+        # 90% two-sided interval: clears zero from above exactly when the one-sided 5% test rejects
+        right.errorbar(100 * est, y, xerr=164.4854 * se, fmt="o", color=BLACK if y else BLUE,
+                       ms=4.5, lw=1.4, capsize=2.5)
+    right.axvline(0, color=BLACK, lw=0.7)
+    right.set_yticks(range(len(tests)), [name for name, _, _ in tests])
+    right.set_ylim(len(tests) - 0.5, -0.5)
+    right.tick_params(axis="y", length=0)
+    right.grid(visible=False, axis="y")
+    right.set_xlabel(r"Memorization premium (IC $\times$100)")
+    right.set_title("(b) Estimated premium, 90% interval", fontsize=9)
+    fig.tight_layout(w_pad=1.2)
+    fig.savefig(out / "fig_cutoff.pdf")
+    plt.close(fig)
+
+
 def figures(root: Path, out: Path, allres: dict) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 8, "font.family": "STIXGeneral", "mathtext.fontset": "stix",
-                         "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.linewidth": 0.6, "xtick.major.width": 0.6,
-                         "ytick.major.width": 0.6})
-    colors = {"llm-rerun": "#1f4e79", "llm-rerun-lightning": "#6fa8dc",
-              "random-uniform": "#b45f06", "random-matched": "#e69138"}
-
-    fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.5), sharey=True)
-    for ax, (ds, name) in zip(axes, DATASETS.items(), strict=True):
-        for arm, label in ARMS.items():
-            a = allres[ds].get(arm)
-            if not a or not a["n"]:
-                continue
-            t = np.sort(np.concatenate([np.asarray(r["t"]) for r in a["reps"]]))
-            ax.plot(t, 1 - np.arange(t.size) / t.size, color=colors[arm], lw=1.1, label=label)
-        ax.axvline(research.DEV_MIN_T, color="0.4", lw=0.7, ls="--")
-        ax.set_yscale("log")
-        ax.set_xlim(-2, 6)
-        ax.set_title(name)
-        ax.set_xlabel("Development IC $t$-statistic")
-    axes[0].set_ylabel("Share of trials above $t$")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, frameon=False, ncol=4, loc="lower center", fontsize=7)
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
-    fig.savefig(out / "fig_ic_t.pdf")
-    plt.close(fig)
-
-    fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.0), sharex=True)
-    for ax, (ds, name) in zip(axes, DATASETS.items(), strict=True):
-        labels, y = [], 0
-        for arm, label in ARMS.items():
-            a = allres[ds].get(arm)
-            if not a or not a["n"]:
-                continue
-            ax.errorbar(100 * a["rate"], y, xerr=[[max(0.0, 100 * (a["rate"] - a["lo"]))],
-                        [max(0.0, 100 * (a["hi"] - a["rate"]))]], fmt="o", color=colors[arm], ms=4,
-                        capsize=2, lw=1)
-            for r in a["reps"]:
-                if r["n"]:
-                    ax.plot(100 * r["pass"] / r["n"], y + 0.25, "|", color=colors[arm], ms=5)
-            labels.append(label)
-            y += 1
-        ax.set_yticks(range(len(labels)), labels if ax is axes[0] else [""] * len(labels))
-        ax.invert_yaxis()
-        ax.set_title(name)
-        ax.set_xlabel("Development-gate pass rate (%)")
-    fig.tight_layout()
-    fig.savefig(out / "fig_pass_rates.pdf")
-    plt.close(fig)
-
-    combos = [("crypto-random-matched", "Spot, random matched"),
-              ("perp-llm-rerun", "Perpetual, LLM"),
-              ("perp-random-uniform", "Perpetual, random uniform"),
-              ("perp-random-matched", "Perpetual, random matched")]
-    fig, ax = plt.subplots(figsize=(3.3, 2.7))
-    for (d, label), c in zip(combos, ["#b45f06", "#1f4e79", "#999999", "#e69138"], strict=True):
-        f = root / d / "holdout.json"
-        if not f.exists():
-            continue
-        cap = json.loads(f.read_text())["capacity_net_sharpe"]
-        xs = sorted(cap, key=float)
-        ax.plot([float(x) / 1e6 for x in xs], [cap[x] for x in xs], "o-", color=c, ms=3,
-                lw=1.1, label=label)
-    ax.axhline(0, color="0.4", lw=0.7)
-    ax.set_xscale("log")
-    ax.set_xlabel("Capital (\\$ million)")
-    ax.set_ylabel("Holdout net Sharpe ratio")
-    ax.legend(frameon=False, fontsize=6.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.28))
-    fig.tight_layout()
-    fig.savefig(out / "fig_capacity.pdf")
-    plt.close(fig)
+    plt.rcParams.update({
+        "font.size": 8, "font.family": "STIXGeneral", "mathtext.fontset": "stix",
+        "axes.labelsize": 8.5, "axes.linewidth": 0.7, "axes.axisbelow": True, "axes.grid": True,
+        "grid.color": "#e6e6e6", "grid.linewidth": 0.5, "xtick.direction": "in",
+        "ytick.direction": "in", "legend.fontsize": 8, "legend.edgecolor": "#999999",
+        "legend.fancybox": False, "legend.framealpha": 1.0, "patch.linewidth": 0.6,
+        "pdf.fonttype": 42})
+    fig_t_distribution(plt, out, allres)
+    fig_capacity(plt, root, out)
+    fig_cutoff(plt, root, out)
 
 
 def main(root: Path, out: Path) -> None:
