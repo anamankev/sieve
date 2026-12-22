@@ -22,7 +22,6 @@ jobs:
             main.tex
             acl.tex
             grant_proposal.tex
-            proposal.tex
           working_directory: docs/paper
           latexmk_use_pdflatex: true
       - name: Fail on undefined citations or references
@@ -47,4 +46,3 @@ jobs:
             docs/paper/main.pdf
             docs/paper/acl.pdf
             docs/paper/grant_proposal.pdf
-            docs/paper/proposal.pdf
