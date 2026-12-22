@@ -2,7 +2,10 @@ name: CI
 on:
   push:
     branches-ignore: [research-runs]
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
+permissions:
+  contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

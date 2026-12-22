@@ -40,7 +40,7 @@ from sieve import (
 )
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
-from sieve.registry import Period, Registry, Splits
+from sieve.registry import Period, Registry, Splits, refuse_if_opened
 
 HOLDOUT_CONFIRMATION = "the combination is frozen"
 
@@ -138,6 +138,7 @@ def cmd_text_eval(a: argparse.Namespace) -> None:
     if period is Period.HOLDOUT:
         if a.confirm != TEXT_CONFIRM:
             raise SystemExit(f'opening the text holdout needs --confirm "{TEXT_CONFIRM}"')
+        refuse_if_opened("stocks")
         token = Registry(TEXT_RUNS / "registry").open_holdout("text-primary", a.note)
     cache = Path(_read(Path("runs/stocks/config.json"))["panel_cache"])
     symbols = _read(cache / "meta.json")["symbols"]
@@ -195,6 +196,7 @@ def cmd_cutoff_eval(a: argparse.Namespace) -> None:
             raise SystemExit(f"arms without formulas: {missing}; the holdout stays sealed")
         if a.confirm != CUTOFF_CONFIRM:
             raise SystemExit(f'opening the stock holdout needs --confirm "{CUTOFF_CONFIRM}"')
+        refuse_if_opened("stocks")
         token = Registry(CUTOFF_RUNS / "registry").open_holdout("cutoff-did", a.note)
         out = cutoff.evaluate(full.window(Period.HOLDOUT, Splits.stocks(), token), forms)
     _write(CUTOFF_RUNS / f"cutoff_{a.period}.json", out)
@@ -249,24 +251,26 @@ def cmd_gaps_forward(a: argparse.Namespace) -> None:
 
 def cmd_gaps_eval(a: argparse.Namespace) -> None:
     """Decision 32: Shanghai-COMEX gap tests for one period; the holdout opens once."""
-    frames = _gap_frames()
+    frames, token = _gap_frames(), None
     if a.period == "holdout":
         if a.confirm != GAPS_CONFIRM:
             raise SystemExit(f'opening the gap holdout needs --confirm "{GAPS_CONFIRM}"')
-        Registry(GAPS_RUNS / "registry").open_holdout("gaps-shanghai-comex", a.note)
-    out = gaps.evaluate(frames, a.period)
+        refuse_if_opened("gaps")
+        token = Registry(GAPS_RUNS / "registry").open_holdout("gaps-shanghai-comex", a.note)
+    out = gaps.evaluate(frames, a.period, token)
     _write(GAPS_RUNS / f"gaps_{a.period}.json", out)
     print(json.dumps(out, indent=1, default=str))
 
 
 def cmd_etf_eval(a: argparse.Namespace) -> None:
     """Decision 38: EWJ against Nikkei futures for one period; the holdout opens once."""
-    bars = pl.read_parquet(ETF_DATA / "yahoo.parquet")
+    bars, token = pl.read_parquet(ETF_DATA / "yahoo.parquet"), None
     if a.period == "holdout":
         if a.confirm != ETF_CONFIRM:
             raise SystemExit(f'opening the EWJ holdout needs --confirm "{ETF_CONFIRM}"')
-        Registry(ETF_RUNS / "registry").open_holdout("etfgap-ewj", a.note)
-    out = etfgap.evaluate(bars, a.period)
+        refuse_if_opened("etfgap")
+        token = Registry(ETF_RUNS / "registry").open_holdout("etfgap-ewj", a.note)
+    out = etfgap.evaluate(bars, a.period, token)
     _write(ETF_RUNS / f"etfgap_{a.period}.json", out)
     print(json.dumps(out, indent=1, default=str))
 
@@ -423,6 +427,7 @@ def cmd_validate(a: argparse.Namespace) -> None:
 def cmd_holdout(a: argparse.Namespace) -> None:
     if a.confirm != HOLDOUT_CONFIRMATION:
         raise SystemExit(f'the holdout opens once; pass --confirm "{HOLDOUT_CONFIRMATION}"')
+    refuse_if_opened(a.dataset)
     runs = _runs(a)
     c = _read(runs / "combination.json")
     combo = pipeline.Combination(tuple(c["formulas"]), tuple(c["weights"]))

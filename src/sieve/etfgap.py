@@ -16,6 +16,7 @@ import numpy.typing as npt
 import polars as pl
 
 from sieve import metrics, stats
+from sieve.registry import HoldoutToken
 
 Array = npt.NDArray[np.float64]
 
@@ -152,7 +153,9 @@ def in_period(f: pl.DataFrame, period: str) -> pl.DataFrame:
     return f.filter(pl.col("date").is_between(*SPLITS[period]))
 
 
-def evaluate(bars: pl.DataFrame, period: str) -> dict[str, Any]:
+def evaluate(bars: pl.DataFrame, period: str, token: HoldoutToken | None = None) -> dict[str, Any]:
+    if period == "holdout" and token is None:
+        raise PermissionError("the holdout needs a token from Registry.open_holdout()")
     f = in_period(frame(bars, PRIMARY), period)
 
     def reversal(g: pl.DataFrame, col: str = "overnight") -> dict[str, float]:

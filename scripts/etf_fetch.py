@@ -20,6 +20,8 @@ def main() -> None:
     parts = []
     for t in TICKERS:
         df = yf.download(t, start="2007-01-01", progress=False, auto_adjust=False)
+        if df.empty:  # yfinance reports a failed download as an empty frame
+            raise SystemExit(f"Yahoo returned no rows for {t}")
         df.columns = [c[0] if isinstance(c, tuple) else c for c in df.columns]
         df = df.reset_index()[["Date", "Open", "High", "Low", "Close", "Adj Close"]].dropna()
         df.columns = ["date", "open", "high", "low", "close", "adj"]

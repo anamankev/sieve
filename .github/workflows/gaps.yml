@@ -57,34 +57,43 @@ jobs:
       - name: Fetch recent crude
         if: ${{ github.event_name == 'schedule' || inputs.stage == 'track' }}
         run: uv run --with akshare python scripts/gap_fetch.py 25 yahoo,INE 460 | tail -20
-      - name: Restore the seal
+      - name: Restore the seal (a failed fetch stops the run, so no holdout opens unsealed)
+        id: restore
         if: ${{ inputs.stage != 'fetch' }}
         run: |
-          if git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs; then
+          heads=$(git ls-remote --heads origin research-runs)
+          if [ -n "$heads" ]; then
+            git fetch --depth 1 origin research-runs:refs/remotes/origin/research-runs
             git worktree add ../log origin/research-runs
-            [ -d ../log/runs/gaps ] && mkdir -p runs && cp -r ../log/runs/gaps runs/
+            if [ -d ../log/runs/gaps ]; then mkdir -p runs; cp -r ../log/runs/gaps runs/; fi
           fi
-          true
       - name: Evaluate
         if: ${{ inputs.stage == 'eval' }}
+        env:
+          PERIOD: ${{ inputs.period }}
+          CONFIRM: ${{ inputs.confirm }}
         run: |
-          uv run sieve gaps-eval --period "${{ inputs.period }}" --confirm "${{ inputs.confirm }}" --note "decision 32, GitHub run ${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run sieve gaps-eval --period "$PERIOD" --confirm "$CONFIRM" --note "decision 32, GitHub run ${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Track crude
         if: ${{ github.event_name == 'schedule' || inputs.stage == 'track' }}
         run: uv run sieve gaps-forward | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push the result
-        if: ${{ !cancelled() && inputs.stage != 'fetch' }}
+        # always(): a timeout or a cancelled run must not lose a holdout seal
+        if: ${{ always() && steps.restore.outcome == 'success' && inputs.stage != 'fetch' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -d ../log ] || git worktree add --orphan -b research-runs ../log
+          [ -d runs/gaps ] || { echo "no result to push"; exit 0; }
           mkdir -p ../log/runs/gaps
           cp -r runs/gaps/. ../log/runs/gaps/
           cd ../log
           git add -A
           git diff --cached --quiet || git commit -m "Gap study: ${{ inputs.stage || 'track' }} ${{ inputs.period }} run ${{ github.run_id }}"
           for attempt in 1 2 3 4 5; do
-            git push origin HEAD:research-runs && break
+            if git push origin HEAD:research-runs; then exit 0; fi
             git pull --rebase origin research-runs || exit 1
             sleep $((attempt * 5))
           done
+          echo "the result was not pushed to research-runs" >&2
+          exit 1

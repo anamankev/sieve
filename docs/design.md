@@ -1,5 +1,7 @@
 # sieve: design
 
+This is the original design for a CRSP panel, written before WRDS access was available. The reported results use free data instead (Alpaca, SEC and FINRA for US stocks; Binance for crypto), with their own universes, cost models and splits. Decisions 13 to 20 in [decisions.md](decisions.md) record those changes and take precedence over the text below.
+
 sieve is an LLM agent that proposes cross-sectional equity signals, paired with a research harness that decides which ones are real. The agent loop comes from NVIDIA's Quantitative Signal Discovery Agent (Apache-2.0). The data comes from drift's point-in-time CRSP extracts.
 
 Goal: find signals that are profitable net of costs on data the search never saw, and report the evidence so a quant researcher can audit it.

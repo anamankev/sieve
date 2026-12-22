@@ -103,6 +103,21 @@ class HoldoutToken:
     opened_at: str
 
 
+# Holdouts already read, by dataset. Seals live in one run directory each, so without this list a
+# second study with its own directory could open the same data again. Add a line at every opening.
+OPENED = {
+    "crypto": "decision 25",
+    "perp": "decision 25",
+    "stocks": "decision 31",
+    "gaps": "decision 36",
+}
+
+
+def refuse_if_opened(dataset: str) -> None:
+    if dataset in OPENED:
+        raise HoldoutAlreadyUsedError(f"the {dataset} holdout was opened: {OPENED[dataset]}")
+
+
 class Registry:
     def __init__(self, root: Path) -> None:
         self.root = root

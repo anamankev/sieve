@@ -8,11 +8,19 @@ import os
 from pathlib import Path
 
 import numpy as np
+import polars as pl
 import pytest
 
-from sieve import dsl, panel, research
+from sieve import dsl, etfgap, gaps, panel, research
 from sieve.cli import load_env
-from sieve.registry import HoldoutAlreadyUsedError, Period, Registry, Splits
+from sieve.registry import (
+    OPENED,
+    HoldoutAlreadyUsedError,
+    Period,
+    Registry,
+    Splits,
+    refuse_if_opened,
+)
 
 SPLITS = Splits(
     dev=(dt.date(2010, 1, 1), dt.date(2011, 12, 31)),
@@ -87,3 +95,18 @@ def test_load_env_sets_missing_keys_only(tmp_path: Path, monkeypatch: pytest.Mon
     load_env(env)
     assert os.environ["SIEVE_TEST_A"] == "one"
     assert os.environ["SIEVE_TEST_B"] == "kept"
+
+
+def test_a_used_holdout_is_refused_whatever_the_run_directory() -> None:
+    assert {"crypto", "perp", "stocks", "gaps"} <= set(OPENED)
+    for dataset in OPENED:
+        with pytest.raises(HoldoutAlreadyUsedError):
+            refuse_if_opened(dataset)
+    refuse_if_opened("never-opened")
+
+
+def test_gap_studies_need_a_token_for_the_holdout() -> None:
+    with pytest.raises(PermissionError):
+        gaps.evaluate({}, "holdout")
+    with pytest.raises(PermissionError):
+        etfgap.evaluate(pl.DataFrame(), "holdout")

@@ -17,6 +17,7 @@ from pathlib import Path
 import akshare as ak
 import pandas as pd
 import yfinance as yf
+from akshare.futures import cons
 
 OUT = Path("data/gaps/raw")
 START = dt.date(2015, 1, 5)
@@ -39,28 +40,42 @@ def save(parts: list[pd.DataFrame], path: Path) -> pd.DataFrame | None:
     return out
 
 
+def trading_days(end: dt.date) -> list[dt.date]:
+    """Chinese futures sessions before today, from the calendar akshare ships.
+
+    akshare returns an empty frame, without an error, for any date its calendar lacks and for
+    any reply it cannot parse, so days are checked against the calendar, and a calendar that
+    ends before `end` stops the run.
+    """
+    days = [dt.datetime.strptime(d, "%Y%m%d").date() for d in cons.get_calendar()]
+    if max(days).year < end.year:
+        raise SystemExit(f"akshare's trading calendar ends {max(days)}; a newer akshare is needed")
+    return [d for d in days if d < dt.date.today()]  # today's file may not be published yet
+
+
 def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START) -> bool:
-    """Fill every 10-day window from START that has no rows yet, retrying with back-off.
+    """Fill every 10-day window from START that lacks a trading day, retrying with back-off.
 
     The exchange resets connections under load, so each window gets four attempts and calls are
-    spaced out; windows already on disk (from earlier runs) are skipped, so holes anywhere in the
-    range are filled on the next run.
+    spaced out; windows already complete on disk (from earlier runs) are skipped, so holes
+    anywhere in the range are filled on the next run.
     """
+    sessions = trading_days(end)
     path = OUT / f"{market.lower()}.parquet"
     have = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     done = set(pd.to_datetime(have["date"]).dt.date) if len(have) else set()
-    # Windows sit on one fixed grid, and the newest stored window is always fetched again;
-    # otherwise a window that an earlier run had only partly filled would pass as complete.
+    # Windows sit on one fixed grid, and the newest stored window is always fetched again.
     skip = max((first - FIRST[market]).days, 0) // 10 * 10
     latest = max(done) if done else FIRST[market]
     t0, parts, failed = time.monotonic(), [have], 0
     day = FIRST[market] + dt.timedelta(days=skip)
     while day <= end and time.monotonic() - t0 < budget_s:
         stop = min(day + dt.timedelta(days=9), end)
-        if stop < latest and any(day <= d <= stop for d in done):
+        expected = {d for d in sessions if day <= d <= stop}
+        if stop < latest and expected <= done:
             day = stop + dt.timedelta(days=1)
             continue
-        df = None
+        df, holes = None, expected - done
         for attempt in range(4):
             try:
                 df = ak.futures_daily(
@@ -68,16 +83,21 @@ def exchange(market: str, end: dt.date, budget_s: float, first: dt.date = START)
                     end_date=stop.strftime("%Y%m%d"),
                     market=market,
                 )
-                break
             except IndexError:  # akshare raises this on a window with no trading days
                 df = pd.DataFrame()
-                break
             except Exception as e:  # connection resets and parser hiccups: back off and retry
                 print(f"{market} {day}..{stop} try {attempt + 1}: {type(e).__name__}", flush=True)
                 time.sleep(15 * (attempt + 1))
-        if df is None:
+                continue
+            got = set(pd.to_datetime(df["date"].astype(str)).dt.date) if len(df) else set()
+            holes = expected - got - done
+            if not holes:
+                break
+            print(f"{market} {day}..{stop} try {attempt + 1}: {len(holes)} days empty", flush=True)
+            time.sleep(15 * (attempt + 1))
+        if df is None or holes:
             failed += 1
-        elif len(df):
+        if df is not None and len(df):
             df = df[df["variety"].astype(str).str.upper().isin(VARIETIES[market])]
             df = df[
                 ["symbol", "date", "variety", "settle", "close", "volume", "open_interest"]
@@ -122,6 +142,8 @@ def yahoo() -> None:
             t, start=str(START - dt.timedelta(days=400)), progress=False, auto_adjust=False
         )
         df.columns = [c[0] if isinstance(c, tuple) else c for c in df.columns]
+        if df.empty:  # yfinance reports a failed download as an empty frame
+            raise SystemExit(f"Yahoo returned no rows for {t}")
         df = df.reset_index()[["Date", "Close"]].rename(columns={"Date": "date", "Close": "close"})
         df["ticker"] = t
         rows.append(df.dropna())

@@ -18,6 +18,7 @@ import numpy as np
 import polars as pl
 
 from sieve import metrics, stats
+from sieve.registry import HoldoutToken
 
 GRAMS_PER_OZ = 31.1034768
 LB_PER_TONNE = 2204.62262185
@@ -254,7 +255,11 @@ def by_year(frame: pl.DataFrame) -> dict[str, dict[str, float]]:
     }
 
 
-def evaluate(frames: dict[str, pl.DataFrame], period: str) -> dict[str, Any]:
+def evaluate(
+    frames: dict[str, pl.DataFrame], period: str, token: HoldoutToken | None = None
+) -> dict[str, Any]:
+    if period == "holdout" and token is None:
+        raise PermissionError("the holdout needs a token from Registry.open_holdout()")
     win = {m: in_period(f, period) for m, f in frames.items()}
     pooled = {m: f for m, f in win.items() if m in METALS}
     primary = _nw(pooled_product(pooled)["x"].to_numpy())

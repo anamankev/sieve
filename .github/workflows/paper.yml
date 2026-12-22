@@ -8,6 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the ACL style files (acl-org/acl-style-files)
@@ -26,7 +27,8 @@ jobs:
           latexmk_use_pdflatex: true
       - name: Fail on undefined citations or references
         run: |
-          ! grep -E 'Citation .* undefined|Reference .* undefined' docs/paper/main.log docs/paper/acl.log
+          # not `! grep`: bash -e ignores the status of a negated command, so it never failed
+          if grep -E '(Citation|Reference) .* undefined|undefined (references|citations)' docs/paper/main.log docs/paper/acl.log; then exit 1; fi
           grep -h 'Output written' docs/paper/main.log docs/paper/acl.log
       - name: Render page images for layout review
         run: |
