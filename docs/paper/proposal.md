@@ -47,7 +47,7 @@ Deliverables:
 
 **What sieve changes.**
 
-- The LLM writes formulas in a 40-operator language that sieve parses itself; no model output is executed.
+- The LLM writes formulas in a 33-operator language that sieve parses itself; no model output is executed.
 - Every operator passes a test proving it uses only past data.
 - Signals are scored on a development period. Those with a Newey–West t ≥ 2.0 and a positive Sharpe after costs are tested once on a validation period, with a Benjamini–Hochberg false-discovery rate of 10% across every validation test ever run.
 - The holdout can be opened exactly once; a second attempt raises an error.

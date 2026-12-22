@@ -15,7 +15,7 @@
 - Agentic alpha mining is being promoted widely: NVIDIA's blueprint, Alpha-GPT, AlphaAgent, R&D-Agent(Q), and Alpha Jungle MCTS. Most of these evaluations repeat classic overfitting errors.
 - Two concurrent audits reach the same null on LLM strategies [gencay2026survives; zhang2026hardtofool]. A null alone is therefore not our contribution. What sieve adds:
   1. **Random-generator ablation.** At equal trial budgets, a grammar-random generator clears the in-sample gate as often as the LLM or more often (LLM 1.5%, random 6.5–10.2%). 59% of the LLM's proposals are near-duplicates, against 25–27% for random. No prior alpha-mining paper compares against random search.
-  2. **Line-by-line reproduction of a public agent's evaluator.** NVIDIA's test calls 71% of the same formulas significant, mostly random ones.
+  2. **Line-by-line reproduction of a public agent's evaluator.** NVIDIA's test calls 71% of the same formulas significant, nearly half of them random ones.
   3. **Three asset classes** (US stocks, crypto spot, crypto perps with funding). No prior LLM alpha paper covers crypto.
   4. **Measurement findings:**
      - range-based spread estimators inflate large-cap costs by about 40×;
@@ -173,7 +173,7 @@ The 280 logged dev formulas that use only price and volume were scored with NVID
 | survive sieve validation | 0 / 280 |
 
 Reading:
-- NVIDIA's significance test calls 71% of formulas significant, most of them randomly generated (random arms: 81 of 133). The naive t on overlapping returns, with sign chosen after the fact, has almost no power to reject.
+- NVIDIA's significance test calls 71% of formulas significant, 81 of the 198 from the random arms (81 of 133 random formulas). The naive t on overlapping returns, with sign chosen after the fact, has almost no power to reject.
 - Only the IC magnitude threshold screens them out. On this large-cap universe it is binding: the best |IC| is 0.017.
 - Caveats: the formulas come from our agents, not NVIDIA's loop. 121 of NVIDIA's tickers returned no Yahoo data.
 
