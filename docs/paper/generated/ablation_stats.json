@@ -1,14 +1,16 @@
 {
  "stocks": {
   "llm-rerun": {
-   "n": 460,
-   "pass": 7,
-   "rate": 0.015217391304347827,
-   "lo": 0.007390429156636631,
-   "hi": 0.031074133424844566,
-   "dup": 0.5891304347826087,
+   "n": 920,
+   "pass": 47,
+   "rate": 0.051086956521739134,
+   "lo": 0.03863372876023173,
+   "hi": 0.06727346763858666,
+   "dup": 0.6695652173913044,
+   "n_new": 304,
+   "pass_new": 5,
    "surv": 0,
-   "cand": 2,
+   "cand": 4,
    "runs": [
     {
      "dir": "stocks-llm-rerun",
@@ -16,19 +18,57 @@
      "pass": 7,
      "dup": 271,
      "surv": 0,
-     "cand": 2
+     "cand": 2,
+     "n_new": 189,
+     "pass_new": 3
+    },
+    {
+     "dir": "stocks-llm-rerun-r2",
+     "n": 460,
+     "pass": 40,
+     "dup": 345,
+     "surv": 0,
+     "cand": 2,
+     "n_new": 115,
+     "pass_new": 2
+    }
+   ]
+  },
+  "llm-rerun-lightning": {
+   "n": 460,
+   "pass": 75,
+   "rate": 0.16304347826086957,
+   "lo": 0.13210088805049564,
+   "hi": 0.19956730567205855,
+   "dup": 0.6217391304347826,
+   "n_new": 174,
+   "pass_new": 12,
+   "surv": 0,
+   "cand": 6,
+   "runs": [
+    {
+     "dir": "stocks-llm-rerun-cutoff-nemotron",
+     "n": 460,
+     "pass": 75,
+     "dup": 286,
+     "surv": 0,
+     "cand": 6,
+     "n_new": 174,
+     "pass_new": 12
     }
    ]
   },
   "random-uniform": {
-   "n": 460,
-   "pass": 30,
+   "n": 1380,
+   "pass": 90,
    "rate": 0.06521739130434782,
-   "lo": 0.046061645889584085,
-   "hi": 0.09157473310726003,
-   "dup": 0.24565217391304348,
+   "lo": 0.05335951238308312,
+   "hi": 0.0794891298142415,
+   "dup": 0.24782608695652175,
+   "n_new": 1038,
+   "pass_new": 34,
    "surv": 0,
-   "cand": 10,
+   "cand": 28,
    "runs": [
     {
      "dir": "stocks-random-uniform",
@@ -36,19 +76,43 @@
      "pass": 30,
      "dup": 113,
      "surv": 0,
-     "cand": 10
+     "cand": 10,
+     "n_new": 347,
+     "pass_new": 12
+    },
+    {
+     "dir": "stocks-random-uniform-s2",
+     "n": 460,
+     "pass": 25,
+     "dup": 115,
+     "surv": 0,
+     "cand": 8,
+     "n_new": 345,
+     "pass_new": 9
+    },
+    {
+     "dir": "stocks-random-uniform-s3",
+     "n": 460,
+     "pass": 35,
+     "dup": 114,
+     "surv": 0,
+     "cand": 10,
+     "n_new": 346,
+     "pass_new": 13
     }
    ]
   },
   "random-matched": {
-   "n": 460,
-   "pass": 47,
-   "rate": 0.10217391304347827,
-   "lo": 0.077709239076444,
-   "hi": 0.13322804770566837,
-   "dup": 0.2717391304347826,
+   "n": 1380,
+   "pass": 136,
+   "rate": 0.09855072463768116,
+   "lo": 0.08392180578984589,
+   "hi": 0.11540844050568384,
+   "dup": 0.2565217391304348,
+   "n_new": 1026,
+   "pass_new": 39,
    "surv": 0,
-   "cand": 9,
+   "cand": 26,
    "runs": [
     {
      "dir": "stocks-random-matched",
@@ -56,18 +120,56 @@
      "pass": 47,
      "dup": 125,
      "surv": 0,
-     "cand": 9
+     "cand": 9,
+     "n_new": 335,
+     "pass_new": 12
+    },
+    {
+     "dir": "stocks-random-matched-s2",
+     "n": 460,
+     "pass": 42,
+     "dup": 110,
+     "surv": 0,
+     "cand": 8,
+     "n_new": 350,
+     "pass_new": 11
+    },
+    {
+     "dir": "stocks-random-matched-s3",
+     "n": 460,
+     "pass": 47,
+     "dup": 119,
+     "surv": 0,
+     "cand": 9,
+     "n_new": 341,
+     "pass_new": 16
     }
    ]
   },
   "tests": [
    {
+    "model": "llm-rerun",
     "vs": "random-uniform",
-    "p": 0.00014259086983403187
+    "p": 0.1775662922679693,
+    "p_new": 0.1739007702275711
    },
    {
+    "model": "llm-rerun",
     "vs": "random-matched",
-    "p": 9.249659759592898e-09
+    "p": 2.806482114326608e-05,
+    "p_new": 0.06867362398642803
+   },
+   {
+    "model": "llm-rerun-lightning",
+    "vs": "random-uniform",
+    "p": 2.403861279238186e-09,
+    "p_new": 0.03000482243231261
+   },
+   {
+    "model": "llm-rerun-lightning",
+    "vs": "random-matched",
+    "p": 0.00026773213227655155,
+    "p_new": 0.06799098671142559
    }
   ]
  },
@@ -79,6 +181,8 @@
    "lo": 8.673617379884035e-19,
    "hi": 0.009512294334296508,
    "dup": 0.325,
+   "n_new": 270,
+   "pass_new": 0,
    "surv": 0,
    "cand": 0,
    "runs": [
@@ -88,7 +192,9 @@
      "pass": 0,
      "dup": 69,
      "surv": 0,
-     "cand": 0
+     "cand": 0,
+     "n_new": 131,
+     "pass_new": 0
     },
     {
      "dir": "crypto-llm-rerun-r2",
@@ -96,7 +202,9 @@
      "pass": 0,
      "dup": 61,
      "surv": 0,
-     "cand": 0
+     "cand": 0,
+     "n_new": 139,
+     "pass_new": 0
     }
    ]
   },
@@ -107,6 +215,8 @@
    "lo": 1.734723475976807e-18,
    "hi": 0.018845326377266575,
    "dup": 0.435,
+   "n_new": 113,
+   "pass_new": 0,
    "surv": 0,
    "cand": 0,
    "runs": [
@@ -116,7 +226,9 @@
      "pass": 0,
      "dup": 87,
      "surv": 0,
-     "cand": 0
+     "cand": 0,
+     "n_new": 113,
+     "pass_new": 0
     }
    ]
   },
@@ -127,6 +239,8 @@
    "lo": 0.005662583797877487,
    "hi": 0.023884010858836874,
    "dup": 0.30833333333333335,
+   "n_new": 415,
+   "pass_new": 7,
    "surv": 0,
    "cand": 7,
    "runs": [
@@ -136,7 +250,9 @@
      "pass": 3,
      "dup": 57,
      "surv": 0,
-     "cand": 3
+     "cand": 3,
+     "n_new": 143,
+     "pass_new": 3
     },
     {
      "dir": "crypto-random-uniform-s2",
@@ -144,7 +260,9 @@
      "pass": 3,
      "dup": 60,
      "surv": 0,
-     "cand": 3
+     "cand": 3,
+     "n_new": 140,
+     "pass_new": 3
     },
     {
      "dir": "crypto-random-uniform-s3",
@@ -152,7 +270,9 @@
      "pass": 1,
      "dup": 68,
      "surv": 0,
-     "cand": 1
+     "cand": 1,
+     "n_new": 132,
+     "pass_new": 1
     }
    ]
   },
@@ -163,6 +283,8 @@
    "lo": 0.009077730463651755,
    "hi": 0.0304052471829256,
    "dup": 0.24166666666666667,
+   "n_new": 455,
+   "pass_new": 10,
    "surv": 3,
    "cand": 10,
    "runs": [
@@ -172,7 +294,9 @@
      "pass": 5,
      "dup": 56,
      "surv": 3,
-     "cand": 5
+     "cand": 5,
+     "n_new": 144,
+     "pass_new": 5
     },
     {
      "dir": "crypto-random-matched-s2",
@@ -180,7 +304,9 @@
      "pass": 2,
      "dup": 49,
      "surv": 0,
-     "cand": 2
+     "cand": 2,
+     "n_new": 151,
+     "pass_new": 2
     },
     {
      "dir": "crypto-random-matched-s3",
@@ -188,22 +314,36 @@
      "pass": 3,
      "dup": 40,
      "surv": 0,
-     "cand": 3
+     "cand": 3,
+     "n_new": 160,
+     "pass_new": 3
     }
    ]
   },
   "tests": [
    {
+    "model": "llm-rerun",
     "vs": "random-uniform",
-    "p": 0.046108905048612855
+    "p": 0.046108905048612855,
+    "p_new": 0.04627817628752836
    },
    {
+    "model": "llm-rerun",
     "vs": "random-matched",
-    "p": 0.0074672518369065174
+    "p": 0.0074672518369065174,
+    "p_new": 0.016254524117979917
    },
    {
-    "vs": "llm-rerun-lightning",
-    "p": 1.0
+    "model": "llm-rerun-lightning",
+    "vs": "random-uniform",
+    "p": 0.20200196497411133,
+    "p_new": 0.354999911522103
+   },
+   {
+    "model": "llm-rerun-lightning",
+    "vs": "random-matched",
+    "p": 0.07431784308550762,
+    "p_new": 0.22379224029096761
    }
   ]
  },
@@ -215,6 +355,8 @@
    "lo": 0.05095051840227673,
    "hi": 0.10218249325354675,
    "dup": 0.1775,
+   "n_new": 329,
+   "pass_new": 24,
    "surv": 6,
    "cand": 19,
    "runs": [
@@ -224,7 +366,9 @@
      "pass": 6,
      "dup": 45,
      "surv": 3,
-     "cand": 6
+     "cand": 6,
+     "n_new": 155,
+     "pass_new": 6
     },
     {
      "dir": "perp-llm-rerun-r2",
@@ -232,7 +376,9 @@
      "pass": 23,
      "dup": 26,
      "surv": 3,
-     "cand": 13
+     "cand": 13,
+     "n_new": 174,
+     "pass_new": 18
     }
    ]
   },
@@ -243,6 +389,8 @@
    "lo": 0.03098534170345884,
    "hi": 0.0957869987723084,
    "dup": 0.525,
+   "n_new": 95,
+   "pass_new": 3,
    "surv": 1,
    "cand": 2,
    "runs": [
@@ -252,7 +400,9 @@
      "pass": 11,
      "dup": 105,
      "surv": 1,
-     "cand": 2
+     "cand": 2,
+     "n_new": 95,
+     "pass_new": 3
     }
    ]
   },
@@ -263,6 +413,8 @@
    "lo": 0.03942813848636002,
    "hi": 0.07623377541583362,
    "dup": 0.26166666666666666,
+   "n_new": 443,
+   "pass_new": 25,
    "surv": 12,
    "cand": 24,
    "runs": [
@@ -272,7 +424,9 @@
      "pass": 16,
      "dup": 51,
      "surv": 6,
-     "cand": 12
+     "cand": 12,
+     "n_new": 149,
+     "pass_new": 12
     },
     {
      "dir": "perp-random-uniform-s2",
@@ -280,7 +434,9 @@
      "pass": 8,
      "dup": 50,
      "surv": 4,
-     "cand": 7
+     "cand": 7,
+     "n_new": 150,
+     "pass_new": 8
     },
     {
      "dir": "perp-random-uniform-s3",
@@ -288,7 +444,9 @@
      "pass": 9,
      "dup": 56,
      "surv": 2,
-     "cand": 5
+     "cand": 5,
+     "n_new": 144,
+     "pass_new": 5
     }
    ]
   },
@@ -299,6 +457,8 @@
    "lo": 0.05652228942144615,
    "hi": 0.09888515644019943,
    "dup": 0.14833333333333334,
+   "n_new": 511,
+   "pass_new": 25,
    "surv": 17,
    "cand": 24,
    "runs": [
@@ -308,7 +468,9 @@
      "pass": 14,
      "dup": 32,
      "surv": 4,
-     "cand": 7
+     "cand": 7,
+     "n_new": 168,
+     "pass_new": 8
     },
     {
      "dir": "perp-random-matched-s2",
@@ -316,7 +478,9 @@
      "pass": 15,
      "dup": 31,
      "surv": 7,
-     "cand": 9
+     "cand": 9,
+     "n_new": 169,
+     "pass_new": 9
     },
     {
      "dir": "perp-random-matched-s3",
@@ -324,22 +488,36 @@
      "pass": 16,
      "dup": 26,
      "surv": 6,
-     "cand": 8
+     "cand": 8,
+     "n_new": 174,
+     "pass_new": 8
     }
    ]
   },
   "tests": [
    {
+    "model": "llm-rerun",
     "vs": "random-uniform",
-    "p": 0.2851728749291743
+    "p": 0.2851728749291743,
+    "p_new": 0.3729664435410088
    },
    {
+    "model": "llm-rerun",
     "vs": "random-matched",
-    "p": 0.9026461610032155
+    "p": 0.9026461610032155,
+    "p_new": 0.1744869995594834
    },
    {
-    "vs": "llm-rerun-lightning",
-    "p": 0.4897079117925946
+    "model": "llm-rerun-lightning",
+    "vs": "random-uniform",
+    "p": 1.0,
+    "p_new": 0.4474783572017502
+   },
+   {
+    "model": "llm-rerun-lightning",
+    "vs": "random-matched",
+    "p": 0.4238497461704113,
+    "p_new": 0.6003486623868848
    }
   ]
  }

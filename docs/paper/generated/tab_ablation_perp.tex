@@ -1,10 +1,10 @@
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Generator & Runs & Trials & Pass rate [95\% CI] & Per-run rates & Duplicates & Survivors \\
+Generator & Runs & Trials & Pass rate [95\% CI] & Per-run rates & Duplicates & Without duplicates & Survivors \\
 \midrule
-LLM (Nemotron Ultra) & 2 & 400 & 7.2\% [5.1, 10.2] & 3.0, 11.5 & 17.8\% & 6 of 19 \\
-LLM (Nemotron Lightning) & 1 & 200 & 5.5\% [3.1, 9.6] & 5.5 & 52.5\% & 1 of 2 \\
-Random, uniform fields & 3 & 600 & 5.5\% [3.9, 7.6] & 8.0, 4.0, 4.5 & 26.2\% & 12 of 24 \\
-Random, matched fields & 3 & 600 & 7.5\% [5.7, 9.9] & 7.0, 7.5, 8.0 & 14.8\% & 17 of 24 \\
+LLM (Nemotron Ultra) & 2 & 400 & 7.2\% [5.1, 10.2] & 3.0, 11.5 & 17.8\% & 7.3\% (24/329) & 6 of 19 \\
+LLM (Nemotron Lightning) & 1 & 200 & 5.5\% [3.1, 9.6] & 5.5 & 52.5\% & 3.2\% (3/95) & 1 of 2 \\
+Random, uniform fields & 3 & 600 & 5.5\% [3.9, 7.6] & 8.0, 4.0, 4.5 & 26.2\% & 5.6\% (25/443) & 12 of 24 \\
+Random, matched fields & 3 & 600 & 7.5\% [5.7, 9.9] & 7.0, 7.5, 8.0 & 14.8\% & 4.9\% (25/511) & 17 of 24 \\
 \bottomrule
 \end{tabular}

@@ -15,7 +15,7 @@ I built *sieve*, a research harness that runs such an agent under rigorous condi
 - statistics that correct for overlapping returns and for every trial ever run;
 - a sealed final test period that can be opened only once.
 
-Across more than 6,500 logged trials on US stocks and cryptocurrency, the model added little. On stocks nothing it proposed survived validation, and random formulas passed the first screen more often than the model's. In crypto, four frozen combinations passed a sealed final test, but the only one with significant excess return came from a random generator.
+Across more than 8,800 logged trials on US stocks and cryptocurrency, the model added little. On stocks nothing survived validation, whether proposed by a model or drawn at random. In crypto, four frozen combinations passed a sealed final test, but the only one with significant excess return came from a random generator.
 
 These results rest on ten years of stock data, and that data's final test period has now been used. This summer I will repeat the study on decades of older US data with a new sealed test period, use more than one family of models, and measure how much each safeguard matters. The output will be an extended paper, a conference submission, and a presentation at the Brandeis URCC Symposium.
 
@@ -45,7 +45,7 @@ The project matters for two audiences:
   - 713 cryptocurrencies, including delisted coins;
   - 930 crypto perpetual futures with funding payments.
 - **Findings so far.**
-  1. **US stocks.** No signal from any generator survived validation on 2022–23. The LLM passed the in-sample screen less often than random search, mainly because 59% of its proposals nearly repeated one it had already tried.
+  1. **US stocks.** No signal from any generator survived validation on 2022–23. Pass rates on the in-sample screen say little: two runs of the same model passed 1.5% and 8.7% of the time, two thirds of its proposals nearly repeated one it had already tried, and without those repeats it cannot be told apart from random search. A smaller model passed more often, but none of its candidates survived.
   2. **Crypto.** Four combinations of signals were frozen and each was tested once on a sealed holdout. All four passed the rule written beforehand, but only one had significant excess return over the market and stayed profitable at $20 million, and it came from random search. It holds up when tokens that track stocks and commodities are removed. None of the four passes the strictest correction for the number of trials.
   3. **NVIDIA's evaluator.** Its significance test accepts 71% of the 280 price-and-volume formulas I ran through it, including most of the random ones.
   4. **Memorized history.** The 2024–26 stock holdout was opened once, in December 2026, to test whether models profit from history they saw in training. The main test narrowly passed (p = 0.049), but the control tests point to one model's results in one six-month window and not to memory.
@@ -53,7 +53,7 @@ The project matters for two audiences:
 
 | Market | LLM (Nemotron Ultra) | Random, uniform fields | Random, LLM's field mix |
 |---|---|---|---|
-| US stocks | 1.5% (0 of 2) | 6.5% (0 of 10) | 10.2% (0 of 9) |
+| US stocks | 5.1% (0 of 4) | 6.5% (0 of 28) | 9.9% (0 of 26) |
 | Crypto spot | 0.0% (0 of 0) | 1.2% (0 of 7) | 1.7% (3 of 10) |
 | Crypto perpetuals | 7.2% (6 of 19) | 5.5% (12 of 24) | 7.5% (17 of 24) |
 
@@ -62,7 +62,7 @@ Share of trials passing the in-sample screen; in brackets, how many of the candi
 ## Research aims
 
 1. **Long-horizon replication.** Rerun the stock study on CRSP data from 1963 to 2011. My proposed split is development 1963–1979, validation 1980–1999 and a sealed holdout 2000–2011. The data stop before 2012, the first year any stock test in this project has used, so the new holdout is untouched. Twenty years of validation lower the Sharpe ratio that can be confirmed among six candidates from about 2.1 to about 0.7.
-2. **More models, more runs.** Each generator has only one stock run in the comparison so far, and a second model family, Google's Gemma, has been used only for the memory test. Run every generator at least three times, with both Gemma and NVIDIA's Nemotron, at equal trial budgets. In crypto, two runs of the same model passed the screen at 3.0% and 11.5%, so single runs are not enough.
+2. **More models, more runs.** The comparison so far covers one model family, NVIDIA's Nemotron, with one or two runs per model, and Google's Gemma has been used only for the memory test. Run both families at least three times each at equal trial budgets, and compare distinct ideas as well as raw pass counts. Two runs of the same model differed almost sixfold on stocks and fourfold on crypto perpetuals, so single runs are not enough.
 3. **Safeguard ablation.** Remove one control at a time (costs, multiple-testing correction, point-in-time universe, novelty filter) and count the false discoveries each one lets through. This uses development and validation data only.
 4. **Two tests on untouched data.** Open the new 2000–2011 holdout once, for the frozen best combination. Separately, score the crypto combination that passed its holdout on December 2026 to June 2027, days that did not exist when it was frozen. Report both results whatever they show.
 

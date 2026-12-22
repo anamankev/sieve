@@ -4,7 +4,9 @@ Usage: python scripts/paper_assets.py <runs root> <output dir>
 
 Run directories are named <dataset>-<generator>[-<tag>]: the untagged directory is replicate 1
 and tags s2, s3 (random seeds) or r2 (a second LLM run) are further replicates of the same arm.
-Tag "lightning" is a different model and forms its own arm. Reads only dev-period trial
+Tag "lightning" is a different model and forms its own arm (on stocks it is the training-cutoff
+study's run, decision 43). Pass rates are given for all trials and for trials not flagged as
+duplicates, and models are compared with random search on both. Reads only dev-period trial
 aggregates, validation results and holdout summaries; never panel data.
 """
 
@@ -71,7 +73,8 @@ def survivors(run: Path) -> tuple[int, int]:
 
 def replicate_dirs(root: Path, ds: str, arm: str) -> list[Path]:
     if arm == "llm-rerun-lightning":
-        return [d for d in [root / f"{ds}-llm-rerun-lightning"] if d.exists()]
+        names = [f"{ds}-llm-rerun-lightning", f"{ds}-llm-rerun-cutoff-nemotron"]
+        return [d for d in (root / x for x in names) if d.exists()]
     out = []
     for tag in REPLICATE_TAGS:
         d = root / (f"{ds}-{arm}-{tag}" if tag else f"{ds}-{arm}")
@@ -87,12 +90,15 @@ def arm_stats(dirs: list[Path]) -> dict:
         k = sum(passes(r) for r in rows)
         dup = sum("duplicate_of" in r for r in rows)
         s, c = survivors(d)
+        ku = sum(passes(r) and "duplicate_of" not in r for r in rows)
         reps.append({"dir": d.name, "n": len(rows), "pass": k, "dup": dup, "surv": s, "cand": c,
+                     "n_new": len(rows) - dup, "pass_new": ku,
                      "t": [t5(r) for r in rows if math.isfinite(t5(r))]})
     n, k = sum(r["n"] for r in reps), sum(r["pass"] for r in reps)
     lo, hi = wilson(k, n)
     return {"reps": reps, "n": n, "pass": k, "rate": k / n if n else math.nan, "lo": lo,
             "hi": hi, "dup": sum(r["dup"] for r in reps) / n if n else math.nan,
+            "n_new": sum(r["n_new"] for r in reps), "pass_new": sum(r["pass_new"] for r in reps),
             "surv": sum(r["surv"] for r in reps), "cand": sum(r["cand"] for r in reps)}
 
 
@@ -100,12 +106,19 @@ def pct(x: float) -> str:
     return "--" if not math.isfinite(x) else f"{100 * x:.1f}\\%"
 
 
+def compare(a: dict, b: dict) -> dict[str, float]:
+    """Two-sided Fisher p-values for pass rates, on all trials and without duplicates."""
+    def p(k: str, n: str) -> float:
+        return float(fisher_exact([[a[k], a[n] - a[k]], [b[k], b[n] - b[k]]])[1])
+
+    return {"p": p("pass", "n"), "p_new": p("pass_new", "n_new")}
+
+
 def ablation_table(ds: str, res: dict) -> str:
-    llm = res.get("llm-rerun")
     lines = [
-        "\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
+        "\\begin{tabular}{@{}lccccccc@{}}", "\\toprule",
         "Generator & Runs & Trials & Pass rate [95\\% CI] & Per-run rates & Duplicates "
-        "& Survivors \\\\", "\\midrule",
+        "& Without duplicates & Survivors \\\\", "\\midrule",
     ]
     for arm, label in ARMS.items():
         a = res.get(arm)
@@ -114,17 +127,17 @@ def ablation_table(ds: str, res: dict) -> str:
         per = ", ".join(f"{100 * r['pass'] / r['n']:.1f}" for r in a["reps"] if r["n"])
         lines.append(
             f"{label} & {len(a['reps'])} & {a['n']} & {pct(a['rate'])} [{100 * a['lo']:.1f}, "
-            f"{100 * a['hi']:.1f}] & {per} & {pct(a['dup'])} & {a['surv']} of {a['cand']} \\\\"
+            f"{100 * a['hi']:.1f}] & {per} & {pct(a['dup'])} & "
+            f"{pct(a['pass_new'] / a['n_new'])} ({a['pass_new']}/{a['n_new']}) & "
+            f"{a['surv']} of {a['cand']} \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}"]
     tests = []
-    if llm and llm["n"]:
-        for arm in ("random-uniform", "random-matched", "llm-rerun-lightning"):
-            a = res.get(arm)
-            if a and a["n"]:
-                _, p = fisher_exact([[llm["pass"], llm["n"] - llm["pass"]],
-                                     [a["pass"], a["n"] - a["pass"]]])
-                tests.append({"vs": arm, "p": float(p)})
+    for model in ("llm-rerun", "llm-rerun-lightning"):
+        for arm in ("random-uniform", "random-matched"):
+            a, b = res.get(model), res.get(arm)
+            if a and b and a["n"] and b["n"]:
+                tests.append({"model": model, "vs": arm, **compare(a, b)})
     res["_tests"] = tests
     return "\n".join(lines) + "\n"
 
