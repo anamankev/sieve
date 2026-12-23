@@ -3,6 +3,7 @@
     uv run python scripts/generator_confirm.py run --source <research-runs checkout>/runs
     uv run python scripts/generator_confirm.py status
     uv run python scripts/generator_confirm.py analyze
+    uv run python scripts/generator_confirm.py own        # decision 47, after `analyze`
 
 `run` only searches the development period. It resumes: a finished run is skipped, and an
 unfinished one is moved to `failed/` and started again from nothing, because the accepted
@@ -34,6 +35,7 @@ THEME = (
 TRIALS = 200
 LLM_RUNS = {"perp": 40, "crypto": 20}
 SEEDS = range(1001, 1201)
+OWN_SEEDS = range(2001, 2201)
 MODES = ("random-uniform", "random-matched")
 ALPHA = 0.05
 MARGIN = 1.0  # validated candidates per run; "no meaningful difference" needs the 90% CI inside it
@@ -63,6 +65,54 @@ def prepare(source: Path) -> None:
         shutil.copy(Path("runs") / ds / "config.json", base / "config.json")
         if not (base / "registry").exists():
             shutil.copytree(source / ds / "registry", base / "registry")
+
+
+def pool_llm_logs(dataset: str) -> Path:
+    """Decision 47: a base dir whose log is the pooled development trials of the new LLM runs,
+    so `random-matched` started from it copies the field mix the model used in those runs."""
+    base = ROOT / "own" / dataset
+    (base / "registry").mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / dataset / "config.json", base / "config.json")
+    lines = []
+    for d, g, tag, _ in jobs("llm"):
+        if d == dataset:
+            log = run_path(d, g, tag) / "registry" / "trials.jsonl"
+            lines += [x for x in log.read_text().splitlines() if json.loads(x)["period"] == "dev"]
+    (base / "registry" / "trials.jsonl").write_text("\n".join(lines) + "\n")
+    return base
+
+
+def own_run(job: tuple[str, int]) -> Path:
+    dataset, seed = job
+    base = ROOT / "own" / dataset
+    run = base.with_name(f"{dataset}-random-matched-o{seed}")
+    if not finished(run):
+        if run.exists():
+            shutil.rmtree(run)  # a half-finished random search, reproducible from its seed
+        cmd = [sys.executable, "-m", "sieve.cli", "--dataset", dataset, "--runs", str(base)]
+        cmd += ["discover", "--generator", "random-matched", "--trials", str(TRIALS)]
+        cmd += ["--per-iteration", "5", "--tag", f"o{seed}", "--seed", str(seed)]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return run
+
+
+def own(workers: int) -> None:
+    for d in DATASETS:
+        pool_llm_logs(d)
+    todo = [(d, s) for d in DATASETS for s in OWN_SEEDS]
+    with ThreadPoolExecutor(workers) as ex:
+        runs = list(ex.map(own_run, todo))
+        list(ex.map(validate, runs))
+    out = {}
+    for d in DATASETS:
+        llm = [outcomes(run_path(*j[:3])) for j in jobs("llm") if j[0] == d]
+        rnd = [outcomes(r) for r, (dd, _) in zip(runs, todo, strict=True) if dd == d]
+        for k in rnd[0]:
+            a, b = np.array([x[k] for x in llm], float), np.array([x[k] for x in rnd], float)
+            out[f"{d}/random-own/{k}"] = compare(a, b)
+        out[f"{d}/runs"] = rnd
+    (ROOT / "own.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k.endswith("/validated")}, indent=1))
 
 
 def search(job: tuple[str, str, str, int]) -> str:
@@ -185,7 +235,7 @@ def analyze(workers: int) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("run", "status", "analyze"))
+    p.add_argument("action", choices=("run", "status", "analyze", "own"))
     p.add_argument("--kind", choices=("llm", "random"), default="random")
     p.add_argument("--source", type=Path)
     p.add_argument("--workers", type=int, default=2)
@@ -198,6 +248,8 @@ def main() -> None:
             list(ex.map(search, jobs(a.kind)))
     if a.action == "analyze":
         analyze(a.workers)
+    if a.action == "own":
+        own(a.workers)
     for kind in ("llm", "random"):
         todo = jobs(kind)
         print(f"{kind}: {sum(finished(run_path(*j[:3])) for j in todo)} of {len(todo)} finished")
