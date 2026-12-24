@@ -24,6 +24,9 @@ class Period(StrEnum):
     HOLDOUT = "holdout"
 
 
+INDUSTRY_ERAS = 11
+
+
 @dataclass(frozen=True)
 class Splits:
     """Same calendar as drift, so one sealed holdout covers both projects."""
@@ -81,6 +84,23 @@ class Splits:
             dev=(dt.date(2020, 10, 1), dt.date(2023, 6, 30)),
             validation=(dt.date(2023, 8, 1), dt.date(2024, 12, 31)),
             holdout=(dt.date(2025, 2, 1), dt.date(2026, 11, 30)),
+        )
+
+    @classmethod
+    def industry(cls, era: int) -> Splits:
+        """Era 1 to 11 of the industry portfolios: nine years each from July 1927 (decision 50).
+
+        Five years of development, a month of embargo, then validation to the end of the ninth
+        year. There is no holdout: the date is past any data, so opening it fails.
+        """
+        if not 1 <= era <= INDUSTRY_ERAS:
+            raise ValueError(f"era must be 1 to {INDUSTRY_ERAS}")
+        y = 1927 + 9 * (era - 1)
+        never = dt.date(2999, 1, 1)
+        return cls(
+            dev=(dt.date(y, 7, 1), dt.date(y + 5, 6, 30)),
+            validation=(dt.date(y + 5, 8, 1), dt.date(y + 9, 6, 30)),
+            holdout=(never, never),
         )
 
     def bounds(self, period: Period) -> tuple[dt.date, dt.date]:

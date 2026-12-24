@@ -40,7 +40,7 @@ from sieve import (
 )
 from sieve.agent import loop
 from sieve.agent.nim import DEFAULT_MODEL, NimClient
-from sieve.registry import Period, Registry, Splits, refuse_if_opened
+from sieve.registry import INDUSTRY_ERAS, Period, Registry, Splits, refuse_if_opened
 
 HOLDOUT_CONFIRMATION = "the combination is frozen"
 
@@ -58,6 +58,9 @@ def _read(path: Path) -> Any:
     return json.loads(path.read_text())
 
 
+INDUSTRY = tuple(f"industry{k:02d}" for k in range(1, INDUSTRY_ERAS + 1))
+
+
 def _panel(runs: Path) -> panel.Panel:
     return panel.load(Path(_read(runs / "config.json")["panel_cache"]))
 
@@ -67,6 +70,8 @@ def _runs(a: argparse.Namespace) -> Path:
 
 
 def _splits(a: argparse.Namespace) -> Splits:
+    if a.dataset in INDUSTRY:
+        return Splits.industry(INDUSTRY.index(a.dataset) + 1)
     named = {
         "crypto": Splits.crypto,
         "perp": Splits.perp,
@@ -464,9 +469,8 @@ def main(argv: list[str] | None = None) -> None:
     load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="sieve")
-    p.add_argument(
-        "--dataset", choices=("equity", "crypto", "perp", "stocks", "sp500yf"), default="equity"
-    )
+    datasets = ("equity", "crypto", "perp", "stocks", "sp500yf", *INDUSTRY)
+    p.add_argument("--dataset", choices=datasets, default="equity")
     p.add_argument("--runs", default="", help="run directory (default runs/<dataset>)")
     sub = p.add_subparsers(dest="cmd", required=True)
 

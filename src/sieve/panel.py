@@ -37,6 +37,7 @@ UNIVERSE_SIZE = 1000  # largest names by market cap: liquid enough that costs ar
 MIN_PRICE = 5.0  # dollars; excludes penny stocks whose spreads the estimators miss
 MIN_HISTORY = 60  # valid daily returns in the prior year before a stock can enter
 WARMUP_DAYS = 252  # longest operator window; signals start fully formed on the first scored day
+NO_IMPACT_ADV = 1e30  # dollars a day; makes the square-root impact term vanish
 CACHE_VERSION = 1
 
 # Nasdaq volume double-counts dealer trades before 2004; divisors from Gao and Ritter (2010),
@@ -93,10 +94,14 @@ class Panel:
         return frozenset(self.fields)
 
     def cost_inputs(self) -> CostInputs:
+        shape = self.universe.shape
+        if "adv" not in self.fields and self.fixed_half_spread is None:
+            raise PanelError("a panel without dollar volume needs a fixed half-spread")
         return CostInputs(
-            self.field("spread"),
+            self.field("spread") if "spread" in self.fields else np.full(shape, np.nan),
             self.field("volatility"),
-            self.field("adv"),
+            # Portfolios have no dollar volume: a very large one leaves only the fixed charge.
+            self.field("adv") if "adv" in self.fields else np.full(shape, NO_IMPACT_ADV),
             commission=self.commission,
             short_fee_annual=self.short_fee_annual,
             sell_fee=self.sell_fee,
