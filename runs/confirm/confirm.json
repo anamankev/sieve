@@ -1,0 +1,6358 @@
+{
+ "tests": {
+  "perp/random-uniform/validated": {
+   "mean_llm": 2.6,
+   "mean_random": 1.57,
+   "difference": 1.03,
+   "ci90": [
+    0.4381201686831131,
+    1.6218798313168867
+   ],
+   "ci95": [
+    0.32009679453776085,
+    1.7399032054622392
+   ],
+   "p_permutation": 0.007099645017749113,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-uniform/bh_survivors": {
+   "mean_llm": 2.75,
+   "mean_random": 2.045,
+   "difference": 0.7050000000000001,
+   "ci90": [
+    0.05360744340031076,
+    1.356392556599689
+   ],
+   "ci95": [
+    -0.07615855530172955,
+    1.4861585553017296
+   ],
+   "p_permutation": 0.07734613269336534,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-uniform/candidates": {
+   "mean_llm": 8.45,
+   "mean_random": 6.01,
+   "difference": 2.4399999999999995,
+   "ci90": [
+    1.3629784526127011,
+    3.517021547387298
+   ],
+   "ci95": [
+    1.148135212806092,
+    3.7318647871939072
+   ],
+   "p_permutation": 0.00034998250087495624,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-uniform/duplicates": {
+   "mean_llm": 47.075,
+   "mean_random": 60.265,
+   "difference": -13.189999999999998,
+   "ci90": [
+    -18.01610408357291,
+    -8.363895916427088
+   ],
+   "ci95": [
+    -18.981083329310447,
+    -7.398916670689548
+   ],
+   "p_permutation": 4.999750012499375e-05,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-uniform/best_net_sharpe": {
+   "mean_llm": 0.9793056589077841,
+   "mean_random": 1.0759756396265676,
+   "difference": -0.09666998071878352,
+   "ci90": [
+    -0.39365493208436225,
+    0.2003149706467951
+   ],
+   "ci95": [
+    -0.4519596941877142,
+    0.25861973275014716
+   ],
+   "p_permutation": 0.6692665366731664,
+   "n_llm": 40,
+   "n_random": 194
+  },
+  "perp/random-matched/validated": {
+   "mean_llm": 2.6,
+   "mean_random": 3.13,
+   "difference": -0.5299999999999998,
+   "ci90": [
+    -1.1343776629753426,
+    0.07437766297534276
+   ],
+   "ci95": [
+    -1.2544805645857902,
+    0.19448056458579044
+   ],
+   "p_permutation": 0.14869256537173142,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-matched/bh_survivors": {
+   "mean_llm": 2.75,
+   "mean_random": 3.765,
+   "difference": -1.0150000000000001,
+   "ci90": [
+    -1.6753997180706488,
+    -0.35460028192935156
+   ],
+   "ci95": [
+    -1.806667128446238,
+    -0.22333287155376236
+   ],
+   "p_permutation": 0.01344932753362332,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-matched/candidates": {
+   "mean_llm": 8.45,
+   "mean_random": 6.755,
+   "difference": 1.6949999999999994,
+   "ci90": [
+    0.6171647090221368,
+    2.7728352909778615
+   ],
+   "ci95": [
+    0.40218756287071766,
+    2.987812437129281
+   ],
+   "p_permutation": 0.010749462526873657,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-matched/duplicates": {
+   "mean_llm": 47.075,
+   "mean_random": 33.89,
+   "difference": 13.185000000000002,
+   "ci90": [
+    8.386172235083958,
+    17.983827764916043
+   ],
+   "ci95": [
+    7.425608139444392,
+    18.944391860555612
+   ],
+   "p_permutation": 9.99950002499875e-05,
+   "n_llm": 40,
+   "n_random": 200
+  },
+  "perp/random-matched/best_net_sharpe": {
+   "mean_llm": 0.9793056589077841,
+   "mean_random": 1.254240827449694,
+   "difference": -0.2749351685419098,
+   "ci90": [
+    -0.5342433256651833,
+    -0.015627011418636483
+   ],
+   "ci95": [
+    -0.5860832038180812,
+    0.03621286673426166
+   ],
+   "p_permutation": 0.09154542272886355,
+   "n_llm": 40,
+   "n_random": 199
+  },
+  "crypto/random-uniform/validated": {
+   "mean_llm": 0.2,
+   "mean_random": 0.385,
+   "difference": -0.185,
+   "ci90": [
+    -0.35841997167185047,
+    -0.011580028328149583
+   ],
+   "ci95": [
+    -0.39375161710904716,
+    0.02375161710904719
+   ],
+   "p_permutation": 0.12539373031348433,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-uniform/bh_survivors": {
+   "mean_llm": 0.2,
+   "mean_random": 0.385,
+   "difference": -0.185,
+   "ci90": [
+    -0.35841997167185047,
+    -0.011580028328149583
+   ],
+   "ci95": [
+    -0.39375161710904716,
+    0.02375161710904719
+   ],
+   "p_permutation": 0.12539373031348433,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-uniform/candidates": {
+   "mean_llm": 0.7,
+   "mean_random": 1.56,
+   "difference": -0.8600000000000001,
+   "ci90": [
+    -1.215305478242919,
+    -0.5046945217570815
+   ],
+   "ci95": [
+    -1.288299094189045,
+    -0.43170090581095505
+   ],
+   "p_permutation": 0.0010499475026248687,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-uniform/duplicates": {
+   "mean_llm": 56.75,
+   "mean_random": 66.28,
+   "difference": -9.530000000000001,
+   "ci90": [
+    -15.579797113903142,
+    -3.48020288609686
+   ],
+   "ci95": [
+    -16.84898624749783,
+    -2.211013752502173
+   ],
+   "p_permutation": 0.01079946002699865,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-uniform/best_net_sharpe": {
+   "mean_llm": -0.3942794474885922,
+   "mean_random": -0.16782969113158347,
+   "difference": -0.22644975635700876,
+   "ci90": [
+    -0.6033398621893586,
+    0.15044034947534096
+   ],
+   "ci95": [
+    -0.6888972585010672,
+    0.23599774578704968
+   ],
+   "p_permutation": 0.29963501824908756,
+   "n_llm": 10,
+   "n_random": 157
+  },
+  "crypto/random-matched/validated": {
+   "mean_llm": 0.2,
+   "mean_random": 0.54,
+   "difference": -0.34,
+   "ci90": [
+    -0.5174618980499579,
+    -0.16253810195004223
+   ],
+   "ci95": [
+    -0.5534015497046586,
+    -0.12659845029534142
+   ],
+   "p_permutation": 0.016499175041247937,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-matched/bh_survivors": {
+   "mean_llm": 0.2,
+   "mean_random": 0.55,
+   "difference": -0.35000000000000003,
+   "ci90": [
+    -0.5281479450853883,
+    -0.17185205491461175
+   ],
+   "ci95": [
+    -0.5641930511667936,
+    -0.1358069488332065
+   ],
+   "p_permutation": 0.014649267536623168,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-matched/candidates": {
+   "mean_llm": 0.7,
+   "mean_random": 1.985,
+   "difference": -1.2850000000000001,
+   "ci90": [
+    -1.6491740555184196,
+    -0.9208259444815807
+   ],
+   "ci95": [
+    -1.7234337308654826,
+    -0.8465662691345177
+   ],
+   "p_permutation": 4.999750012499375e-05,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-matched/duplicates": {
+   "mean_llm": 56.75,
+   "mean_random": 54.71,
+   "difference": 2.039999999999999,
+   "ci90": [
+    -4.012632230737542,
+    8.092632230737538
+   ],
+   "ci95": [
+    -5.282145177265365,
+    9.362145177265363
+   ],
+   "p_permutation": 0.5718714064296785,
+   "n_llm": 20,
+   "n_random": 200
+  },
+  "crypto/random-matched/best_net_sharpe": {
+   "mean_llm": -0.3942794474885922,
+   "mean_random": -0.012157338354200749,
+   "difference": -0.3821221091343915,
+   "ci90": [
+    -0.7559200903034028,
+    -0.00832412796538029
+   ],
+   "ci95": [
+    -0.8415883816465473,
+    0.07734416337776429
+   ],
+   "p_permutation": 0.0904454777261137,
+   "n_llm": 10,
+   "n_random": 161
+  }
+ },
+ "runs": {
+  "perp/llm-rerun": [
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 33,
+    "best_net_sharpe": 1.5432644675238731
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 12,
+    "duplicates": 35,
+    "best_net_sharpe": 1.486913237631387
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 44,
+    "best_net_sharpe": -1.9123722560292316
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 9,
+    "duplicates": 56,
+    "best_net_sharpe": 0.7769128494854675
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 48,
+    "best_net_sharpe": 1.3219405240248803
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 17,
+    "duplicates": 33,
+    "best_net_sharpe": 1.5138500766392018
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 56,
+    "best_net_sharpe": 0.45151862032696377
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 47,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 48,
+    "best_net_sharpe": 1.5274512655716275
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 10,
+    "duplicates": 56,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 53,
+    "best_net_sharpe": 1.5177839616413635
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 6,
+    "duplicates": 44,
+    "best_net_sharpe": 1.490741248080242
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 11,
+    "duplicates": 17,
+    "best_net_sharpe": 1.0126085615161295
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 0,
+    "candidates": 7,
+    "duplicates": 74,
+    "best_net_sharpe": 1.1753530963514154
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 10,
+    "duplicates": 45,
+    "best_net_sharpe": 0.9355445345772845
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 45,
+    "best_net_sharpe": 1.6100665782344623
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 6,
+    "duplicates": 33,
+    "best_net_sharpe": -0.06450792971664401
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 87,
+    "best_net_sharpe": 1.490741248080242
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 15,
+    "duplicates": 36,
+    "best_net_sharpe": 1.0235739318951198
+   },
+   {
+    "validated": 8,
+    "bh_survivors": 8,
+    "candidates": 19,
+    "duplicates": 60,
+    "best_net_sharpe": 1.3023073306248927
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 7,
+    "duplicates": 42,
+    "best_net_sharpe": -0.49857246725194687
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 7,
+    "duplicates": 25,
+    "best_net_sharpe": -1.548027914370918
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 56,
+    "best_net_sharpe": 1.3656826403031963
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 57,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 14,
+    "duplicates": 64,
+    "best_net_sharpe": 1.490741248080242
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 78,
+    "best_net_sharpe": 1.810483205286592
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 2,
+    "candidates": 13,
+    "duplicates": 56,
+    "best_net_sharpe": 1.810483205286592
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 45,
+    "best_net_sharpe": 1.1154936742156951
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 48,
+    "best_net_sharpe": 1.9197035673923146
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 7,
+    "duplicates": 38,
+    "best_net_sharpe": 1.4200390984480742
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 6,
+    "duplicates": 21,
+    "best_net_sharpe": 2.7466602291544384
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 11,
+    "duplicates": 22,
+    "best_net_sharpe": -1.3496946497968072
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 10,
+    "duplicates": 25,
+    "best_net_sharpe": 0.4345929723575612
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 83,
+    "best_net_sharpe": 1.0625625235532379
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 77,
+    "best_net_sharpe": 0.35142304672576863
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 10,
+    "duplicates": 28,
+    "best_net_sharpe": 1.941881592851889
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 42,
+    "best_net_sharpe": 1.036855096961308
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 47,
+    "best_net_sharpe": 1.2594056400421674
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 8,
+    "candidates": 14,
+    "duplicates": 65,
+    "best_net_sharpe": 1.2801040741684229
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 10,
+    "duplicates": 14,
+    "best_net_sharpe": -0.25145627350476263
+   }
+  ],
+  "perp/random-uniform": [
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 67,
+    "best_net_sharpe": 1.021612172118923
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 58,
+    "best_net_sharpe": 0.9723748993004067
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 61,
+    "best_net_sharpe": 1.287684562316389
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": -0.36477892900921377
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 59,
+    "best_net_sharpe": 1.1958528036932048
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 51,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 59,
+    "best_net_sharpe": 0.2734261127764308
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 57,
+    "best_net_sharpe": 1.1294072555628563
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 69,
+    "best_net_sharpe": 0.08622544703229136
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 66,
+    "best_net_sharpe": 0.7720487769767562
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 56,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 61,
+    "best_net_sharpe": 1.0048013643768767
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 60,
+    "best_net_sharpe": 1.1599220413631712
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 67,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 59,
+    "best_net_sharpe": 1.2735509977808672
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 47,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 54,
+    "best_net_sharpe": 1.0064869841583715
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 10,
+    "duplicates": 57,
+    "best_net_sharpe": 1.0546606027692351
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 65,
+    "best_net_sharpe": 1.2735509977808672
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 9,
+    "duplicates": 61,
+    "best_net_sharpe": 1.6529511250941922
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 9,
+    "duplicates": 59,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 61,
+    "best_net_sharpe": 0.19235333478367633
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 63,
+    "best_net_sharpe": 0.707669747624108
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 66,
+    "best_net_sharpe": 1.3136345021389098
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 58,
+    "best_net_sharpe": 0.950159234360511
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 80,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 6,
+    "candidates": 11,
+    "duplicates": 52,
+    "best_net_sharpe": 1.425455059397329
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 7,
+    "duplicates": 65,
+    "best_net_sharpe": -0.7715816445600863
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 58,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 66,
+    "best_net_sharpe": 0.1350200490828619
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 64,
+    "best_net_sharpe": 0.8054721809212797
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 69,
+    "best_net_sharpe": 1.5005623432814865
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 58,
+    "best_net_sharpe": 0.9984350877819482
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 9,
+    "duplicates": 49,
+    "best_net_sharpe": 1.3970833593948342
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 10,
+    "duplicates": 55,
+    "best_net_sharpe": 0.9299442579163696
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 48,
+    "best_net_sharpe": 1.0371310283942077
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 73,
+    "best_net_sharpe": 0.8152109540738832
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 10,
+    "duplicates": 73,
+    "best_net_sharpe": 1.1276714115446353
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 57,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": 0.39468771455883256
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 52,
+    "best_net_sharpe": 0.12655119956639502
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 56,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 59,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 64,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 54,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 62,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 66,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 12,
+    "duplicates": 54,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 72,
+    "best_net_sharpe": 15.661469301248811
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 4,
+    "duplicates": 54,
+    "best_net_sharpe": 1.3312580228255757
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 65,
+    "best_net_sharpe": 1.2187771757232966
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 72,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 63,
+    "best_net_sharpe": 1.3312580228255757
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 67,
+    "best_net_sharpe": 1.2991517962645764
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 60,
+    "best_net_sharpe": 0.526356632034425
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 59,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 60,
+    "best_net_sharpe": 0.9723748993004067
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 55,
+    "best_net_sharpe": 0.9197642826349586
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 67,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 68,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 65,
+    "best_net_sharpe": 0.9251191203449938
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 54,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 62,
+    "best_net_sharpe": -1.5426979357841106
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 66,
+    "best_net_sharpe": 1.1284510120713152
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 61,
+    "best_net_sharpe": -2.4740075268018575
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 61,
+    "best_net_sharpe": 0.9299442579163696
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 57,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 48,
+    "best_net_sharpe": 1.320284864990999
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 55,
+    "best_net_sharpe": 1.4619878842584488
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 58,
+    "best_net_sharpe": -0.76310411069716
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": -0.7865617067728194
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 59,
+    "best_net_sharpe": 0.8893234690224815
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 47,
+    "best_net_sharpe": 0.9251191203449938
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 68,
+    "best_net_sharpe": 1.1108683997233455
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 11,
+    "duplicates": 59,
+    "best_net_sharpe": 1.2397289517407049
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 66,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 66,
+    "best_net_sharpe": 1.139240771346731
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 61,
+    "best_net_sharpe": 1.1701776177699201
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 56,
+    "best_net_sharpe": 0.6473662533455835
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 58,
+    "best_net_sharpe": 1.202246760269776
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 55,
+    "best_net_sharpe": 1.2293567557871095
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 59,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 59,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 11,
+    "duplicates": 57,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 65,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 59,
+    "best_net_sharpe": 0.2355285854339562
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 57,
+    "best_net_sharpe": 1.0673625259017423
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 63,
+    "best_net_sharpe": 0.9299442579163696
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 58,
+    "best_net_sharpe": 1.8042589639165998
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 60,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 51,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 52,
+    "best_net_sharpe": 0.7867018032146607
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 59,
+    "best_net_sharpe": 1.4619878842584488
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 8,
+    "duplicates": 60,
+    "best_net_sharpe": 1.005581071822758
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 67,
+    "best_net_sharpe": 1.398289611708025
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 66,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 63,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 72,
+    "best_net_sharpe": 1.132429646444832
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 6,
+    "duplicates": 53,
+    "best_net_sharpe": -0.001062039356518247
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 59,
+    "best_net_sharpe": 0.8959615717123014
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 55,
+    "best_net_sharpe": 1.9760636723529859
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 69,
+    "best_net_sharpe": 1.2257665790849193
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 59,
+    "best_net_sharpe": 0.08842965711381566
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 0,
+    "candidates": 6,
+    "duplicates": 59,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 66,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 50,
+    "best_net_sharpe": 1.5196569269677869
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 72,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 49,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 64,
+    "best_net_sharpe": 1.4528403581997145
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 60,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 7,
+    "duplicates": 73,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 60,
+    "best_net_sharpe": 1.4136900393533713
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 51,
+    "best_net_sharpe": 1.584296622201161
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 52,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 63,
+    "best_net_sharpe": 0.45540533740704103
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": 0.8286472838904115
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 65,
+    "best_net_sharpe": 0.8560353552869231
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 73,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 9,
+    "duplicates": 54,
+    "best_net_sharpe": 1.305930199485443
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 10,
+    "duplicates": 63,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 11,
+    "duplicates": 61,
+    "best_net_sharpe": 1.020483509130772
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 62,
+    "best_net_sharpe": 1.30466645522345
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 65,
+    "best_net_sharpe": 0.24286801754367904
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 71,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 59,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 57,
+    "best_net_sharpe": 1.3622659937196089
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 69,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 60,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 45,
+    "best_net_sharpe": 1.30466645522345
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 11,
+    "duplicates": 62,
+    "best_net_sharpe": 1.1011565174055642
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 60,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 63,
+    "best_net_sharpe": 0.9871575719306631
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": 0.6770743466571186
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 65,
+    "best_net_sharpe": 1.0257137784484383
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 70,
+    "best_net_sharpe": 1.552616282985038
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 66,
+    "best_net_sharpe": 0.5917319104981743
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 53,
+    "best_net_sharpe": 0.6518376965200451
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 55,
+    "best_net_sharpe": 1.321122009681929
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 51,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 8,
+    "duplicates": 52,
+    "best_net_sharpe": 1.005581071822758
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 9,
+    "duplicates": 53,
+    "best_net_sharpe": 1.3246407306255679
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 65,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 55,
+    "best_net_sharpe": 1.06349688557583
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 75,
+    "best_net_sharpe": 1.0673625259017423
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 56,
+    "best_net_sharpe": 1.2749293844235239
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 74,
+    "best_net_sharpe": 1.5139745166519525
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 54,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 57,
+    "best_net_sharpe": 2.039362834658225
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 70,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 59,
+    "best_net_sharpe": 0.7996596798347368
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 52,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 64,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 9,
+    "duplicates": 66,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 10,
+    "duplicates": 60,
+    "best_net_sharpe": 0.9205422494956472
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 55,
+    "best_net_sharpe": 0.8134827578303379
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 57,
+    "best_net_sharpe": 7.523417855776929
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 3,
+    "duplicates": 57,
+    "best_net_sharpe": 1.489567866239475
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 50,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 56,
+    "best_net_sharpe": 1.1949748000148452
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 59,
+    "best_net_sharpe": -0.7028758940228275
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 81,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 52,
+    "best_net_sharpe": 1.5911772662980161
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 74,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 9,
+    "duplicates": 43,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 72,
+    "best_net_sharpe": 1.1179471316545506
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 55,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 11,
+    "duplicates": 49,
+    "best_net_sharpe": 1.4739101277170414
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 51,
+    "best_net_sharpe": 1.5905694520019094
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 66,
+    "best_net_sharpe": 0.9169376967664923
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 0,
+    "candidates": 6,
+    "duplicates": 63,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 5,
+    "duplicates": 53,
+    "best_net_sharpe": 1.3449652560427863
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 66,
+    "best_net_sharpe": -0.7081899195182723
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 44,
+    "best_net_sharpe": 1.3312580228255757
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 62,
+    "best_net_sharpe": 1.649501405744227
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 56,
+    "best_net_sharpe": 0.5459363540578097
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 51,
+    "best_net_sharpe": 1.6425516621828713
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 64,
+    "best_net_sharpe": 0.9299442579163696
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 44,
+    "best_net_sharpe": -1.453052878691532
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 59,
+    "best_net_sharpe": 1.4136900393533713
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": -1.0929336754692809
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 54,
+    "best_net_sharpe": 0.3901737589583358
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 61,
+    "best_net_sharpe": 1.3980583171520233
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 78,
+    "best_net_sharpe": 1.4956659975949107
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 69,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 49,
+    "best_net_sharpe": 1.4147936189280983
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 61,
+    "best_net_sharpe": 2.129229548006185
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 65,
+    "best_net_sharpe": 0.9149322930367466
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 49,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 7,
+    "duplicates": 54,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 65,
+    "best_net_sharpe": 1.0887917732240413
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 9,
+    "duplicates": 75,
+    "best_net_sharpe": 1.515498168979155
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 9,
+    "duplicates": 59,
+    "best_net_sharpe": 1.076309707443274
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 65,
+    "best_net_sharpe": 1.3312580228255757
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 54,
+    "best_net_sharpe": 0.31024495617027575
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 59,
+    "best_net_sharpe": 0.9600162844570357
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 55,
+    "best_net_sharpe": 1.2187771757232966
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 6,
+    "duplicates": 65,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 57,
+    "best_net_sharpe": 1.398289611708025
+   }
+  ],
+  "perp/random-matched": [
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 39,
+    "best_net_sharpe": 1.3354205985027108
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 7,
+    "duplicates": 32,
+    "best_net_sharpe": 0.33940944413352164
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 34,
+    "best_net_sharpe": 1.3738458101065434
+   },
+   {
+    "validated": 7,
+    "bh_survivors": 8,
+    "candidates": 8,
+    "duplicates": 34,
+    "best_net_sharpe": 1.4772500011606455
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 8,
+    "duplicates": 25,
+    "best_net_sharpe": 1.4155795004010876
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 29,
+    "best_net_sharpe": 1.3691693170233417
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 40,
+    "best_net_sharpe": 0.724322035547108
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 33,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 30,
+    "best_net_sharpe": 1.3528431832893315
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 32,
+    "best_net_sharpe": 1.3491171138170142
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 8,
+    "duplicates": 32,
+    "best_net_sharpe": 1.005581071822758
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 34,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 44,
+    "best_net_sharpe": 0.46198152786840413
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 27,
+    "best_net_sharpe": 1.3060922525631045
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 35,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 37,
+    "best_net_sharpe": 1.3563984386305632
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 31,
+    "best_net_sharpe": 1.103564496641061
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 34,
+    "best_net_sharpe": 1.0790044551880809
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 6,
+    "duplicates": 27,
+    "best_net_sharpe": 1.1897981263811377
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 9,
+    "duplicates": 38,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 38,
+    "best_net_sharpe": 0.9256541057462373
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 42,
+    "best_net_sharpe": 1.3453125236969357
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 9,
+    "duplicates": 44,
+    "best_net_sharpe": 1.2778111742862104
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 8,
+    "duplicates": 34,
+    "best_net_sharpe": 1.4714062658193956
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 31,
+    "best_net_sharpe": 1.4525719465850946
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 32,
+    "best_net_sharpe": 0.9190136351135444
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 41,
+    "best_net_sharpe": 1.1881819231675212
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 26,
+    "best_net_sharpe": 1.4501038106674127
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 10,
+    "duplicates": 33,
+    "best_net_sharpe": 1.3544851533058224
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 27,
+    "best_net_sharpe": 0.934134425264792
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 34,
+    "best_net_sharpe": 0.9553441918281083
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 34,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 7,
+    "bh_survivors": 8,
+    "candidates": 10,
+    "duplicates": 36,
+    "best_net_sharpe": 1.5005623432814865
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 31,
+    "best_net_sharpe": 1.247120137093104
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 28,
+    "best_net_sharpe": 0.7051582181929273
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 32,
+    "best_net_sharpe": 0.37787662513507225
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 32,
+    "best_net_sharpe": 1.1993983332896114
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 34,
+    "best_net_sharpe": 1.6346403698410774
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 42,
+    "best_net_sharpe": 0.9596926943366801
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 9,
+    "duplicates": 32,
+    "best_net_sharpe": 1.2105137560358312
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 31,
+    "best_net_sharpe": 1.3122155970322926
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 27,
+    "best_net_sharpe": 2.077887352994219
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 7,
+    "candidates": 9,
+    "duplicates": 31,
+    "best_net_sharpe": 1.387675001956799
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 9,
+    "duplicates": 27,
+    "best_net_sharpe": 1.8917774578538704
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 22,
+    "best_net_sharpe": 0.8593766689743906
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 40,
+    "best_net_sharpe": 0.9747248312891111
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 6,
+    "candidates": 9,
+    "duplicates": 35,
+    "best_net_sharpe": 1.005581071822758
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 29,
+    "best_net_sharpe": 0.9334842135529667
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 33,
+    "best_net_sharpe": 1.005581071822758
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 39,
+    "best_net_sharpe": 1.347771356812812
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 26,
+    "best_net_sharpe": 1.340917353746445
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 32,
+    "best_net_sharpe": 1.3874963781280425
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 41,
+    "best_net_sharpe": 1.2348530284006243
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 39,
+    "best_net_sharpe": 0.924003390178601
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 8,
+    "duplicates": 44,
+    "best_net_sharpe": 1.4549952120793692
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 36,
+    "best_net_sharpe": 1.686231297191072
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 28,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 35,
+    "best_net_sharpe": 1.1454585388653775
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 38,
+    "best_net_sharpe": 0.848272916128924
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 38,
+    "best_net_sharpe": 1.3182740702579432
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 44,
+    "best_net_sharpe": 0.927791018062763
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 43,
+    "best_net_sharpe": 0.9845576846639832
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 39,
+    "best_net_sharpe": 1.3997427573155787
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 37,
+    "best_net_sharpe": 1.5243297317021676
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 40,
+    "best_net_sharpe": 0.927230829862472
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 30,
+    "best_net_sharpe": 1.5654643218616255
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 36,
+    "best_net_sharpe": 1.3478040710529071
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 7,
+    "duplicates": 31,
+    "best_net_sharpe": 1.3445362717651814
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 9,
+    "duplicates": 37,
+    "best_net_sharpe": 1.2522016888925258
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 33,
+    "best_net_sharpe": 1.398289611708025
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 11,
+    "duplicates": 35,
+    "best_net_sharpe": 1.2341968277349362
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 34,
+    "best_net_sharpe": -0.30413727594448575
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 33,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 31,
+    "best_net_sharpe": 1.4856625677223863
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 38,
+    "best_net_sharpe": 0.990550640406935
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 30,
+    "best_net_sharpe": 1.5243297317021676
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 37,
+    "best_net_sharpe": 0.6876136557013384
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 9,
+    "duplicates": 36,
+    "best_net_sharpe": 0.8668925112961253
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 37,
+    "best_net_sharpe": 1.2606826435987841
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 8,
+    "duplicates": 30,
+    "best_net_sharpe": 0.9519688478195731
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 33,
+    "best_net_sharpe": 1.7791894061313367
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 8,
+    "duplicates": 31,
+    "best_net_sharpe": 1.2946546907044034
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 23,
+    "best_net_sharpe": 1.3769551293560895
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 8,
+    "duplicates": 36,
+    "best_net_sharpe": 1.477193585726177
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 28,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 31,
+    "best_net_sharpe": 0.8766337048779034
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 34,
+    "best_net_sharpe": 1.005581071822758
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 34,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 24,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 25,
+    "best_net_sharpe": 2.2067391783201225
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 35,
+    "best_net_sharpe": 1.2293178914053853
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 3,
+    "duplicates": 33,
+    "best_net_sharpe": 1.690302517300266
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 39,
+    "best_net_sharpe": 0.8996558979250925
+   },
+   {
+    "validated": 7,
+    "bh_survivors": 7,
+    "candidates": 13,
+    "duplicates": 26,
+    "best_net_sharpe": 1.2682661281409424
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 8,
+    "duplicates": 27,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 40,
+    "best_net_sharpe": 1.1671515275447804
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 34,
+    "best_net_sharpe": 0.7658078165220901
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 31,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 39,
+    "best_net_sharpe": 1.3570460151164723
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 48,
+    "best_net_sharpe": 1.1024767013260706
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 23,
+    "best_net_sharpe": 1.309130906885
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 36,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 30,
+    "best_net_sharpe": 1.9760636723529859
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 10,
+    "duplicates": 32,
+    "best_net_sharpe": 1.5033523648872822
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 11,
+    "duplicates": 27,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 35,
+    "best_net_sharpe": 1.4033112796329803
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 38,
+    "best_net_sharpe": 1.2293567557871095
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 29,
+    "best_net_sharpe": 1.1875488853497502
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 8,
+    "duplicates": 41,
+    "best_net_sharpe": 1.568298292689041
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 6,
+    "duplicates": 33,
+    "best_net_sharpe": 1.676588702508265
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 43,
+    "best_net_sharpe": 1.5631851453536156
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 9,
+    "duplicates": 27,
+    "best_net_sharpe": 1.6069342885725761
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 41,
+    "best_net_sharpe": 1.4676690910759922
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 39,
+    "best_net_sharpe": 0.9722507481045829
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 30,
+    "best_net_sharpe": 1.636562382380505
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 9,
+    "duplicates": 30,
+    "best_net_sharpe": 1.4398094614403043
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 6,
+    "duplicates": 37,
+    "best_net_sharpe": 1.009122820220663
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 29,
+    "best_net_sharpe": 0.9872912795782736
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 28,
+    "best_net_sharpe": 1.287684562316389
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 10,
+    "duplicates": 44,
+    "best_net_sharpe": 0.965764822926577
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 36,
+    "best_net_sharpe": 2.235641295697509
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 5,
+    "duplicates": 34,
+    "best_net_sharpe": 1.8711907846769578
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 24,
+    "best_net_sharpe": 1.2699330463543874
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 40,
+    "best_net_sharpe": 1.1283567581677978
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 36,
+    "best_net_sharpe": 1.0998669452355707
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 45,
+    "best_net_sharpe": 1.0337866493006707
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 27,
+    "best_net_sharpe": 2.0023500169128994
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 37,
+    "best_net_sharpe": 0.21040958374622507
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 42,
+    "best_net_sharpe": 1.3570460151164723
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 44,
+    "best_net_sharpe": 1.7201353881924637
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 30,
+    "best_net_sharpe": 1.683684933047283
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 12,
+    "duplicates": 39,
+    "best_net_sharpe": 1.5315659911550643
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 7,
+    "candidates": 8,
+    "duplicates": 29,
+    "best_net_sharpe": 1.5583473239606085
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 44,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 9,
+    "duplicates": 29,
+    "best_net_sharpe": 1.325031966055811
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 34,
+    "best_net_sharpe": 1.5187979271628849
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 8,
+    "duplicates": 36,
+    "best_net_sharpe": 1.6906323850981706
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 10,
+    "duplicates": 32,
+    "best_net_sharpe": 2.0282906603249695
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 34,
+    "best_net_sharpe": 1.2735740131256916
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 5,
+    "duplicates": 36,
+    "best_net_sharpe": 0.9600162844570357
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 4,
+    "duplicates": 36,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 28,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 8,
+    "duplicates": 34,
+    "best_net_sharpe": 1.387675001956799
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 32,
+    "best_net_sharpe": 1.7045064529559024
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 24,
+    "best_net_sharpe": 1.4619878842584488
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 10,
+    "duplicates": 36,
+    "best_net_sharpe": 1.5196569269677869
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 28,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 13,
+    "duplicates": 35,
+    "best_net_sharpe": 1.5139745166519525
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 41,
+    "best_net_sharpe": 1.103148232989902
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 8,
+    "duplicates": 27,
+    "best_net_sharpe": 1.1900581666498748
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 10,
+    "duplicates": 31,
+    "best_net_sharpe": 1.247120137093104
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 9,
+    "duplicates": 40,
+    "best_net_sharpe": 1.4619878842584488
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 31,
+    "best_net_sharpe": 0.8668925112961253
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 9,
+    "duplicates": 39,
+    "best_net_sharpe": 0.9666656393800067
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 9,
+    "duplicates": 33,
+    "best_net_sharpe": 1.1838744823300709
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 7,
+    "duplicates": 25,
+    "best_net_sharpe": 1.7358661300366176
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 33,
+    "best_net_sharpe": 1.0621670598531119
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 42,
+    "best_net_sharpe": 1.1066429691442172
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 6,
+    "candidates": 7,
+    "duplicates": 48,
+    "best_net_sharpe": 1.339997641784299
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 9,
+    "duplicates": 23,
+    "best_net_sharpe": 1.71450556805252
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 4,
+    "duplicates": 25,
+    "best_net_sharpe": 0.9001251147424945
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 34,
+    "best_net_sharpe": 1.3312580228255757
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 6,
+    "duplicates": 43,
+    "best_net_sharpe": 1.3798275869065455
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 26,
+    "best_net_sharpe": 1.3798275869065455
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 37,
+    "best_net_sharpe": 1.6930873046860864
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 35,
+    "best_net_sharpe": -0.08652425996326278
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 6,
+    "duplicates": 41,
+    "best_net_sharpe": 1.6992235326288796
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 26,
+    "best_net_sharpe": 0.9388520093727706
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 5,
+    "candidates": 7,
+    "duplicates": 32,
+    "best_net_sharpe": 1.4739101277170414
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 4,
+    "duplicates": 33,
+    "best_net_sharpe": 1.5905694520019094
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 7,
+    "candidates": 7,
+    "duplicates": 30,
+    "best_net_sharpe": 1.0295303203590158
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 39,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 7,
+    "duplicates": 26,
+    "best_net_sharpe": 1.6117113324629495
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 6,
+    "duplicates": 40,
+    "best_net_sharpe": 0.9154385542195914
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 28,
+    "best_net_sharpe": -0.5488330896896589
+   },
+   {
+    "validated": 6,
+    "bh_survivors": 6,
+    "candidates": 10,
+    "duplicates": 38,
+    "best_net_sharpe": 2.2067391783201225
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 29,
+    "best_net_sharpe": 1.3798275869065455
+   },
+   {
+    "validated": 7,
+    "bh_survivors": 8,
+    "candidates": 12,
+    "duplicates": 31,
+    "best_net_sharpe": 1.3447716324196173
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 4,
+    "duplicates": 32,
+    "best_net_sharpe": 1.1297744700203782
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 32,
+    "best_net_sharpe": 1.4712657038440038
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 10,
+    "duplicates": 42,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 28,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 34,
+    "best_net_sharpe": 1.3754654287451922
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 8,
+    "duplicates": 35,
+    "best_net_sharpe": 1.5687020803670633
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 3,
+    "candidates": 5,
+    "duplicates": 42,
+    "best_net_sharpe": 1.2071857765737377
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 40,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 26,
+    "best_net_sharpe": 1.705094947771019
+   },
+   {
+    "validated": 7,
+    "bh_survivors": 7,
+    "candidates": 11,
+    "duplicates": 25,
+    "best_net_sharpe": 1.7831241603738321
+   },
+   {
+    "validated": 5,
+    "bh_survivors": 6,
+    "candidates": 9,
+    "duplicates": 37,
+    "best_net_sharpe": 1.7920216394341455
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 4,
+    "candidates": 6,
+    "duplicates": 34,
+    "best_net_sharpe": 0.9146760755126129
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 31,
+    "best_net_sharpe": 1.1074306041976003
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 38,
+    "best_net_sharpe": 1.2885340093383912
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 7,
+    "duplicates": 32,
+    "best_net_sharpe": 0.9600162844570357
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 8,
+    "duplicates": 37,
+    "best_net_sharpe": 0.48168717447106846
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 9,
+    "duplicates": 37,
+    "best_net_sharpe": 1.3927780858770307
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 6,
+    "duplicates": 31,
+    "best_net_sharpe": 1.0339502890611514
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 35,
+    "best_net_sharpe": 1.5196569269677869
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 36,
+    "best_net_sharpe": 0.876638518738052
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 5,
+    "candidates": 8,
+    "duplicates": 37,
+    "best_net_sharpe": 1.448152302573742
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 35,
+    "best_net_sharpe": 0.9146760755126129
+   }
+  ],
+  "crypto/llm-rerun": [
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 46,
+    "best_net_sharpe": 0.21570455737021033
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 41,
+    "best_net_sharpe": -0.3949568702661688
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 23,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 62,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 71,
+    "best_net_sharpe": -1.2805335279656815
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 61,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 73,
+    "best_net_sharpe": 0.21570455737021033
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 65,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": -0.2941918510646197
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 48,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 69,
+    "best_net_sharpe": -1.2651444871971365
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 34,
+    "best_net_sharpe": -0.847407764404057
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": 0.3429265767510214
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 75,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 71,
+    "best_net_sharpe": 0.21570455737021033
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": -0.8506002228499107
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 32,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 75,
+    "best_net_sharpe": NaN
+   }
+  ],
+  "crypto/random-uniform": [
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 74,
+    "best_net_sharpe": 0.5542372357120247
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 63,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 64,
+    "best_net_sharpe": 0.5568951074397064
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 77,
+    "best_net_sharpe": 1.292870019849838
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 66,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 56,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 68,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 65,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 64,
+    "best_net_sharpe": -0.6480571230985985
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 67,
+    "best_net_sharpe": -1.6046595367995382
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": -0.6521639394324728
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 74,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 71,
+    "best_net_sharpe": -0.6481024099948733
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 63,
+    "best_net_sharpe": 0.27478857356426645
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": 0.04182138111455196
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 74,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 62,
+    "best_net_sharpe": -1.7098602207167344
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 63,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": -0.8669541888685091
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 70,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 75,
+    "best_net_sharpe": 0.21781435466358712
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 70,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 70,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": 0.49515830083565304
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 86,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 55,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": -0.9003644306045274
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -0.44962445569855125
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 65,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": -0.2043397064694692
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 84,
+    "best_net_sharpe": -0.15237221463140382
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 61,
+    "best_net_sharpe": -0.7796831962010763
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 62,
+    "best_net_sharpe": 0.4641862350140567
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 67,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": -2.272470270186988
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 74,
+    "best_net_sharpe": -0.5385499749054077
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 76,
+    "best_net_sharpe": -0.6461031991637204
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 63,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 66,
+    "best_net_sharpe": -0.46838883315172575
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": -2.068111037148463
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 62,
+    "best_net_sharpe": 0.18607973805461378
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": 0.5649484236461981
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 62,
+    "best_net_sharpe": -0.5970606043317296
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": -0.7704607497414263
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": 0.08555182041437444
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -0.22228452364064352
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 65,
+    "best_net_sharpe": 0.35116280788853826
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -0.5550034656355038
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 61,
+    "best_net_sharpe": -0.284998958793087
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -0.9640396623016596
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": 0.824069550587696
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 72,
+    "best_net_sharpe": -0.2247792337650078
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 78,
+    "best_net_sharpe": -0.7900743519036388
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -1.8439706891257512
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 67,
+    "best_net_sharpe": 0.515271497216571
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": 0.4338140595490267
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 59,
+    "best_net_sharpe": -1.3681175806426842
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 73,
+    "best_net_sharpe": -0.29529743492681126
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 71,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 58,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": -0.057131482803153444
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 70,
+    "best_net_sharpe": 0.01993839125977866
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": -1.0564532364009598
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 75,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 59,
+    "best_net_sharpe": -0.220919859777271
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": 0.9104306157901666
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": 0.15795152422866376
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 71,
+    "best_net_sharpe": -0.5006726407167941
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 66,
+    "best_net_sharpe": 0.8429488933883464
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 64,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 63,
+    "best_net_sharpe": 0.4716653812288844
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 66,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 73,
+    "best_net_sharpe": -0.1570780331694633
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 68,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 64,
+    "best_net_sharpe": 0.2644329100293868
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 64,
+    "best_net_sharpe": -1.0719721765723778
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": 0.08642616778879425
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 61,
+    "best_net_sharpe": -1.5204265033530548
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": -0.3773716818952842
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 54,
+    "best_net_sharpe": -0.5206604584216433
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 76,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 75,
+    "best_net_sharpe": 0.4229758390528184
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 65,
+    "best_net_sharpe": -0.6804397383060198
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 75,
+    "best_net_sharpe": -0.8235384133152153
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 64,
+    "best_net_sharpe": -0.17572308513919724
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 66,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 73,
+    "best_net_sharpe": 1.2728010392984683
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 69,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 66,
+    "best_net_sharpe": -0.4338600993069234
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 63,
+    "best_net_sharpe": -0.07146960987809656
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 62,
+    "best_net_sharpe": -0.238375764192588
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 70,
+    "best_net_sharpe": 0.28937007808946735
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 72,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 76,
+    "best_net_sharpe": -0.2826561913350169
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": -0.3746843373561357
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 76,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 56,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": -1.077705920779659
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 69,
+    "best_net_sharpe": -0.3568145624634037
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 72,
+    "best_net_sharpe": -0.35381882068334164
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 59,
+    "best_net_sharpe": 0.02127216272803621
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 72,
+    "best_net_sharpe": -0.5061516699486183
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -0.7278130265646411
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": -0.9984641717066329
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 77,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 66,
+    "best_net_sharpe": 1.4182296804056476
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 72,
+    "best_net_sharpe": 0.16136404524317768
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 67,
+    "best_net_sharpe": 0.49515830083565304
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 79,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 70,
+    "best_net_sharpe": 0.45960326344269
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 56,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 64,
+    "best_net_sharpe": 0.8210020457737816
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 72,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 70,
+    "best_net_sharpe": 0.5280692699363556
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 73,
+    "best_net_sharpe": -0.3709969183808403
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 73,
+    "best_net_sharpe": -1.0150501927833762
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": 1.1038989432271933
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 72,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": 0.3951365771041773
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 59,
+    "best_net_sharpe": -1.4276700190246736
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 74,
+    "best_net_sharpe": -0.5169096481810059
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 77,
+    "best_net_sharpe": -0.42515326543959675
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": -0.42564515130469227
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": 0.2017598197715141
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 70,
+    "best_net_sharpe": 0.01473369561975525
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 70,
+    "best_net_sharpe": -0.9594314767000651
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 53,
+    "best_net_sharpe": 0.6748633238788134
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 61,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 59,
+    "best_net_sharpe": 0.6037312812749646
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 75,
+    "best_net_sharpe": 0.5649484236461981
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 66,
+    "best_net_sharpe": -0.5302306617164437
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": -1.436819274651816
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 81,
+    "best_net_sharpe": -0.3763153114342134
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 63,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": 1.402633476365163
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 67,
+    "best_net_sharpe": -1.1396580332391884
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": 0.7860733574615081
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 62,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 66,
+    "best_net_sharpe": -0.18635001421278874
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 56,
+    "best_net_sharpe": 0.3308810697147424
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 75,
+    "best_net_sharpe": 0.44866078556563854
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 54,
+    "best_net_sharpe": -0.1909745676846496
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 73,
+    "best_net_sharpe": 0.4716653812288844
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": -0.8230321760009949
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 64,
+    "best_net_sharpe": 0.38480939206031145
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 67,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 69,
+    "best_net_sharpe": 0.6181049268193982
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": -1.7424201664564907
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -0.14196576361809052
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 61,
+    "best_net_sharpe": -0.3368032860577548
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 58,
+    "best_net_sharpe": -0.0899995266485878
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 68,
+    "best_net_sharpe": -1.0616309905233956
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 63,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 69,
+    "best_net_sharpe": -0.36503484716408935
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": -1.488862516924453
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": 0.4577819955189733
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 81,
+    "best_net_sharpe": 1.2498744339929504
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 58,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 72,
+    "best_net_sharpe": -1.4164871153676273
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": -0.3689318672493323
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 71,
+    "best_net_sharpe": -0.5221211629564526
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 64,
+    "best_net_sharpe": 0.646980751784552
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 62,
+    "best_net_sharpe": 0.12715871009217233
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 66,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 71,
+    "best_net_sharpe": -0.38347877143312403
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 71,
+    "best_net_sharpe": 0.2303685351198643
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 62,
+    "best_net_sharpe": 0.0053200739424053445
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 60,
+    "best_net_sharpe": 0.26269104987479314
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 66,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 62,
+    "best_net_sharpe": 0.4323118835624945
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": -1.6427078193520297
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 60,
+    "best_net_sharpe": -0.36744240260552063
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 64,
+    "best_net_sharpe": -0.3463137667555393
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 66,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 64,
+    "best_net_sharpe": -0.29454630537562104
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 56,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 69,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": -0.1483912719493896
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 82,
+    "best_net_sharpe": -0.6804397383060198
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 71,
+    "best_net_sharpe": 0.6970236435898858
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 53,
+    "best_net_sharpe": 0.4889643520390236
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 65,
+    "best_net_sharpe": 0.07880214847388592
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": -0.034687452868973255
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 65,
+    "best_net_sharpe": -0.666505581087773
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 64,
+    "best_net_sharpe": 0.6802453751560243
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 76,
+    "best_net_sharpe": -0.49158362427018787
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 72,
+    "best_net_sharpe": 1.2728010392984683
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 65,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 73,
+    "best_net_sharpe": -1.2228879733052629
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 56,
+    "best_net_sharpe": -0.14950529123023978
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 79,
+    "best_net_sharpe": -0.4705323763562931
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": -0.38287512868844037
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": -0.0693985118357942
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 60,
+    "best_net_sharpe": NaN
+   }
+  ],
+  "crypto/random-matched": [
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 59,
+    "best_net_sharpe": 0.017354676751911834
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": 0.4164641534429102
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 64,
+    "best_net_sharpe": 1.292870019849838
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": 0.6702664703912775
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 43,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 49,
+    "best_net_sharpe": 0.38090568263434443
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 51,
+    "best_net_sharpe": 0.15492091705063468
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 65,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 57,
+    "best_net_sharpe": -0.6521639394324728
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 60,
+    "best_net_sharpe": -0.6521639394324728
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 50,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 55,
+    "best_net_sharpe": -0.6481024099948733
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": 0.31894141172480367
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 59,
+    "best_net_sharpe": 0.04182138111455196
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": -1.1396580332391884
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 47,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": -0.6804397383060198
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 51,
+    "best_net_sharpe": -0.8669541888685091
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": 0.16607327359340193
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 59,
+    "best_net_sharpe": -0.9598717873440881
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 69,
+    "best_net_sharpe": 0.720646155407418
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 51,
+    "best_net_sharpe": 0.20183759811700805
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 52,
+    "best_net_sharpe": 0.49515830083565304
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 73,
+    "best_net_sharpe": -0.2432672385155516
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 47,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 56,
+    "best_net_sharpe": -0.9003644306045274
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 5,
+    "duplicates": 55,
+    "best_net_sharpe": 0.5397964857284767
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 43,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 51,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 66,
+    "best_net_sharpe": -0.542123039852475
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 50,
+    "best_net_sharpe": -0.47953906097439425
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 51,
+    "best_net_sharpe": 0.3548355647156788
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 51,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 65,
+    "best_net_sharpe": -0.5385499749054077
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 65,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 59,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 48,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 44,
+    "best_net_sharpe": -0.0805480606341811
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 47,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 55,
+    "best_net_sharpe": -0.640888951684892
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 45,
+    "best_net_sharpe": -0.5970606043317296
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 47,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 61,
+    "best_net_sharpe": 0.084126887655854
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 49,
+    "best_net_sharpe": -0.8750188783085006
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": 0.35116280788853826
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 63,
+    "best_net_sharpe": -0.5088181896527791
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 54,
+    "best_net_sharpe": 0.28380201706161196
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": 0.2874465100777127
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 52,
+    "best_net_sharpe": -0.4242700473617131
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 59,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 70,
+    "best_net_sharpe": 0.8917757790246241
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 56,
+    "best_net_sharpe": 0.09049889349554158
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 50,
+    "best_net_sharpe": -0.2933429291905163
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": 0.4886886932678427
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 48,
+    "best_net_sharpe": 0.13452760075777934
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 56,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 60,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 53,
+    "best_net_sharpe": 0.6788925691638608
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": 0.6463312857300909
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": -1.2125993676677742
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 47,
+    "best_net_sharpe": -0.6804397383060198
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 58,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 44,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 59,
+    "best_net_sharpe": -0.8920312444746277
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": -0.2926154551208707
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 53,
+    "best_net_sharpe": -0.24511091315214167
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 57,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 61,
+    "best_net_sharpe": 0.8429488933883464
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 44,
+    "best_net_sharpe": 0.08233323811355721
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 51,
+    "best_net_sharpe": 0.4716653812288844
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 57,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 50,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 54,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 55,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 53,
+    "best_net_sharpe": 0.08642616778879425
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 56,
+    "best_net_sharpe": -0.4353759141204523
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 55,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 48,
+    "best_net_sharpe": -0.7040746958565453
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 54,
+    "best_net_sharpe": 0.5883226618703872
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": 0.4229758390528184
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 51,
+    "best_net_sharpe": -0.3777268710496165
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 59,
+    "best_net_sharpe": -0.7409975039842888
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 50,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 48,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": 1.2728010392984683
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 49,
+    "best_net_sharpe": -0.33187265369976987
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": -0.5427810459768235
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 48,
+    "best_net_sharpe": 0.09576509407810518
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 51,
+    "best_net_sharpe": -0.6521639394324728
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 58,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": -0.6445926336414376
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": -0.2826561913350169
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 60,
+    "best_net_sharpe": -0.3737362742192589
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 69,
+    "best_net_sharpe": 0.09579129288948753
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 46,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 48,
+    "best_net_sharpe": 0.26159116597150395
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": -0.046555126222675235
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 64,
+    "best_net_sharpe": -0.35381882068334164
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 46,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 56,
+    "best_net_sharpe": -0.5061516699486183
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 55,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 49,
+    "best_net_sharpe": -0.47653712271124354
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 64,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 52,
+    "best_net_sharpe": 0.43608114996579156
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 54,
+    "best_net_sharpe": -0.7597665936808427
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": -1.0597453193996482
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 51,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 51,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 49,
+    "best_net_sharpe": 0.8210020457737816
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 55,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 61,
+    "best_net_sharpe": 0.5222934873003056
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 57,
+    "best_net_sharpe": -0.3709969183808403
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 60,
+    "best_net_sharpe": -0.21390242694963701
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 45,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 55,
+    "best_net_sharpe": -0.8095516827208912
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 45,
+    "best_net_sharpe": 0.3951365771041773
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 54,
+    "best_net_sharpe": 0.6489891435166584
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": -0.5169096481810059
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 65,
+    "best_net_sharpe": -0.3686971045679316
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 54,
+    "best_net_sharpe": 0.45488996463636155
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 49,
+    "best_net_sharpe": 0.2017598197715141
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": 0.01473369561975525
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 59,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 41,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": -0.9824272351120705
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 56,
+    "best_net_sharpe": 0.6037312812749646
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 63,
+    "best_net_sharpe": 0.5235092267871325
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": -0.28237680853757124
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 54,
+    "best_net_sharpe": -0.833337100241312
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 64,
+    "best_net_sharpe": -0.8017806039018304
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 56,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": 0.48293660369035374
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 5,
+    "duplicates": 51,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 50,
+    "best_net_sharpe": 0.7860733574615081
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 52,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 55,
+    "best_net_sharpe": -0.44053096772393696
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 47,
+    "best_net_sharpe": 0.3308810697147424
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 69,
+    "best_net_sharpe": 0.44866078556563854
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 51,
+    "best_net_sharpe": -0.596724288048065
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": 0.4716653812288844
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 4,
+    "bh_survivors": 4,
+    "candidates": 4,
+    "duplicates": 52,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": -0.7560815395188664
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 56,
+    "best_net_sharpe": 0.6181049268193982
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 44,
+    "best_net_sharpe": -0.15303947209363078
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 51,
+    "best_net_sharpe": 0.33279867836870175
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 47,
+    "best_net_sharpe": -0.3368032860577548
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 46,
+    "best_net_sharpe": 0.49257810914133127
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 53,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 51,
+    "best_net_sharpe": -1.707759420419716
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 61,
+    "best_net_sharpe": 0.8220965092455944
+   },
+   {
+    "validated": 3,
+    "bh_survivors": 3,
+    "candidates": 4,
+    "duplicates": 51,
+    "best_net_sharpe": 0.936536551138484
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": -0.6321965280304301
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 4,
+    "duplicates": 53,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 4,
+    "duplicates": 72,
+    "best_net_sharpe": 0.751726420234847
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": 0.07018579920806939
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 62,
+    "best_net_sharpe": -0.9347789923607417
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 51,
+    "best_net_sharpe": 0.825384612113612
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 64,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 54,
+    "best_net_sharpe": -0.2065205769805814
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 52,
+    "best_net_sharpe": 0.12715871009217233
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 54,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 53,
+    "best_net_sharpe": -1.0338809483500735
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 48,
+    "best_net_sharpe": -0.6521639394324728
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 49,
+    "best_net_sharpe": 0.0053200739424053445
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": -0.6804397383060198
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 0,
+    "duplicates": 49,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 52,
+    "best_net_sharpe": 0.45080442490581635
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 4,
+    "duplicates": 49,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 48,
+    "best_net_sharpe": -0.36744240260552063
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 50,
+    "best_net_sharpe": 0.5371431921422058
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 2,
+    "duplicates": 55,
+    "best_net_sharpe": 0.7737309720912062
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 59,
+    "best_net_sharpe": 0.39949336160963245
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 2,
+    "duplicates": 45,
+    "best_net_sharpe": -0.2861376114363366
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 57,
+    "best_net_sharpe": 0.22283387149226583
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": NaN
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 74,
+    "best_net_sharpe": -0.6804397383060198
+   },
+   {
+    "validated": 2,
+    "bh_survivors": 2,
+    "candidates": 3,
+    "duplicates": 56,
+    "best_net_sharpe": 0.6970236435898858
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 2,
+    "candidates": 6,
+    "duplicates": 41,
+    "best_net_sharpe": 0.17789304718345597
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 58,
+    "best_net_sharpe": 0.07880214847388592
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 3,
+    "duplicates": 54,
+    "best_net_sharpe": 0.7274417223447424
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 5,
+    "duplicates": 52,
+    "best_net_sharpe": 0.40923327767950246
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 3,
+    "duplicates": 46,
+    "best_net_sharpe": -0.3059787727699547
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 55,
+    "best_net_sharpe": -0.06267657715542514
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 2,
+    "duplicates": 67,
+    "best_net_sharpe": 1.2728010392984683
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 6,
+    "duplicates": 43,
+    "best_net_sharpe": 0.39679277094804916
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 62,
+    "best_net_sharpe": -0.5360568101850623
+   },
+   {
+    "validated": 1,
+    "bh_survivors": 1,
+    "candidates": 1,
+    "duplicates": 50,
+    "best_net_sharpe": 0.011668846925623073
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 60,
+    "best_net_sharpe": -0.4705323763562931
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": -1.259841351943461
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 53,
+    "best_net_sharpe": -0.0693985118357942
+   },
+   {
+    "validated": 0,
+    "bh_survivors": 0,
+    "candidates": 1,
+    "duplicates": 58,
+    "best_net_sharpe": -0.9091497234345376
+   }
+  ]
+ }
+}
