@@ -15,7 +15,7 @@ I built *sieve*, a research harness that runs such an agent under rigorous condi
 - statistics that correct for overlapping returns and for every trial ever run;
 - a sealed final test period that can be opened only once.
 
-Across more than 8,800 logged trials on US stocks and cryptocurrency, I found no evidence that the model beats random search. On stocks nothing survived validation, whether proposed by a model or drawn at random. In crypto, four frozen combinations passed a sealed final test, but the only one with significant excess return came from a random generator.
+Across the first 8,800 logged trials and a larger follow-up test on US stocks and cryptocurrency, the model beat fully random search in one market out of three, and about half of that edge came from knowing which data to use. On stocks nothing survived validation, whether proposed by a model or drawn at random. In crypto, four frozen combinations passed a sealed final test, but the only one with significant excess return came from a random generator.
 
 These results rest on ten years of stock data, and that data's final test period has now been used. This summer I will repeat the study on decades of older US data with a new sealed test period, use more than one family of models, and measure how much each safeguard matters. The output will be an extended paper, a conference submission, and a presentation at the Brandeis URCC Symposium.
 
@@ -46,12 +46,12 @@ The project matters for two audiences:
   - 930 crypto perpetual futures with funding payments.
 - **Findings so far.**
   1. **US stocks.** No signal from any generator survived validation on 2022–23. Pass rates on the in-sample screen say little: two runs of the same model passed 1.5% and 8.7% of the time, two thirds of its proposals nearly repeated one it had already tried, and without those repeats it cannot be told apart from random search. A smaller model passed more often, but none of its candidates survived.
-  2. **Crypto.** Four combinations of signals were frozen and each was tested once on a sealed holdout. All four passed the rule written beforehand, but only one had significant excess return over the market and stayed profitable at $20 million, and it came from random search that used the model's own mix of data fields, in one of three random seeds. It holds up when tokens that track stocks and commodities are removed. None of the four passes the strictest correction for the number of trials.
+  2. **Crypto.** Four combinations of signals were frozen and each was tested once on a sealed holdout. All four passed the rule written beforehand, but only one had significant excess return over the market and stayed profitable at $20 million, and it came from random search guided by the data fields of an early pilot, in one of three random seeds. In a larger test designed in advance, 40 runs of the model on perpetual futures found more validated signals than fully random search (2.6 against 1.6 per run, p = 0.007). About half of that gap closed when random search used the model's own mix of data fields, and the rest was not significant. On spot the model had no advantage. The model's training data cover the validation years, so part of its edge may be memory. It holds up when tokens that track stocks and commodities are removed. None of the four passes the strictest correction for the number of trials.
   3. **NVIDIA's evaluator.** Its significance test accepts 71% of the 280 price-and-volume formulas I ran through it, including most of the random ones.
   4. **Memorized history.** The 2024–26 stock holdout was opened once, in December 2026, to test whether models profit from history they saw in training. The main test narrowly passed (p = 0.049), but the control tests point to one model's results in one six-month window and not to memory.
   5. **Statistical power.** With two years of validation data and six candidates, a signal needs a Sharpe ratio near 2.1 to be confirmed reliably. Published anomalies earn about 0.3 to 0.6 after costs, so the stock result is weak evidence against small true effects.
 
-| Market | LLM (Nemotron Ultra) | Random, uniform fields | Random, LLM's field mix |
+| Market | LLM (Nemotron Ultra) | Random, uniform fields | Random, pilot's field mix |
 |---|---|---|---|
 | US stocks | 5.1% (0 of 4) | 6.5% (0 of 28) | 9.9% (0 of 26) |
 | Crypto spot | 0.0% (0 of 0) | 1.2% (0 of 7) | 1.7% (3 of 10) |

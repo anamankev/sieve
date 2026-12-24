@@ -103,7 +103,7 @@ def own(workers: int) -> None:
     with ThreadPoolExecutor(workers) as ex:
         runs = list(ex.map(own_run, todo))
         list(ex.map(validate, runs))
-    out = {}
+    out: dict[str, object] = {}
     for d in DATASETS:
         llm = [outcomes(run_path(*j[:3])) for j in jobs("llm") if j[0] == d]
         rnd = [outcomes(r) for r, (dd, _) in zip(runs, todo, strict=True) if dd == d]
