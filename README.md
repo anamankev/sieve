@@ -15,13 +15,13 @@ Original design and acceptance tests: [docs/design.md](docs/design.md). Later ch
 
 The main test counts signals that pass validation per 200-trial search, for the model (Nemotron 3 Ultra) and for random search.
 
-- **Crypto perpetuals:** the model beats uniform random search, 2.60 against 1.57 (difference 1.03, 95% interval 0.32 to 1.74, p = 0.007). It does not beat random search guided by an early pilot (3.13, p = 0.15).
+- **Crypto perpetuals:** the model beats uniform random search, 2.60 against 1.57 (difference 1.03, 95% interval 0.32 to 1.74, p = 0.007). It does not beat random search guided by an early pilot whose theme the researcher wrote (3.13, p = 0.15).
 - **Same data fields:** inconclusive. Random search with the model's own field mix, added after seeing the first result, averages 2.06 (difference 0.54, 95% interval -0.17 to 1.25, p = 0.13).
 - **Crypto spot:** the model does not beat random search (0.20 against 0.39, p = 0.13).
 - **Unstable:** by validation quarter, computed afterwards, the perpetuals edge is 0.79, -0.17, -0.49 and 1.34.
 - **Possible recall:** the model's training data cover the validation period, so the edge may partly be memory.
 
-Paper: [short version](docs/paper/pdf/paper_acl.pdf), [full version](docs/paper/pdf/paper_arxiv.pdf).
+Paper: [full version](docs/paper/pdf/paper_arxiv.pdf).
 
 ## What is running
 
