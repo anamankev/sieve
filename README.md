@@ -6,7 +6,9 @@ The agent loop is derived from NVIDIA's [Quantitative Signal Discovery Agent](ht
 
 ## Result
 
-One search is 200 trial formulas. The table shows how many signals per search pass validation: one-sided p ≤ 0.05 and a positive Sharpe ratio after costs. The model is Nemotron 3 Ultra.
+**The model beats uniform random search on one market by one measure, and that edge does not hold up under stricter counting.**
+
+One search is 200 trial formulas. The table shows how many signals per search pass validation: one-sided p ≤ 0.05, not corrected for multiple testing, and a positive Sharpe ratio after costs. The model is Nemotron 3 Ultra.
 
 | Search | Crypto perpetuals | p against model | Crypto spot | p against model |
 |---|---|---|---|---|
@@ -16,6 +18,7 @@ One search is 200 trial formulas. The table shows how many signals per search pa
 | Random, mix from an early pilot | 3.13 (200) | 0.15 | 0.54 (200) | 0.016 |
 
 - On perpetuals the model beats uniform random search by 1.03 signals per search (95% interval 0.32 to 1.74). This was the one primary comparison, registered before the runs.
+- With false-discovery control, a secondary outcome registered in advance, that edge is not significant: 2.75 against 2.05 (p = 0.08). The pilot row then beats the model, 3.77 against 2.75 (p = 0.013).
 - Against random search with the model's own mix of data, the difference is 0.54 (95% interval -0.17 to 1.25), which is inconclusive. This comparison was added after the first result was known.
 - The pilot's theme was written by the researcher, so that row is not a test of the model's choice of data.
 - On spot the model does not beat any random search.
