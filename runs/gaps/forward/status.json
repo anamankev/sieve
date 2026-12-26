@@ -1,5 +1,12 @@
 {
-  "signals": 0,
+  "signals": 3,
   "scored": 0,
-  "status": "waiting for the first signal"
+  "max_z_revision": 0.0,
+  "running": {
+    "mean": NaN,
+    "t": NaN,
+    "p_one_sided": NaN,
+    "n": 0
+  },
+  "status": "tracking: the running numbers are descriptive"
 }
