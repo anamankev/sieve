@@ -10,7 +10,7 @@ runs/
 .env
 .DS_Store
 .env.*
-# LaTeX build files and the downloaded ACL style
+# LaTeX build files
 docs/paper/*.aux
 docs/paper/*.bbl
 docs/paper/*.blg
@@ -18,5 +18,3 @@ docs/paper/*.fdb_latexmk
 docs/paper/*.fls
 docs/paper/*.log
 docs/paper/*.out
-docs/paper/acl.sty
-docs/paper/acl_natbib.bst

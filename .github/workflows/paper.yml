@@ -11,30 +11,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch the ACL style files (acl-org/acl-style-files)
-        run: |
-          for f in acl.sty acl_natbib.bst; do
-            curl -fsSL "https://raw.githubusercontent.com/acl-org/acl-style-files/master/$f" -o "docs/paper/$f"
-          done
       - uses: xu-cheng/latex-action@v3
         with:
-          root_file: |
-            main.tex
-            acl.tex
-            grant_proposal.tex
+          root_file: main.tex
           working_directory: docs/paper
           latexmk_use_pdflatex: true
       - name: Fail on undefined citations or references
         run: |
           # not `! grep`: bash -e ignores the status of a negated command, so it never failed
-          if grep -E '(Citation|Reference) .* undefined|undefined (references|citations)' docs/paper/main.log docs/paper/acl.log; then exit 1; fi
-          grep -h 'Output written' docs/paper/main.log docs/paper/acl.log
+          if grep -E '(Citation|Reference) .* undefined|undefined (references|citations)' docs/paper/main.log; then exit 1; fi
+          grep -h 'Output written' docs/paper/main.log
       - name: Render page images for layout review
         run: |
           sudo apt-get install -y -qq poppler-utils >/dev/null
           mkdir -p pages
           pdftoppm -r 70 -png docs/paper/main.pdf pages/main
-          pdftoppm -r 70 -png docs/paper/acl.pdf pages/acl
       - uses: actions/upload-artifact@v4
         with:
           name: pages
@@ -42,7 +33,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: paper
-          path: |
-            docs/paper/main.pdf
-            docs/paper/acl.pdf
-            docs/paper/grant_proposal.pdf
+          path: docs/paper/main.pdf
