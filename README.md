@@ -35,7 +35,7 @@ The [paper](docs/paper/pdf/paper_arxiv.pdf) has the methods, the US stock result
 ## Tests in progress
 
 - **Forward test** (decision 49): signals frozen on 2026-12-23, scored on data from 2026-12-25 to 2027-12-24.
-- **Century test** (decision 50): the same comparison on US industry portfolios in 11 periods from 1927 to 2026. The uniform random searches are done. The model searches have not started, because the model's free endpoint is down. No result has been computed.
+- **Century test** (decisions 50 and 53): a language model against random search on US industry portfolios in 11 periods from 1927 to 2026. It uses a smaller model, Nemotron 3.5 Super, because Nemotron 3 Ultra stopped answering on the free endpoint before any of its searches ran. The uniform random searches are done. No result has been computed.
 
 ## How it works
 

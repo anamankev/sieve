@@ -1,4 +1,4 @@
-"""Decision 50: the industry panels' timing and the across-era test. Synthetic data only."""
+"""Decisions 50 and 53: the industry panels' timing and the across-era test. Synthetic data only."""
 
 import datetime as dt
 import itertools
@@ -150,9 +150,51 @@ def test_sign_flip_is_exact_and_its_interval_agrees() -> None:
         assert (et.sign_flip_p(d) <= et.ALPHA) == (lo > 0 or hi < 0)
 
 
+def finish(rounds: int, extra_eras: int = 0) -> None:
+    """Fake finished LLM searches: `rounds` in every era, then one more in the first eras only."""
+    for k, tag in enumerate(et.TAGS["llm"]):
+        for era in et.ERAS[: len(et.ERAS) if k < rounds else extra_eras if k == rounds else 0]:
+            run = et.run_path("llm", era, tag)
+            (run / "registry").mkdir(parents=True)
+            (run / "candidates.json").write_text("[]")
+            (run / "registry" / "trials.jsonl").write_text('{"period": "dev"}\n' * et.TRIALS)
+
+
+BEFORE, AFTER = et.DEADLINE, et.DEADLINE + dt.timedelta(1)
+
+
+@pytest.mark.parametrize(
+    ("rounds", "today", "used"),
+    [(16, BEFORE, 16), (15, BEFORE, None), (15, AFTER, 15), (8, AFTER, 8), (7, AFTER, None)],
+)
+def test_only_complete_rounds_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rounds: int, today: dt.date, used: int | None
+) -> None:
+    monkeypatch.setattr(et, "ROOT", tmp_path)
+    finish(rounds, extra_eras=5)
+    if used is None:
+        with pytest.raises(SystemExit, match="not enough"):
+            et.rounds_to_use(today)
+    else:
+        assert et.rounds_to_use(today) == et.TAGS["llm"][:used]
+
+
 def test_analysis_refuses_until_every_search_is_finished(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(et, "ROOT", tmp_path)
+    with pytest.raises(SystemExit, match="not enough"):
+        et.analyze(1)
+    finish(16)
     with pytest.raises(SystemExit, match="not finished"):
         et.analyze(1)
+
+
+def test_a_different_served_model_stops_the_searches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(et, "ROOT", tmp_path)
+    monkeypatch.setattr(et, "other_model_served", lambda: True)
+    monkeypatch.setattr(et.subprocess, "run", lambda *a, **k: pytest.fail("a search was started"))
+    et.search(("llm", "industry01", "e01"))
+    assert (tmp_path / "STOP").exists()
