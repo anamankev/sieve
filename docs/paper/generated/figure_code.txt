@@ -1,0 +1,27 @@
+def fig_capacity(plt, root: Path, out: Path) -> None:
+    combos = [("crypto-random-matched", "Spot,\nrandom matched", BLACK, "o", "-"),
+              ("perp-llm-rerun", "Perpetual,\nlanguage model", BLUE, "s", "-"),
+              ("perp-random-uniform", "Perpetual,\nrandom uniform", GREY, "^", "-"),
+              ("perp-random-matched", "Perpetual,\nrandom matched", DARK_GREY, "D", "--")]
+    fig, ax = plt.subplots(figsize=(3.03, 2.35))
+    for d, label, color, marker, ls in combos:
+        f = root / d / "holdout.json"
+        if not f.exists():
+            continue
+        cap = json.loads(f.read_text())["capacity_net_sharpe"]
+        xs = sorted(cap, key=float)
+        ys = [cap[x] for x in xs]
+        ax.plot([float(x) / 1e6 for x in xs], ys, color=color, marker=marker, ls=ls, ms=4, lw=1.4)
+        dy = 3 if d == "perp-random-uniform" else 0
+        ax.annotate(label, (float(xs[-1]) / 1e6, ys[-1]), xytext=(9, dy), va="center",
+                    textcoords="offset points", fontsize=7, linespacing=1.0,
+                    annotation_clip=False)
+    ax.axhline(0, color=BLACK, lw=0.7)
+    ax.set_xscale("log")
+    ax.set_xticks([0.2, 1, 5, 20], ["0.2", "1", "5", "20"])
+    ax.minorticks_off()
+    ax.set_xlabel("Capital ($ million, log scale)".replace("$", "\\$"))
+    ax.set_ylabel("Holdout net Sharpe ratio")
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out / "fig_capacity.pdf", metadata=NO_DATE)
+    plt.close(fig)

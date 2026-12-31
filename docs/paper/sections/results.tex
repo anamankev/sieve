@@ -1,0 +1,30 @@
+\section{Main Results}\label{sec:results}
+\subsection{Does the model find more signals?}\label{sec:confirm}
+On perpetual futures it does. The model's searches produce 2.60 validated signals on average and uniform random searches 1.57 (Table~\ref{tab:confirm}). The difference of 1.03 signals per search has a 95\% interval from 0.32 to 1.74 and a permutation $p$-value of 0.007. The primary test therefore rejects the hypothesis that the two generators find equally many signals.
+
+\input{sections/floats/tab-confirm}
+
+On crypto spot the result does not repeat. The model finds 0.20 validated signals per search and uniform random search 0.39. The difference is not significant ($p=0.13$), but the model also finds fewer than each of the other two forms of random search, significantly so against the pilot-matched form ($p=0.016$).
+
+\input{sections/floats/tab-examples}
+
+Table~\ref{tab:examples} shows what these signals look like. The model's formulas combine recognizable ideas, such as short-term reversal scaled by volatility or lagged funding in liquid contracts. The random formulas are often simpler and rely on the share of volume initiated by buyers and on funding.
+
+\subsection{Formula skill or choice of data?}
+Random search with the model's own mix of fields finds 2.06 validated signals per search. Choosing the same data therefore closes 0.49 of the 1.03 gap. The remaining 0.54 is what the model's way of combining fields could contribute, including its use of longer formulas, and it is not significant ($p=0.13$). Nor can we conclude that it is zero. Before the test we had set a margin of one signal per search within which two generators would be called equivalent, and the 90\% interval, from $-0.05$ to 1.13, extends just past it. We added this comparison after seeing the primary result.
+
+Pilot-matched random search finds 3.13 signals, more than the model, although the difference is not significant ($p=0.15$). Funding accounts for 58\% of the field weights in that form and for 12\% in the model's runs. In this sample, a researcher's hint about which data to use did at least as well as the model.
+
+\subsection{Correcting for multiple testing}
+The model's advantage is weaker once the number of tests is taken into account. With false-discovery control the model has 2.75 survivors per search and uniform random search 2.05. The difference of 0.70 is not significant ($p=0.08$, 95\% interval $-0.08$ to 1.49). Random search with the model's field mix has 2.66 survivors ($p=0.81$), and pilot-matched search has 3.77, significantly more than the model ($p=0.013$). Part of the primary result reflects volume, since the model sends 8.45 candidates per search to validation and uniform random search sends 6.01.
+
+\subsection{Are the model's signals more profitable?}\label{sec:economic}
+They are not. Among signals validated at the 5\% level on perpetual futures, those of the model earn 26.1\% a year after costs with a volatility of 32.4\%, and those of uniform random search earn 26.2\% with a volatility of 33.2\% (Table~\ref{tab:cutoffs}). The mean net Sharpe ratio is 0.80 in both cases. We specified this comparison after seeing the primary result. These figures are for portfolios with gross exposure of twice capital, and they overstate what an investor could expect, because the signals were selected on the same period. The model's advantage lies in the number of signals and not in their quality.
+
+\input{sections/floats/tab-cutoffs}
+
+Table~\ref{tab:decay} follows every candidate from development to validation. In all three markets and for every generator, the mean net Sharpe ratio is positive in development and negative in validation. The model's candidates on perpetual futures fall from 0.59 to $-0.36$, and 45\% of them are profitable in the second period. Some decline must be expected, because candidates are chosen for their development performance, and market conditions also changed. For comparison, \citet{mclean2016does} report that published equity predictors lose 26\% of their return after the original sample ends. Our candidates lose more than all of it.
+
+\input{sections/floats/tab-decay}
+
+\input{sections/ablation}

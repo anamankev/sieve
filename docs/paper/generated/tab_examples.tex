@@ -1,0 +1,12 @@
+\begin{tabular}{@{}llp{0.62\textwidth}rr@{}}
+\toprule
+Generator & Run & Formula & $p$ & Net SR \\
+\midrule
+Model & c01 & \texttt{-((CS\_\allowbreak Zscore((volatility * spread)) * Sign(TS\_\allowbreak Return(close, 10))))} & 0.015 & 0.16 \\
+Model & c02 & \texttt{CS\_\allowbreak Zscore((TS\_\allowbreak Zscore(TS\_\allowbreak Return(close, 20), 20) * CS\_\allowbreak Zscore((Inv(spread) * Inv(volatility)))))} & 0.006 & 0.18 \\
+Model & c04 & \texttt{Scale(CS\_\allowbreak Zscore((Delay(funding, 1) * CS\_\allowbreak Demean(Inv(Delay(spread, 1))))))} & $<$0.001 & 0.78 \\
+Random & c1001 & \texttt{Power(EMA(Decay\_\allowbreak Linear(taker\_\allowbreak buy\_\allowbreak ratio, 126), 10), 2)} & $<$0.001 & 1.02 \\
+Random & c1002 & \texttt{Power(Max(taker\_\allowbreak buy\_\allowbreak ratio, spread), 0.5)} & 0.049 & 0.97 \\
+Random & c1003 & \texttt{-((funding / Scale(taker\_\allowbreak buy\_\allowbreak ratio)))} & $<$0.001 & 1.29 \\
+\bottomrule
+\end{tabular}

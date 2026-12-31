@@ -1,0 +1,10 @@
+\section{Data}\label{sec:data}
+We study three markets (Table~\ref{tab:data}). The crypto spot panel contains 713 coins that have traded on Binance, including delisted ones. The perpetual panel contains 930 Binance USDT-margined contracts with their funding payments. On each day the tradable universe is the 100 most liquid instruments by trailing dollar volume among those with at least 90 days of history. The US equity panel combines consolidated daily prices, accounting data from the SEC Financial Statement Data Sets, and FINRA short-sale volume. Its universe is the 1,000 most liquid filers priced above \$5, and an accounting figure becomes usable on the trading day after its filing. Universes are formed each day from information available on that day.
+
+\input{sections/floats/tab-data}
+
+Each sample is divided into three consecutive periods. Generators search in the development period, each candidate is scored once in the validation period, and the holdout is reserved for a final test. In every market, about one month separates consecutive periods.
+
+\input{sections/floats/tab-summary}
+
+Table~\ref{tab:summary} describes the formulas that the generators propose. On US equities the mean development $t$-statistic lies between 0.23 and 0.38 for every generator, and the median formula loses money after costs. In crypto the $t$-statistics are more dispersed, with standard deviations between 2.2 and 3.3 against 1.6 to 2.0 on equities, so large values are common even among random formulas. The median model formula on perpetual futures trades 23.6\% of capital each day, counted one way, which is about 12\% of a portfolio whose gross exposure is twice capital. The median uniform random formula trades 11.5\%. Annual trading costs are 33.1\% of capital against 15.7\%.

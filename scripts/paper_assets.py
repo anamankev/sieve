@@ -28,7 +28,7 @@ ARMS = {
     "llm-rerun": "LLM (Nemotron Ultra)",
     "llm-rerun-lightning": "LLM (Nemotron Lightning)",
     "random-uniform": "Random, uniform fields",
-    "random-matched": "Random, matched fields",
+    "random-matched": "Random, pilot-matched",
 }
 REPLICATE_TAGS = ("", "s2", "s3", "r2")
 Z95 = 1.959963984540054
@@ -54,6 +54,16 @@ def trials(run: Path) -> list[dict]:
 
 def t5(r: dict) -> float:
     return float(r["ic"][str(research.PRIMARY_HORIZON)]["nw_t"])
+
+
+def ranked_t(rows: list[dict]) -> list[float]:
+    """t-statistics of the trials that rank assets well enough to form a portfolio (decision 56).
+
+    A constant formula such as Sign(spread) ranks nothing: its ICs are rounding error, whose
+    t-statistic can be any size. Such trials have no net Sharpe ratio and never pass the gate.
+    """
+    return [t5(r) for r in rows
+            if math.isfinite(t5(r)) and math.isfinite(float(r["backtest"]["sharpe_net"]))]
 
 
 def passes(r: dict) -> bool:
@@ -93,7 +103,7 @@ def arm_stats(dirs: list[Path]) -> dict:
         ku = sum(passes(r) and "duplicate_of" not in r for r in rows)
         reps.append({"dir": d.name, "n": len(rows), "pass": k, "dup": dup, "surv": s, "cand": c,
                      "n_new": len(rows) - dup, "pass_new": ku,
-                     "t": [t5(r) for r in rows if math.isfinite(t5(r))]})
+                     "t": ranked_t(rows)})
     n, k = sum(r["n"] for r in reps), sum(r["pass"] for r in reps)
     lo, hi = wilson(k, n)
     return {"reps": reps, "n": n, "pass": k, "rate": k / n if n else math.nan, "lo": lo,
@@ -145,11 +155,19 @@ def ablation_table(ds: str, res: dict) -> str:
 # One entity, one colour, in every figure: language models are blue, random search is grey.
 BLUE, NAVY, BLACK = "#2f6db5", "#12355b", "#111111"
 GREY, DARK_GREY, LIGHT_GREY = "#a3a3a3", "#6b6b6b", "#c9c9c9"
+NO_DATE = {"CreationDate": None}  # the same logs then give the same file, byte for byte
+STYLE = {
+    "font.size": 8, "font.family": "STIXGeneral", "mathtext.fontset": "stix",
+    "axes.labelsize": 8.5, "axes.linewidth": 0.7, "axes.axisbelow": True, "axes.grid": True,
+    "grid.color": "#e6e6e6", "grid.linewidth": 0.5, "xtick.direction": "in",
+    "ytick.direction": "in", "legend.fontsize": 8, "legend.edgecolor": "#999999",
+    "legend.fancybox": False, "legend.framealpha": 1.0, "patch.linewidth": 0.6,
+    "pdf.fonttype": 42}
 CLIP = 6.0  # end bins of the t-statistic histograms collect everything beyond this
 
 
 def pooled_t(arms: list[dict]) -> tuple[np.ndarray, int]:
-    """Finite t-statistics of several arms and their total number of trials."""
+    """t-statistics of several arms and their total number of trials."""
     return (np.concatenate([np.asarray(r["t"]) for a in arms for r in a["reps"]]),
             sum(a["n"] for a in arms))
 
@@ -186,7 +204,7 @@ def fig_t_distribution(plt, out: Path, allres: dict) -> None:
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=2, loc="upper center", frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.95), w_pad=0.8, h_pad=0.8)
-    fig.savefig(out / "fig_ic_t.pdf")
+    fig.savefig(out / "fig_ic_t.pdf", metadata=NO_DATE)
     plt.close(fig)
 
 
@@ -215,7 +233,7 @@ def fig_capacity(plt, root: Path, out: Path) -> None:
     ax.set_xlabel("Capital ($ million, log scale)".replace("$", "\\$"))
     ax.set_ylabel("Holdout net Sharpe ratio")
     fig.tight_layout(pad=0.3)
-    fig.savefig(out / "fig_capacity.pdf")
+    fig.savefig(out / "fig_capacity.pdf", metadata=NO_DATE)
     plt.close(fig)
 
 
@@ -261,7 +279,7 @@ def fig_cutoff(plt, root: Path, out: Path) -> None:
     right.set_xlabel(r"Memorization premium (IC $\times$100)")
     right.set_title("(b) Estimated premium, 90% interval", fontsize=9)
     fig.tight_layout(w_pad=1.2)
-    fig.savefig(out / "fig_cutoff.pdf")
+    fig.savefig(out / "fig_cutoff.pdf", metadata=NO_DATE)
     plt.close(fig)
 
 
@@ -271,13 +289,7 @@ def figures(root: Path, out: Path, allres: dict) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({
-        "font.size": 8, "font.family": "STIXGeneral", "mathtext.fontset": "stix",
-        "axes.labelsize": 8.5, "axes.linewidth": 0.7, "axes.axisbelow": True, "axes.grid": True,
-        "grid.color": "#e6e6e6", "grid.linewidth": 0.5, "xtick.direction": "in",
-        "ytick.direction": "in", "legend.fontsize": 8, "legend.edgecolor": "#999999",
-        "legend.fancybox": False, "legend.framealpha": 1.0, "patch.linewidth": 0.6,
-        "pdf.fonttype": 42})
+    plt.rcParams.update(STYLE)
     fig_t_distribution(plt, out, allres)
     fig_capacity(plt, root, out)
     fig_cutoff(plt, root, out)

@@ -1,6 +1,6 @@
 \begin{wtable}
 \centering\small
 \begin{adjustbox}{max width=\textwidth}\input{generated/tab_ablation_stocks}\end{adjustbox}
-\caption{Generator ablation on US equities, 460 development trials per run. Per-run rates are percentages. The column without duplicates gives the pass rate among trials not flagged as duplicates. Duplicates are proposals with absolute mean rank correlation of at least 0.9 with an earlier trial. Survivors are validation candidates that are Benjamini--Hochberg discoveries with positive net Sharpe ratios. The deflated Sharpe ratio of every run's best development trial is 0.00.}
+\caption{Development pass rates on US equities, with 460 trials per search. The unit of observation is one trial. Intervals are from \citet{wilson1927} at 95\%. Per-run rates are percentages. Duplicates are proposals whose ranks have an absolute correlation of at least 0.9 with an earlier trial. Survivors are candidates that pass false-discovery control in validation with a positive net Sharpe ratio. The deflated Sharpe ratio of the best trial in every run is 0.00.}
 \label{tab:ablation-stocks}
 \end{wtable}

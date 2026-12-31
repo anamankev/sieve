@@ -1,0 +1,30 @@
+\section{Robustness}\label{sec:robust}
+Each subsection below takes one assumption behind the primary result and asks what happens when it changes. The analyses of trading costs and validation cutoffs were specified after the primary result was known and before they were computed.
+
+\subsection{Trading costs}\label{sec:costsens}
+Table~\ref{tab:costs} and Figure~\ref{fig:costs} multiply every cost in Equation~(\ref{eq:cost}) by a common factor. On perpetual futures the model finds 1.46 more validated signals than uniform random search when trading is free, 1.03 more at our estimate, and 0.41 more at twice our estimate, where the 95\% interval runs from $-0.11$ to 0.93. The advantage over random search with the model's field mix also falls, from 0.86 to 0.11, and is not significant at any level.
+
+The reason is turnover. The model prefers signals that change quickly, and higher costs remove them first. The model's advantage is therefore greatest for a trader with cheap execution. On crypto spot the model finds fewer validated signals than uniform random search at every cost level, and the interval excludes zero at every level except our own estimate. Two qualifications apply. Candidates were selected at our estimated costs, so the columns for lower costs describe signals that had already passed at the higher cost. A common factor also cannot represent a market in which large orders are cheaper per unit than small ones.
+
+\input{sections/floats/fig-costs}
+
+\subsection{The validation cutoff}
+The primary outcome counts signals with a $p$-value of at most 0.05. Table~\ref{tab:cutoffs} varies this cutoff. The difference from uniform random search is 0.65 at a cutoff of 0.025, where the interval excludes zero, and 0.43 at 0.01 and 0.31 at 0.005, where it does not. The excess rejection reported in Section~\ref{sec:method} does not explain the primary result, because the 2.5\% test has a true size of about 4\% and still finds a difference. The advantage does, however, consist largely of signals with moderate $p$-values. Against random search with the model's field mix, the difference is close to zero at both of the strictest cutoffs.
+
+\subsection{Stability over time}
+The validation period on perpetual futures covers 17 months, and the model's advantage is not steady within it. When it is divided into four equal parts, the difference from uniform random search is 0.79, $-0.17$, $-0.49$, and 1.34 signals per search. The primary test treats the period as given and measures only the variation between searches. When we also resample blocks of calendar days, the sum of the ICs of the model's candidates exceeds that of uniform random search by 10\%, with a 95\% interval from $-27\%$ to 47\%. Both calculations were made after the primary result was known.
+
+The model's pre-training data extend to September 2025 \citep{nvidia2026nemotronultra}, past the end of the validation period, so recall could also contribute to its advantage. Data from after the model was trained remove recall of the scored period, but they also come from a different market, so they cannot isolate its effect. We froze every candidate of the confirmatory test on December 23, 2026, and will score them on data from December 25, 2026 to December 24, 2027. The test has little power. With a year of data it detects, with 80\% probability, only an advantage of about 59\% of the total IC of uniform random search, against the 10\% we estimate on validation data.
+
+\subsection{The crypto holdout}\label{sec:holdout}
+Four combinations of surviving signals from the earlier crypto runs were frozen and scored on the holdout. The rule, set in advance, required a one-sided $p$-value below 0.0125, which corrects for four tests, and a positive net Sharpe ratio. Table~\ref{tab:holdout} shows that all four combinations pass, including one with a net Sharpe ratio of only 0.18.
+
+\input{sections/floats/tab-holdout}
+
+Only the spot combination earns a significant return beyond the crypto market and Bitcoin, and it came from random search guided by a pilot. Its alpha is 65.5\% a year with a $t$-statistic of 2.57, and about half of its Sharpe ratio remains at \$20 million of capital (Figure~\ref{fig:capacity}). All three of its signals come from one of three random seeds, and the other two seeds produced no survivors. Its formulas, listed in Appendix~\ref{app:combos}, have no evident economic interpretation beyond an effect of the worst daily return in the past 63 days. The model's combination on perpetual futures has a net Sharpe ratio of 0.97 and an insignificant alpha ($t=1.46$). The deflated Sharpe ratio is close to zero for all four. This is a demanding standard here, because the best of 200 random trials in crypto is expected to have an annual Sharpe ratio of at least 2.8.
+
+\input{sections/floats/fig-capacity}
+
+After the holdout was read, we found that the crypto universes had come to include tokens on stocks, metals, and oil. They account for 1.5\% of asset-days in the spot holdout and 7.1\% in the perpetual holdout. We scored the four frozen combinations a second time without them, under an exclusion rule written before the new results were seen (Table~\ref{tab:cryptoonly}). The spot result does not change. The model's combination loses about half of its net Sharpe ratio, which falls to 0.50. Because the same period had already been read once, this second reading is a robustness check and not new evidence.
+
+\input{sections/floats/tab-cryptoonly}

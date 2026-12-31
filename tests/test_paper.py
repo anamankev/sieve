@@ -15,5 +15,5 @@ def test_operator_table_matches_the_language() -> None:
     table = text[text.index("Class & Operators") : text.index("\\label{tab:ops}")]
     named = {n.upper() for n in re.findall(r"\\texttt\{(\w+)\}", table)}
     assert named == {k.upper() for k in dsl.OPERATORS} | {f.upper() for f in dsl.FIELDS}
-    body = (SECTIONS / "body.tex").read_text(encoding="utf-8")
-    assert f"small language of {len(dsl.OPERATORS)} elementwise" in body
+    body = (SECTIONS / "method.tex").read_text(encoding="utf-8")
+    assert f"a formula built from {len(dsl.OPERATORS)} operators" in body

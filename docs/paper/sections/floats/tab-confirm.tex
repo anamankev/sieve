@@ -9,11 +9,11 @@ Generator & Runs & Validated & LLM minus random [95\% CI] & $p$ & Runs & Validat
 \midrule
 LLM (Nemotron Ultra) & 40 & 2.60 & & & 20 & 0.20 & & \\
 Random, uniform fields & 200 & 1.57 & $1.03$ [$0.32$, $1.74$] & 0.007 & 200 & 0.39 & $-0.18$ [$-0.39$, $0.02$] & 0.13 \\
-Random, matched to pilot & 200 & 3.13 & $-0.53$ [$-1.25$, $0.19$] & 0.15 & 200 & 0.54 & $-0.34$ [$-0.55$, $-0.13$] & 0.016 \\
+Random, pilot-matched & 200 & 3.13 & $-0.53$ [$-1.25$, $0.19$] & 0.15 & 200 & 0.54 & $-0.34$ [$-0.55$, $-0.13$] & 0.016 \\
 Random, model's field mix$^{*}$ & 200 & 2.06 & $0.54$ [$-0.17$, $1.25$] & 0.13 & 200 & 0.33 & $-0.13$ [$-0.33$, $0.07$] & 0.26 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Confirmatory test. Validated is the mean number of candidates per 200-trial run with one-sided validation $p\le 0.05$, not corrected for multiple testing, and a positive net Sharpe ratio. The primary comparison is the model against uniform fields on perpetual futures; the rest are secondary. Intervals are Welch, $p$-values are from studentized permutation tests. $^{*}$Added after the other results were seen.}
+\caption{Validated signals per search. The unit of observation is one complete search of 200 trials. Validated is the mean number of candidates per search with a one-sided validation $p$-value of at most 0.05, not corrected for multiple testing, and a positive net Sharpe ratio. Intervals are from Welch's method and $p$-values from two-sided studentized permutation tests. The primary comparison is the model against uniform fields on perpetual futures. $^{*}$Added after the other results were seen.}
 \label{tab:confirm}
 \end{wtable}

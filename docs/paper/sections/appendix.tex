@@ -23,7 +23,7 @@ Fields, equities & \texttt{turnover}, \texttt{mktcap}, \texttt{book\_to\_market}
 Accounting fields come from 10-K and 10-Q filings and become usable on the trading day after filing; a filing older than about fifteen months no longer counts. Standardized unexpected earnings is the change in quarterly earnings per share from a year earlier divided by the standard deviation of the eight preceding such changes, scaled by price when fewer than four changes exist. The short-volume ratio is FINRA's daily short volume divided by total reported volume, lagged one session and carried forward for at most five sessions.
 
 \section{The Prompt}\label{app:prompt}
-Each iteration sends the model a system message, an operator reference, the field list with one-line descriptions, a summary of its own past trials, and a request for five new formulas with a one-sentence hypothesis each. The system message reads: ``You are a quantitative researcher designing daily cross-sectional trading signals. A higher signal value means you expect a higher return over the next week relative to the other assets in the universe. You never see data, only aggregate scores of your past formulas.'' The trial summary contains, for the twelve past formulas with the highest net Sharpe ratios, the development mean IC at horizons of one, five, and 21 days rounded to four decimals, the five-day IC $t$-statistic and the gross and net Sharpe ratios rounded to two, and the daily turnover rounded to three. It lists the eight most recent rejections with the reason for each, including the formula a proposal duplicated, and it names the fields the model has used most often. A guard rejects any prompt that exceeds 12,000 characters or 600 numbers, or that carries a number with more than four decimals, so that no price or return series can reach the model. Replies that fail to parse are returned to the model with the parser's error message.
+Each iteration sends the model a system message, an operator reference, the field list with one-line descriptions, a summary of its own past trials, and a request for five new formulas with a one-sentence hypothesis each. The system message reads: ``You are a quantitative researcher designing daily cross-sectional trading signals. A higher signal value means you expect a higher return over the next week relative to the other assets in the universe. You never see data, only aggregate scores of your past formulas.'' The request names the market, for example the 100 most traded Binance perpetual futures, states the rule of the development gate, and gives a theme, which in the confirmatory runs was ``any economically motivated price, volume, liquidity or risk effect that survives trading costs.'' The sampling temperature was 0.8. The trial summary contains, for the twelve past formulas with the highest net Sharpe ratios, the development mean IC at horizons of one, five, and 21 days rounded to four decimals, the five-day IC $t$-statistic and the gross and net Sharpe ratios rounded to two, and the daily turnover rounded to three. It lists the eight most recent rejections with the reason for each, including the formula a proposal duplicated, and it names the fields the model has used most often. A guard rejects any prompt that exceeds 12,000 characters or 600 numbers, or that carries a number with more than four decimals, so that no price or return series can reach the model. Replies that fail to parse are returned to the model with the parser's error message.
 
 \section{Decision Log}\label{app:decisions}
 Table~\ref{tab:decisions} summarizes the entries of the decision log that bear on the results. The log records the reason for each decision and the alternative rejected, and the full log is part of the code release.
@@ -38,23 +38,29 @@ Entry & Date & Decision \\
 16 & 2026-12-12 & Crypto splits with 31-day embargoes between development, validation, and holdout. \\
 17 & 2026-12-12 & Liquidity-scaled equity half-spread replaces range-based estimators, which charged Apple 40 basis points; made after development results were seen. \\
 19 & 2026-12-12 & Duplicate rejection at absolute rank correlation 0.9; duplicates still count as trials. \\
-21 & 2026-12-12 & Generator ablation specified before any random run: same loop, gate, duplicate control, and logging; separate false-discovery families. \\
-22 & 2026-12-13 & Fresh LLM arm on the final configuration with the same trial budget as the random arms; decided after the random arms had been validated. \\
+21 & 2026-12-12 & Generator ablation specified before any random run: same loop, gate, duplicate control, and logging; separate false-discovery corrections. \\
+22 & 2026-12-13 & Fresh language-model runs on the final configuration with the same trial budget as random search; decided after the random generators had been validated. \\
 23 & 2026-12-13 & Reproduction of NVIDIA's evaluator from its source code, used only to measure its acceptance rate. \\
-24 & 2026-12-13 & Crypto ablation specified before any run: three arms per market, 200 trials each. \\
+24 & 2026-12-13 & Crypto ablation specified before any run: three generators per market, 200 trials each. \\
 25 & 2026-12-13 & Crypto holdout rule specified before opening: one-sided $p<0.0125$ and positive net Sharpe ratio. \\
 26 & 2026-12-15 & Replications specified before any replicate ran; cost of a trade capped at its notional after the impact error was found; corrected re-scoring of opened runs. \\
-28 & 2026-12-16 & Training-cutoff test specified before any search ran: holdout windows by model cutoff, difference-in-differences primary test, one-sided $p<0.05$, placebo, random-arm and fixed-effects contrasts. \\
+28 & 2026-12-16 & Training-cutoff test specified before either model's search ran, with existing random searches as controls: holdout windows by model cutoff, difference-in-differences primary test, one-sided $p<0.05$, placebo, random-search and fixed-effects contrasts. \\
 29 & 2026-12-16 & Gemma~3 withdrawn by its provider; test reduced to Gemma~4 against Nemotron~3.5 before any Gemma output existed. \\
 30 & 2026-12-16 & Gemma~4 26B-A4B replaces the 31B model, chosen on response rates alone, before any holdout data were read. \\
 31 & 2026-12-20 & Equity holdout opened once for the training-cutoff test; results reported as specified. \\
 41 & 2026-12-22 & Robustness check specified before any result: the four frozen crypto combinations re-scored once without tokens on stocks, funds, metals, and oil. \\
 43 & 2026-12-22 & Equity replications amended before any ran: a new copy of the price data, and pass rates compared both with and without near-duplicates. \\
 46 & 2026-12-22 & Confirmatory test specified before any of its runs: validated candidates per run, language model against uniform random search on perpetual futures, studentized permutation test. \\
-47 & 2026-12-23 & After that result, the matched arm was found to copy pilots run under our own themes; a random arm with the model's field mix specified before it ran. \\
+47 & 2026-12-23 & After that result, the pilot-matched generator was found to copy pilots run under our own themes; random search with the model's field mix specified before it ran. \\
 49 & 2026-12-23 & All candidates of the confirmatory test frozen for one scoring on data from December 25, 2026 to December 24, 2027. \\
 50 & 2026-12-23 & Century test specified before any formula was scored on its data: language model against uniform random search on 49 industry portfolios in eleven periods, exact sign-flip test. \\
 53 & 2026-12-26 & Nemotron~3.5 Super replaces Nemotron~3 Ultra in the century test, before any language-model search of that test ran. \\
+55 & 2026-12-30 & Trading-cost sensitivity and summary statistics specified after the primary result and before they were computed. \\
+56 & 2026-12-30 & Figure~\ref{fig:ict} corrected: formulas that rank no assets are left out of the $t$-statistics. \\
+57 & 2026-12-30 & Comparison of candidates in development and validation specified before it was computed. \\
+58 & 2026-12-30 & Stricter validation cutoffs and profitability of validated signals specified before they were computed. \\
+59 & 2026-12-30 & Simulated size of the validation test, and the rule that selects the example formulas. \\
+60 & 2026-12-30 & Difference in formula depth between the generators disclosed after a review of the text against the code. \\
 \bottomrule
 \end{tabular}
 \caption{Decision log entries relevant to the results.}
@@ -62,7 +68,7 @@ Entry & Date & Decision \\
 \end{wtable}
 
 \section{Frozen Combinations}\label{app:combos}
-Table~\ref{tab:combos} lists the frozen crypto combinations that were tested on the holdout. In the spot combination, the second formula reduces to the daily return minus its 252-day covariance with dollar volume, because its first term is constant and its conditional almost always selects \texttt{returns}; since that covariance is measured in dollars, it dominates the ranking. The third formula measures how irregularly a coin's liquidity troughs recur. The perpetual LLM combination is a volatility-scaled order-flow imbalance, the matched one draws on the taker-buy ratio, funding, basis, and returns, and the uniform one combines the taker-buy ratio with lagged volatility, price levels, basis, and trade counts and contains no funding term.
+Table~\ref{tab:combos} lists the frozen crypto combinations that were tested on the holdout. In the spot combination, the second formula reduces to the daily return minus its 252-day covariance with dollar volume, because its first term is constant and its conditional almost always selects \texttt{returns}; since that covariance is measured in dollars, it dominates the ranking. The third formula measures how irregularly a coin's liquidity troughs recur. The perpetual LLM combination is a volatility-scaled order-flow imbalance, the pilot-matched one draws on the taker-buy ratio, funding, basis, and returns, and the uniform one combines the taker-buy ratio with lagged volatility, price levels, basis, and trade counts and contains no funding term.
 
 \begin{wtable}
 \centering\footnotesize
@@ -90,3 +96,57 @@ Perpetual, random matched & 0.455 & \texttt{TS\_Min(TS\_Cov(TS\_Sum(returns, 126
 \caption{Frozen crypto combinations tested on the holdout, with weights proportional to validation $t$-statistics.}
 \label{tab:combos}
 \end{wtable}
+
+\section{Changes Made During the Study}\label{app:changes}
+Table~\ref{tab:changes} lists the changes that could affect how the results are read. Each is dated in the decision log.
+
+\begin{wtable}
+\centering\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.58\textwidth}@{}}
+\toprule
+Change & Effect \\
+\midrule
+The equity half-spread replaced estimators based on daily price ranges \citep{corwin2012simple,abdi2017simple}, after development results had been seen. & The estimators put the spread of Apple stock near 40 basis points in 2019. Such estimators are biased upward when true spreads are small \citep{jahanparvar2023low} and can track them poorly \citep{ardia2024efficient}. \\
+Duplicate control was added after the agent was seen to repeat itself. & The early equity log of 460 trials mixes both settings. It does not enter the comparison of generators in Table~\ref{tab:ablation-stocks}, but it supplies the field frequencies of pilot-matched search on equities and 126 of the 280 formulas in Section~\ref{sec:nvidia}. \\
+The cost of a trade was capped at its own value after the perpetual holdout had been read. & Without the cap, a few contracts being delisted were charged hundreds of times their position value in one day. Nine validation records were affected, seven of them discoveries, of which four survive under the corrected cost. The perpetual combinations were frozen before the correction and were not selected again. \\
+Equity replications used a new download of the same price history, because the first was no longer accessible. & Scoring all 1,380 trials of the first runs on the new copy changes one gate decision and no conclusion. \\
+The models of the memorization test were changed twice for reasons of availability, before the holdout was read. & The test has two models instead of three, and a smaller Gemma~4. The first five Gemma formulas were proposed with reasoning enabled and all others without it. \\
+NVIDIA's evaluator was applied to data that overlap the equity holdout from February 2024 to December 2025. & Its full-period statistics include part of the holdout. No figure for the holdout alone was computed. \\
+The language-model runs of Table~\ref{tab:ablation-stocks} were specified after the random runs had been validated. & The comparison in that table is not blind to the random results. \\
+\bottomrule
+\end{tabular}
+\caption{Changes made during the study and their effects.}
+\label{tab:changes}
+\end{wtable}
+
+\section{Replication}\label{app:replication}
+The code is at \url{https://github.com/anamankev/sieve}, and the logs are on its \texttt{research-runs} branch. The random searches of the confirmatory test are the exception: each is fixed by its seed and can be generated again, so the repository stores the validation result of every candidate, in \texttt{confirm\_candidates.csv}, instead of the full logs. Table~\ref{tab:replication} lists the source of each exhibit. Two scripts read the logs and write the tables and figures. Neither loads prices or scores a signal, so an exhibit can change only if a log changes. Running them twice gives files that are identical byte for byte. The file \texttt{inputs.sha256} records a checksum of every log used by the second script. That script also stops with an error if its results at the original costs and cutoff differ from those in Table~\ref{tab:confirm}. Tables marked as transcribed were typed from logged results, and \texttt{scripts/check\_numbers.py} compares their entries, and the main numbers quoted in the text, with the logs.
+
+\begin{wtable}
+\centering\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.60\textwidth}@{}}
+\toprule
+Exhibit & Source \\
+\midrule
+Figures~\ref{fig:ict}, \ref{fig:capacity}, \ref{fig:cutoff}; Tables~\ref{tab:ablation-stocks}, \ref{tab:ablation-crypto} & Built by \texttt{scripts/paper\_assets.py} from trial logs, validation records, and holdout reports \\
+Figure~\ref{fig:costs}; Tables~\ref{tab:summary}, \ref{tab:examples}, \ref{tab:cutoffs}, \ref{tab:decay}, \ref{tab:costs} & Built by \texttt{scripts/paper\_tables.py} from trial logs and validation records \\
+Tables~\ref{tab:confirm}, \ref{tab:holdout}, \ref{tab:cryptoonly}, \ref{tab:nvidia}, \ref{tab:cutoff}, \ref{tab:cutoff_tests} & Transcribed from logged results \\
+Table~\ref{tab:power} & Computed from the formula in Section~\ref{sec:equities} \\
+\bottomrule
+\end{tabular}
+\caption{Source of each table and figure.}
+\label{tab:replication}
+\end{wtable}
+
+The commands are
+\begin{verbatim}
+git archive origin/research-runs runs | tar -x -C LOGS
+python scripts/paper_assets.py LOGS/runs docs/paper/generated
+python scripts/paper_tables.py build LOGS/runs docs/paper/generated
+python scripts/check_numbers.py LOGS/runs docs/paper
+\end{verbatim}
+As an example, the following function draws Figure~\ref{fig:capacity}. The listing is copied from the script each time the exhibits are built.
+
+{\scriptsize\verbatiminput{generated/figure_code.txt}}
+
+\input{sections/floats/tab-costs}

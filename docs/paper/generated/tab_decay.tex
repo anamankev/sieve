@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Mean net Sharpe ratio} & & & \\
+\cmidrule(lr){3-4}
+Candidates & Number & Development & Validation & Positive & Decay & 95\% interval \\
+\midrule
+US equities: all generators & 64 & 0.26 & $-0.29$ & 30\% & 212\% & [186\%, 237\%] \\
+Crypto spot: Random, uniform fields & 288 & 0.54 & $-0.42$ & 29\% & 178\% & [160\%, 198\%] \\
+Crypto spot: Random, model's field mix & 277 & 0.53 & $-0.41$ & 28\% & 177\% & [159\%, 198\%] \\
+Crypto spot: LLM (Nemotron Ultra) & 14 & 0.28 & $-0.54$ & 29\% & 291\% & [186\%, 407\%] \\
+Crypto perpetual: Random, uniform fields & 1,173 & 0.51 & $-0.34$ & 43\% & 167\% & [152\%, 183\%] \\
+Crypto perpetual: Random, model's field mix & 1,320 & 0.50 & $-0.24$ & 48\% & 149\% & [138\%, 159\%] \\
+Crypto perpetual: LLM (Nemotron Ultra) & 337 & 0.59 & $-0.36$ & 45\% & 161\% & [123\%, 209\%] \\
+\bottomrule
+\end{tabular}

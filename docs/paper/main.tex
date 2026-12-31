@@ -1,11 +1,12 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[paperwidth=514bp,paperheight=724bp,left=23bp,right=23bp,top=22bp,bottom=54bp]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{adjustbox}
+\usepackage{verbatim}
 \usepackage[hidelinks]{hyperref}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{setspace}
@@ -13,7 +14,7 @@
 \newenvironment{wtable}{\begin{table}[t]}{\end{table}}
 \newenvironment{wfigure}{\begin{figure}[t]}{\end{figure}}
 
-\title{Does the Language Model Matter?\\An Audit of LLM-Driven Alpha Mining with Random Baselines and Sealed Holdouts}
+\title{Does the Language Model Matter?\\Trading Signals from an AI Agent and from Random Search}
 \author{Kelvin Anaman\\Brandeis University \and Prof.~Joseph Assan\\Brandeis University}
 \date{Working draft, December 2026}
 
@@ -23,8 +24,15 @@
 \input{sections/abstract}
 \end{abstract}
 
-\input{sections/body}
-\input{sections/progress}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/data}
+\input{sections/method}
+\input{sections/results}
+\input{sections/robustness}
+\input{sections/cutoff}
+\input{sections/evaluator}
+\input{sections/practice}
 \section{Limitations}\label{sec:limits}
 \input{sections/limitations}
 \input{sections/conclusion}
